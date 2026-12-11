@@ -1,10 +1,12 @@
 {
-  "versionCode": 20,
-  "versionName": "2.8",
+  "versionCode": 21,
+  "versionName": "2.9",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 4663707,
+  "size": 4678009,
   "date": "2026-12-11",
   "notes": [
-    "Update-Knopf repariert: Updates funktionieren jetzt direkt in der App"
+    "Neu: Online-Rangliste aller Zwerge mit Filtern (Fortschritt, Gold, Kills, Bosse, Tiefe, Tagesboss, Spielzeit …)",
+    "Neu: Talente und Runen automatisch verteilen – mit Schwerpunkt und Gold-Reserve",
+    "Ranglisten-Knopf oben rechts im Lager"
   ]
 }
