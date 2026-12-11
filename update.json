@@ -1,15 +1,14 @@
 {
-  "versionCode": 26,
-  "versionName": "3.4",
+  "versionCode": 27,
+  "versionName": "3.4.1",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 4753911,
+  "size": 4754591,
   "date": "2026-12-11",
   "notes": [
-    "Blutpentagramm (selten): Ritual mit Animation, führt in die geheime Blutkammer",
-    "Blutkammer: 3 Kult-Wellen mit Hohepriester Skarn, Extra-Beute, 1/5 Chance auf Ritual-Waffe",
-    "Neuer Charakter: Blutpriester-Outfit, Set mit Ritual-Waffen",
-    "Alle Boss- und Ritual-Waffen mit eigenen, einzigartigen Formen",
-    "Balancing: späte Kapitel fordernder, Bosse zäher, Gold und Upgrades angepasst"
+    "Blutkammer-Waffen jetzt MYTHISCH und deutlich stärker (+45 % Schaden ggü. normalen mythischen)",
+    "Neu: Blutrausch – jeder Kill +4 % Schaden, bis 10× stapelbar",
+    "Blutpakt-Heilung verdoppelt, Blutpriester-Outfit stärker (+20 % Angriff, +15 % Leben, +8 % Krit)",
+    "Vorhandene Ritual-Waffen werden automatisch mythisch"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
