@@ -1,6 +1,6 @@
 /* Tiefenzwerg Web-Version: offline spielbar, aktualisiert sich selbst.
    VERSION und FILES werden von release.sh eingetragen. */
-const VERSION = '39-35d198f71e';
+const VERSION = '40-c752dabc09';
 const FILES = ["art.js", "balance.js", "baum.js", "bosse2.js", "bosses.js", "bosswaffen.js", "cheatplus.js", "design.js", "einstellungen.js", "extras.js", "game.js", "glanz.js", "gluecksspiel.js", "goetter.js", "herkunft.js", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "index.html", "komfort.js", "kulissen.js", "lager.js", "leistung.js", "login.js", "manifest.webmanifest", "menu.js", "mythisch.js", "pixelbogen.js", "raeume.js", "rangliste.js", "ritual.js", "runen.js", "runen2.js", "runentags.js", "schmiede.js", "settings.js", "skins.js", "spielstand.js", "sternauge.js", "style.css", "taeglich.js", "tagesboss.js", "themes.js", "truhen.js", "update.js", "version.js", "verteilen.js", "waffen.js", "waffenformen.js", "walzen.js", "web.js", "zonen.js"];
 const CACHE = 'tiefenzwerg-' + VERSION;
 self.addEventListener('install', e => {

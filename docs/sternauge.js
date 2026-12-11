@@ -207,7 +207,7 @@ function drawSvea(g, x, y, face, sc, st) {
       <button class="btn ${on ? '' : 'green'}" data-svc="1">${on ? 'Ablegen' : 'Anlegen'}</button>`;
     grid.prepend(card);
     if (typeof fixIcons === 'function') fixIcons(card);
-    card.querySelector('[data-svc]').onclick = () => { save.cosmOn = save.cosmOn === SV_ID ? null : SV_ID; persist(); sfx('buy'); updateMenu(); renderPage(); };
+    card.querySelector('[data-svc]').onclick = () => { save.cosmOn = save.cosmOn === SV_ID ? null : SV_ID; persist(); sfx('buy'); updateMenu(); renderPage(); svPush(); };
     gmPaintCosm(card);
   };
 }
@@ -219,9 +219,27 @@ function drawSvea(g, x, y, face, sc, st) {
   const _dw = rlDwarf;
   rlDwarf = function (e, size, cls) {
     const mine = svOwn() && save.cosmOn === SV_ID;
-    const isSv = !!e && (e.name ? e.outfit === SV_ID && String(e.name).trim().toLowerCase() === 'kuku' : mine && (e.outfit === SV_ID || e.outfit === save.outfit));
+    const nm = e && e.name ? String(e.name).trim().toLowerCase() : '', own = !!(save.rl && save.rl.name) && nm === String(save.rl.name).trim().toLowerCase();
+    const isSv = !!e && (e.name ? (e.outfit === SV_ID && RL_FREE.includes(nm)) || (own && mine) : mine && (e.outfit === SV_ID || e.outfit === save.outfit));
     if (!isSv) return _dw(e, size, cls);
     const wt = WTYPES[e.wtype] ? e.wtype : 'pick';
     return `<canvas class="rlDw ${cls || ''}" width="${size}" height="${size}" data-o="${SV_ID}" data-wt="${wt}" data-wr="${Math.max(0, Math.min(4, e.wrar | 0))}"></canvas>`;
+  };
+}
+
+/* Skin-Wechsel sofort an die Rangliste schicken (auch ohne neuen Lauf) */
+function svOut() { try { return rlRaw().outfit; } catch (e) { return ''; } }
+function svPush(tries = 0) {
+  if (!(save.rl && save.rl.name) || typeof rlSubmit !== 'function') return;
+  rlSubmit(true).then(r => { if (r && r.skip && tries < 3) setTimeout(() => svPush(tries + 1), 12000); }).catch(() => { });
+}
+{
+  const _rs = rlSubmit;
+  rlSubmit = async function (force, name) {
+    const me = save.rl || {}, out = svOut();
+    if (!force && me.name && me.subOut !== out) force = true; // Outfit/Skin geändert → nicht drosseln
+    const r = await _rs(force, name);
+    if (r && r.ok && !r.skip && save.rl) { save.rl.subOut = out; persist(); }
+    return r;
   };
 }

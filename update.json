@@ -1,11 +1,11 @@
 {
-  "versionCode": 39,
-  "versionName": "3.9.2",
+  "versionCode": 40,
+  "versionName": "3.9.3",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 4996990,
+  "size": 4997388,
   "date": "2026-12-11",
   "notes": [
-    "Cheat-Menü: „Alles löschen“ entfernt wieder auch den Ranglisten-Eintrag"
+    "Rangliste: kukus Skin wird sofort beim Anlegen übertragen und angezeigt"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
