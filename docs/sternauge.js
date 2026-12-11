@@ -18,6 +18,15 @@ function drawSvea(g, x, y, face, sc, st) {
   g.save(); g.translate(x, y); g.scale(face * sc, sc);
   g.lineJoin = 'round'; g.lineCap = 'round'; g.lineWidth = 1.3;
   g.fillStyle = 'rgba(0,0,0,.38)'; ell(g, 0, 17.2, 12.5, 4.6);
+  // kleine Sternaura
+  const sfx_on = typeof GFX === 'undefined' || GFX.particles !== 0;
+  const star = (sx, sy, r, rot, col, a) => { g.save(); g.globalAlpha *= a; g.translate(sx, sy); g.rotate(rot); g.beginPath(); for (let i = 0; i < 10; i++) { const an = -Math.PI / 2 + i * Math.PI / 5, rr2 = i % 2 ? r * 0.45 : r; g.lineTo(Math.cos(an) * rr2, Math.sin(an) * rr2); } g.closePath(); g.fillStyle = col; g.fill(); g.restore(); };
+  g.save(); g.globalCompositeOperation = 'lighter';
+  if (typeof glowSpr === 'function') { g.globalAlpha = 0.35 + Math.sin(t * 2.2) * 0.08; g.drawImage(glowSpr('#ff4a7a'), -24, -34, 48, 48); g.globalAlpha = 1; }
+  const NS = sfx_on ? 6 : 3;
+  for (let i = 0; i < NS; i++) { const a = t * 0.9 + i * TAU / NS, back = Math.sin(a) < 0; if (!back) continue;
+    star(Math.cos(a) * 19, -8 + Math.sin(a) * 7, 2.2 + Math.sin(t * 4 + i) * 0.5, t * 2 + i, i % 2 ? '#ffd86a' : '#ff6a9a', 0.75); }
+  g.restore();
   const bob = mv ? -Math.abs(walk) * 1.3 : Math.sin(t * 2.5) * 0.5, sway = mv ? walk * 1.2 : Math.sin(t * 1.6) * 0.4;
 
   // Körper schlanker: nur in der Breite gestaucht, Kopf bleibt rund
@@ -78,11 +87,12 @@ function drawSvea(g, x, y, face, sc, st) {
   g.restore(); g.translate(0, bob);
   g.save(); g.translate(1, 0); g.scale(0.88, 1); g.translate(-1, 0); // schmaleres Gesicht
   // hintere Haare (kurzer Wolfcut)
-  g.beginPath(); g.moveTo(-10.6, -16);
-  g.quadraticCurveTo(-13.4, -11, -12.2, -6.6); g.lineTo(-12.8, -3.4); g.lineTo(-10.6, -5); g.lineTo(-10.4, -2); g.lineTo(-8, -4.2);
-  g.lineTo(8.2, -4); g.lineTo(10.2, -2); g.lineTo(10.6, -4.8); g.lineTo(12.6, -3.4); g.lineTo(12, -7);
-  g.quadraticCurveTo(13.6, -13, 8.8, -18.2); g.quadraticCurveTo(0, -23.4, -10.6, -16); g.closePath();
-  fs(g, lin(0, -22, 0, 0, HB, HD), OL);
+  g.beginPath(); g.moveTo(-12, -17);
+  g.quadraticCurveTo(-16.6, -12, -15.4, -7.4); g.lineTo(-17, -4.2); g.lineTo(-13.6, -5.4); g.lineTo(-14.4, -1.6); g.lineTo(-11.2, -4); g.lineTo(-10.6, -0.6); g.lineTo(-8, -4.2);
+  g.lineTo(8.6, -4); g.lineTo(11.4, -0.4); g.lineTo(12, -3.8); g.lineTo(15.4, -1.4); g.lineTo(14.6, -5); g.lineTo(17.4, -4); g.lineTo(15.6, -7.6);
+  g.quadraticCurveTo(17.2, -14.4, 11.6, -20); g.quadraticCurveTo(1, -26.6, -12, -17); g.closePath();
+  fs(g, lin(0, -25, 0, 0, HB, HD), OL);
+  g.strokeStyle = HD; g.lineWidth = 0.6; for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(sx * 12, -15); g.quadraticCurveTo(sx * 15, -10, sx * 14, -4.5); g.stroke(); g.beginPath(); g.moveTo(sx * 9.5, -10); g.quadraticCurveTo(sx * 12, -6, sx * 11.2, -2); g.stroke(); } g.lineWidth = 1.3;
 
   // zwei kleine Zöpfe, von hinten am Hals entlang nach vorne
   const braid = (x0, y0, x1, y1) => {
@@ -134,14 +144,15 @@ function drawSvea(g, x, y, face, sc, st) {
 
   // vordere Haare: Mittelscheitel, zottelige Wolfcut-Stirnfransen
   const curtain = (s) => { // s = -1 links, 1 rechts (vom Scheitel aus)
-    g.beginPath(); g.moveTo(1, -20.2);
-    g.bezierCurveTo(1 + s * 6, -21.8, 1 + s * 12.4, -17.4, 1 + s * 11.6, -10.6);
-    g.lineTo(1 + s * 13, -6.6); g.lineTo(1 + s * 10.6, -8.6); g.lineTo(1 + s * 11.2, -5); g.lineTo(1 + s * 9, -9.4);
+    g.beginPath(); g.moveTo(1, -21.6);
+    g.bezierCurveTo(1 + s * 7, -24.2, 1 + s * 14.6, -18.6, 1 + s * 13.2, -10.6);
+    g.lineTo(1 + s * 14.6, -6.2); g.lineTo(1 + s * 10.6, -8.6); g.lineTo(1 + s * 11.2, -5); g.lineTo(1 + s * 9, -9.4);
     g.quadraticCurveTo(1 + s * 8.2, -13.6, 1 + s * 5.2, -15.2); g.lineTo(1 + s * 4.6, -13.2); g.lineTo(1 + s * 3.2, -15.8);
-    g.quadraticCurveTo(1 + s * 1, -16.6, 1, -18.8); g.closePath();
+    g.quadraticCurveTo(1 + s * 1, -16.8, 1, -19.6); g.closePath();
     fs(g, lin(0, -22, 0, -6, HL, HB), OL);
     g.strokeStyle = HD; g.lineWidth = 0.6;
-    g.beginPath(); g.moveTo(1 + s * 3, -19.2); g.quadraticCurveTo(1 + s * 8, -17.5, 1 + s * 9.8, -11); g.stroke();
+    g.beginPath(); g.moveTo(1 + s * 3, -20.6); g.quadraticCurveTo(1 + s * 9, -19, 1 + s * 10.6, -11); g.stroke();
+    g.beginPath(); g.moveTo(1 + s * 7.5, -21); g.quadraticCurveTo(1 + s * 13, -17, 1 + s * 12.6, -8.5); g.stroke();
     g.beginPath(); g.moveTo(1 + s * 5.5, -18.8); g.quadraticCurveTo(1 + s * 10.5, -15, 1 + s * 11.2, -9); g.stroke();
     g.lineWidth = 1.3;
   };
@@ -162,6 +173,12 @@ function drawSvea(g, x, y, face, sc, st) {
   g.strokeStyle = BL2; g.lineWidth = 0.6; ln(g, 0.5, -3.6, 0.2, 3.8); ln(g, 3, -4.4, 3, 4.4); g.lineWidth = 1.3;
   rr(g, 5.6, -2.4, 1.8, 4.8, 0.7); fs(g, DRESS2, OL);
   g.beginPath(); g.arc(7.6, 1, 2.8, 0, TAU); fs(g, SKIN, OL);
+  g.restore();
+  // Sternaura vorne
+  g.save(); g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < NS; i++) { const a = t * 0.9 + i * TAU / NS; if (Math.sin(a) < 0) continue;
+    star(Math.cos(a) * 19, -8 + Math.sin(a) * 7, 2.4 + Math.sin(t * 4 + i) * 0.5, t * 2 + i, i % 2 ? '#ffd86a' : '#ff6a9a', 0.9); }
+  if (sfx_on) for (let i = 0; i < 3; i++) { const ph = (t * 0.6 + i / 3) % 1; star(-12 + i * 12 + Math.sin(t + i) * 3, 10 - ph * 34, 1.3, ph * 6, '#fff0f6', Math.sin(ph * Math.PI) * 0.8); }
   g.restore();
   g.restore();
 }
@@ -192,5 +209,19 @@ function drawSvea(g, x, y, face, sc, st) {
     if (typeof fixIcons === 'function') fixIcons(card);
     card.querySelector('[data-svc]').onclick = () => { save.cosmOn = save.cosmOn === SV_ID ? null : SV_ID; persist(); sfx('buy'); updateMenu(); renderPage(); };
     gmPaintCosm(card);
+  };
+}
+
+/* ---------- Rangliste: kukus Skin auch für alle anderen sichtbar ---------- */
+{
+  const _raw = rlRaw;
+  rlRaw = function () { const r = _raw.apply(this, arguments); if (save.cosmOn === SV_ID && svOwn()) r.outfit = SV_ID; return r; };
+  const _dw = rlDwarf;
+  rlDwarf = function (e, size, cls) {
+    const mine = svOwn() && save.cosmOn === SV_ID;
+    const isSv = !!e && (e.name ? e.outfit === SV_ID && String(e.name).trim().toLowerCase() === 'kuku' : mine && (e.outfit === SV_ID || e.outfit === save.outfit));
+    if (!isSv) return _dw(e, size, cls);
+    const wt = WTYPES[e.wtype] ? e.wtype : 'pick';
+    return `<canvas class="rlDw ${cls || ''}" width="${size}" height="${size}" data-o="${SV_ID}" data-wt="${wt}" data-wr="${Math.max(0, Math.min(4, e.wrar | 0))}"></canvas>`;
   };
 }

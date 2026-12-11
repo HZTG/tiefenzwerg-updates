@@ -1,11 +1,16 @@
 {
-  "versionCode": 36,
-  "versionName": "3.8.2",
+  "versionCode": 37,
+  "versionName": "3.9",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 4976931,
+  "size": 4996954,
   "date": "2026-12-11",
   "notes": [
-    "WICHTIG: Ausgerüstete Waffe, Outfit und Spezialwaffen (Kapitel, Götter, Bosse, Ritual) bleiben beim Neustart/Update erhalten"
+    "Runen auf einen Blick: farbige Symbole statt nur Text",
+    "Ausgerüstete Waffe & Outfit bleiben nach Updates erhalten",
+    "Alle mythischen Waffen: eigene Animation passend zur Herkunft (Kapitel, Götter, Bosse)",
+    "Bessere tägliche Belohnungen: ca. 3× mehr, Serienbonus bis +50 %, täglicher Bonus-Wurf",
+    "Cheat-Menü: Alles freischalten & maxen, zwei Neustart-Knöpfe",
+    "Ein Geheimnis beim Schatzkobold…"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
