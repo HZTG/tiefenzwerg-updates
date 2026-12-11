@@ -1,11 +1,11 @@
 {
-  "versionCode": 45,
-  "versionName": "3.9.8",
+  "versionCode": 46,
+  "versionName": "3.9.9",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5000164,
+  "size": 5000314,
   "date": "2026-12-11",
   "notes": [
-    "kukus Skin: Mittelscheitel wellt sich jetzt nach oben wie ein Herz"
+    "kukus Skin: weicherer Herz-Scheitel, Strähnen schwingen an den Wangen nach außen und oben"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
