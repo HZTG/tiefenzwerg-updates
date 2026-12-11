@@ -1,14 +1,14 @@
 {
-  "versionCode": 18,
-  "versionName": "2.6",
+  "versionCode": 19,
+  "versionName": "2.7",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 4654922,
+  "size": 4663388,
   "date": "2026-12-11",
   "notes": [
-    "Login-Belohnungen: 30-Tage-Ahnenkalender mit eigenen Truhen an Tag 5, 10, 15, 20, 25 und 30",
-    "Zwei exklusive Login-Outfits: Mondwanderer und Ahnenwächter",
-    "Glücksspiel: Gewinne seltener, Chancen werden angezeigt, Lokis Gunst nach 120 Drehungen",
-    "Neues Einstellungsmenü mit Spielstand und Update",
-    "Update robuster, mit Notfall-Weg über den Browser"
+    "Feier-Animation bei legendären und mythischen Funden in der Farbe der Seltenheit",
+    "Glücksspiel: Gewinne erscheinen direkt im Automaten – kein Wegdrücken mehr",
+    "Schöneres Waffenlager mit leuchtenden Waffen-Symbolen, Element-Effekten und Seltenheits-Rauten",
+    "Kapitel-Truhen gibt es nur noch von Bossen, Premium-Truhen stehen unter den normalen",
+    "Das Ausrufezeichen am Lager erscheint nur noch, wenn es etwas abzuholen gibt"
   ]
 }
