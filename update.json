@@ -1,11 +1,14 @@
 {
-  "versionCode": 16,
-  "versionName": "2.4.1",
+  "versionCode": 17,
+  "versionName": "2.5",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 4621681,
+  "size": 4643767,
   "date": "2026-12-11",
   "notes": [
-    "Updates direkt im Spiel sind jetzt eingerichtet",
-    "Neue Versionen erscheinen ab jetzt automatisch über den Update-Knopf"
+    "Täglicher Boss mit eigener Arena – Stärke passt sich deinem Fortschritt an",
+    "Neuer Glücksspiel-Tab: Lokis Runenwalzen mit exklusiven Outfits und Waffen",
+    "Lager in der Mitte hervorgehoben, Startbildschirm schöner und aufgeräumter",
+    "Held und Waffe groß auf dem Podest sichtbar",
+    "Feinere Schwierigkeitskurve und kleine Verbesserungen"
   ]
 }
