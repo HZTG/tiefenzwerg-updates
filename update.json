@@ -1,14 +1,13 @@
 {
-  "versionCode": 22,
-  "versionName": "3.0",
+  "versionCode": 23,
+  "versionName": "3.1",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 4696378,
+  "size": 4707310,
   "date": "2026-12-11",
   "notes": [
-    "Neu: Jedes Kapitel hat im Lager seine eigene animierte Kulisse – auch Tiefe und Tagesboss",
-    "Neu: 5 Menü-Stile (Walhalls Schildwall, Helnebel, Sternenbrücke, Zwergenstahl, Kapitelfarben)",
-    "Überarbeitet: Holz & Messing, Banner-Titel, glänzende Knöpfe, sanfte Seitenwechsel",
-    "Rangliste jetzt in der linken Leiste"
+    "Jedes Outfit hat jetzt einen eigenen Look: neue Helme, Rückenteile und Effekte",
+    "Linke Knopfleiste überlappt nicht mehr",
+    "Ton- und Einstellungs-Icons sind zentriert"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
