@@ -17,9 +17,11 @@ function drawSvea(g, x, y, face, sc, st) {
   const lin = (x0, y0, x1, y1, a, b) => { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, a); gr.addColorStop(1, b); return gr; };
   g.save(); g.translate(x, y); g.scale(face * sc, sc);
   g.lineJoin = 'round'; g.lineCap = 'round'; g.lineWidth = 1.3;
-  g.fillStyle = 'rgba(0,0,0,.38)'; ell(g, 0, 17.2, 15, 5);
+  g.fillStyle = 'rgba(0,0,0,.38)'; ell(g, 0, 17.2, 12.5, 4.6);
   const bob = mv ? -Math.abs(walk) * 1.3 : Math.sin(t * 2.5) * 0.5, sway = mv ? walk * 1.2 : Math.sin(t * 1.6) * 0.4;
 
+  // Körper schlanker: nur in der Breite gestaucht, Kopf bleibt rund
+  const SLIM = 0.72; g.save(); g.scale(SLIM, 1);
   // Stiefel (gucken unter dem Rock hervor)
   const l1 = walk > 0 ? -walk * 2.2 : 0, l2 = walk < 0 ? walk * 2.2 : 0;
   for (const [bx, ly] of [[-9, l1], [2, l2]]) {
@@ -73,10 +75,12 @@ function drawSvea(g, x, y, face, sc, st) {
   g.fillStyle = '#d8b04a'; circ(g, 0, 2.6, 0.7);
   g.restore();
 
+  g.restore(); g.translate(0, bob);
+  g.save(); g.translate(1, 0); g.scale(0.88, 1); g.translate(-1, 0); // schmaleres Gesicht
   // hintere Haare (kurzer Wolfcut)
   g.beginPath(); g.moveTo(-10.6, -16);
-  g.quadraticCurveTo(-14, -11, -12.8, -6.6); g.lineTo(-14.2, -3.4); g.lineTo(-11.2, -5); g.lineTo(-11.4, -1.8); g.lineTo(-8.6, -4.2);
-  g.lineTo(8.8, -4); g.lineTo(11, -1.8); g.lineTo(11, -4.8); g.lineTo(13.8, -3.4); g.lineTo(12.4, -7);
+  g.quadraticCurveTo(-13.4, -11, -12.2, -6.6); g.lineTo(-12.8, -3.4); g.lineTo(-10.6, -5); g.lineTo(-10.4, -2); g.lineTo(-8, -4.2);
+  g.lineTo(8.2, -4); g.lineTo(10.2, -2); g.lineTo(10.6, -4.8); g.lineTo(12.6, -3.4); g.lineTo(12, -7);
   g.quadraticCurveTo(13.6, -13, 8.8, -18.2); g.quadraticCurveTo(0, -23.4, -10.6, -16); g.closePath();
   fs(g, lin(0, -22, 0, 0, HB, HD), OL);
 
@@ -92,7 +96,7 @@ function drawSvea(g, x, y, face, sc, st) {
     g.beginPath(); g.moveTo(x1 - 1, y1 + 1.8); g.lineTo(x1 - 1.3, y1 + 3.6); g.lineTo(x1, y1 + 2.6); g.lineTo(x1 + 1.3, y1 + 3.6); g.lineTo(x1 + 1, y1 + 1.8); g.closePath(); fs(g, HB, OL);
     g.lineWidth = 1.3;
   };
-  braid(-7.4, -4.2, -6.2, 3.6); braid(8.6, -4.2, 8.2, 3.8);
+  braid(-6.6, -4.2, -4.8, 3.6); braid(8, -4.2, 6.6, 3.8);
 
   // Kopf
   g.beginPath(); g.arc(0, -10, 10, 0, TAU); fs(g, SKIN, OL);
@@ -150,10 +154,11 @@ function drawSvea(g, x, y, face, sc, st) {
   g.beginPath(); g.moveTo(NX - inn * 2.5, -14.7); g.quadraticCurveTo(NX, -14.4, NX + inn * 2.3, -13.3); g.stroke();
   g.lineWidth = 1.3;
 
+  g.restore();
   // vorderer Arm + Waffe
-  g.save(); g.translate(9, -0.5); g.rotate(st.throwing > 0 ? -1.5 : 0.25 + walk * 0.25);
+  g.save(); g.translate(6.6, -0.5); g.rotate(st.throwing > 0 ? -1.5 : 0.25 + walk * 0.25);
   if (!(st.throwing > 0) && st.weapon) { g.save(); g.translate(7, 2); g.rotate(-0.1); g.scale(0.8, 0.8); drawWeaponShape(g, st.weapon, st.metal || '#cfd6dc', st.elem ? ELEM[st.elem].col : null); g.restore(); }
-  g.beginPath(); g.ellipse(2.6, 0, 5.4, 4.6, 0, 0, TAU); g.lineWidth = 1.3; fs(g, lin(0, -4.6, 0, 4.6, BLOUSE, BL2), OL);
+  g.beginPath(); g.ellipse(2.6, 0, 5, 4.2, 0, 0, TAU); g.lineWidth = 1.3; fs(g, lin(0, -4.6, 0, 4.6, BLOUSE, BL2), OL);
   g.strokeStyle = BL2; g.lineWidth = 0.6; ln(g, 0.5, -3.6, 0.2, 3.8); ln(g, 3, -4.4, 3, 4.4); g.lineWidth = 1.3;
   rr(g, 5.6, -2.4, 1.8, 4.8, 0.7); fs(g, DRESS2, OL);
   g.beginPath(); g.arc(7.6, 1, 2.8, 0, TAU); fs(g, SKIN, OL);

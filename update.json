@@ -1,12 +1,11 @@
 {
-  "versionCode": 34,
-  "versionName": "3.8",
+  "versionCode": 35,
+  "versionName": "3.8.1",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 4975672,
+  "size": 4975786,
   "date": "2026-12-11",
   "notes": [
-    "Garderobe: persönlicher Spieler-Skin",
-    "Rangliste zeigt andere Zwerge ohne die eigenen Skins"
+    "Persönlicher Skin schlanker gezeichnet"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
