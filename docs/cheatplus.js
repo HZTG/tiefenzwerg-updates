@@ -7,15 +7,22 @@ function cheatMaxAll() {
   // Outfits & Skins (persönliche Skins bleiben persönlich)
   save.outfits = [...new Set(save.outfits.concat(OUTFITS.map(o => o.id)))];
   if (typeof COSM !== 'undefined') save.cosm = [...new Set((save.cosm || []).concat(Object.keys(COSM)))];
-  // jede Waffe als Mythisch, alles auf Maximalstufe
+  // jede Waffe in jeder Variante: alle Seltenheiten, ab Legendär in jedem Element (Feuer, Frost, Blitz)
   let n = 0;
+  const has = (k, r, e) => save.inv.some(i => i.type === k && i.rar === r && (e === undefined || i.elem === e));
   for (const k of Object.keys(WTYPES)) {
     if (save.slotSeen && WTYPES[k].slot) save.slotSeen[k] = true;
-    if (save.inv.some(i => i.type === k && i.rar === 4)) continue;
-    const it = { uid: save.nextUid++, type: k, rar: 4, lvl: WMAX[4] };
-    if (WTYPES[k].elem) it.elem = WTYPES[k].elem;
-    save.inv.push(it); n++;
+    for (let r = 0; r <= 4; r++) {
+      const els = r >= 3 ? ['fire', 'ice', 'bolt'] : [undefined];
+      for (const e of els) {
+        if (has(k, r, e)) continue;
+        const it = { uid: save.nextUid++, type: k, rar: r, lvl: WMAX[r] };
+        if (e) it.elem = e;
+        save.inv.push(it); n++;
+      }
+    }
   }
+  save.pxFound = true;
   for (const it of save.inv) it.lvl = WMAX[it.rar];
   if (save.bshards && typeof BW !== 'undefined') for (const k of Object.keys(BW)) save.bshards[k] = Math.max(save.bshards[k] || 0, 99);
   // Talente, Veredelung, Rüstung, Minenstufe, Runen

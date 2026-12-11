@@ -6,6 +6,7 @@ const WI_SPRITE = {};
 function wiSprite(type, rar, elem) {
   const key = type + '|' + rar + '|' + (elem || '');
   if (WI_SPRITE[key]) return WI_SPRITE[key];
+  wiSprite.n = (wiSprite.n || 0) + 1; if (wiSprite.n > 180) { for (const k in WI_SPRITE) delete WI_SPRITE[k]; wiSprite.n = 1; } // Speicher begrenzen (viele Varianten)
   const S = 240, c = document.createElement('canvas'); c.width = c.height = S;
   const g = c.getContext('2d'), R_ = RARITY[rar], wt = WTYPES[type] || {};
   // Waffe in Ruhe auf eigene Ebene zeichnen
@@ -83,7 +84,19 @@ function wiLoop() {
   if (WI_ANIM.size) requestAnimationFrame(wiLoop);
 }
 const _gz_paintCanvases = paintCanvases;
+const WI_LAZY = typeof IntersectionObserver === 'function' ? new IntersectionObserver(ents => {
+  for (const en of ents) { if (!en.isIntersecting) continue; const c = en.target; WI_LAZY.unobserve(c); if (c.isConnected && c.parentElement) paintCanvases(c.parentElement, true); }
+}, { rootMargin: '300px' }) : null;
 paintCanvases = function (root, skipChests) {
+  // viele Waffen (z. B. nach „Alles freischalten“): nur die ersten sofort zeichnen, den Rest beim Scrollen
+  let later = [];
+  if (WI_LAZY && root && root.querySelectorAll) {
+    const all = root.querySelectorAll('canvas.wcv');
+    if (all.length > 40) { later = [...all].slice(24); for (const c of later) c.classList.remove('wcv'); }
+  }
+  try { paintCanvasesNow(root, skipChests); } finally { for (const c of later) { c.classList.add('wcv'); WI_LAZY.observe(c); } }
+};
+function paintCanvasesNow(root, skipChests) {
   _gz_paintCanvases(root, skipChests);
   root.querySelectorAll('canvas.wcv').forEach(c => {
     if (!WTYPES[c.dataset.wt]) return;
@@ -256,3 +269,5 @@ armTile = function (g) {
   const it = g[0], el = it.elem ? `<i class="elb e-${it.elem}">${ELEM[it.elem].ic}</i>` : '';
   return _gz_armTile(g).replace('<b style=', `<i class="rpips">${'<u></u>'.repeat(it.rar + 1)}</i>${el}<b style=`);
 };
+
+wiSprite.n = 0;

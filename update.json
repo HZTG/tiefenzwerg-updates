@@ -1,11 +1,12 @@
 {
-  "versionCode": 40,
-  "versionName": "3.9.3",
+  "versionCode": 41,
+  "versionName": "3.9.4",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 4997388,
+  "size": 4997980,
   "date": "2026-12-11",
   "notes": [
-    "Rangliste: kukus Skin wird sofort beim Anlegen übertragen und angezeigt"
+    "Cheat-Menü: „Alles freischalten“ gibt jede Waffe in jeder Seltenheit und jedem Element",
+    "Waffenlager lädt auch mit sehr vielen Waffen schnell"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
