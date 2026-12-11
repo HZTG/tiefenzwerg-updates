@@ -1,11 +1,12 @@
 {
-  "versionCode": 32,
-  "versionName": "3.7.1",
+  "versionCode": 33,
+  "versionName": "3.7.2",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 4969848,
+  "size": 4970304,
   "date": "2026-12-11",
   "notes": [
-    "Rangliste: Statistik-Zählung korrigiert"
+    "Cheat-Menü: Knopf „Alles freischalten“",
+    "Epische Items in neuem Blau-Violett – klar unterscheidbar von Mythisch"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",

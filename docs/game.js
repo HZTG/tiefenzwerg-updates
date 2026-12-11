@@ -1072,7 +1072,7 @@ function dropWeapon(x, y, item) {
   const a = rand(0, TAU);
   pickups.push({ type: 'weapon', item, x, y, vx: Math.cos(a) * 120, vy: Math.sin(a) * 120, t: 0 });
   sfx('loot');
-  if (item.rar >= 2) effects.push({ type: 'ring', x, y, r: 70, life: 0.6, max: 0.6, col: item.rar === 3 ? '255,200,60' : '200,130,255' });
+  if (item.rar >= 2) effects.push({ type: 'ring', x, y, r: 70, life: 0.6, max: 0.6, col: item.rar === 4 ? '255,74,90' : item.rar === 3 ? '255,200,60' : '154,107,255' });
 }
 function shootE(e, a, spd, r, kind, dmgMul = 1) {
   const b = ({ x: e.x + Math.cos(a) * e.r * 0.8, y: e.y + Math.sin(a) * e.r * 0.8, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
@@ -2846,6 +2846,9 @@ function openCheat() {
   <div class="row"><span class="grow">{parts} Waffenteile</span>${num('c_parts', Math.floor(save.parts))}</div>
   <div class="row"><span class="grow">{rune} Runensteine</span>${num('c_runes', Math.floor(save.runes))}</div>
   <div class="btnrow"><button class="btn gold" id="c_addGold">+10.000 Gold</button><button class="btn blue" id="c_addGems">+1.000 Juwelen</button><button class="btn" id="c_addParts">+500 {parts} +50 {rune}</button></div>
+  <div class="sec">Freischalten</div>
+  <div class="btnrow"><button class="btn green" id="c_all">{lock} Alles freischalten</button></div>
+  <div class="small center">Alle Kapitel (inkl. Tiefe), alle Outfits, alle Skins und jede fehlende Waffe als Mythisch.</div>
   <div class="sec">Truhe öffnen</div>
   <div class="small center">${inRun ? 'Im Lauf: Truhe wird eingesackt und nach der Mission geöffnet.' : ''}</div>
   <div class="btnrow">${[0, 1, 2, 3].concat(CHAPTERS.map((_, i) => 11 + i)).map(id => `<button class="btn" data-copen="${id}" style="border-color:${chestDef(id).col}">{chest} ${chestDef(id).name}</button>`).join('')}</div>
@@ -2903,6 +2906,23 @@ function openCheat() {
     const el = $('c_welem').value; if (el) it.elem = el;
     save.inv.push(it); save.equip = it.uid; persist(); if (p) recalc(); sfx('loot');
     $('c_mkWeapon').textContent = '{check} ' + weaponName(it) + ' ausgerüstet!';
+  };
+  $('c_all').onclick = () => {
+    save.unlocked = CHAPTERS.length; save.cleared = save.cleared || {};
+    CHAPTERS.forEach((_, i) => { save.cleared[i + 1] = true; });
+    const cu = $('c_unlock'); if (cu) cu.value = String(CHAPTERS.length);
+    save.outfits = [...new Set(save.outfits.concat(OUTFITS.map(o => o.id)))];
+    if (typeof COSM !== 'undefined') save.cosm = [...new Set((save.cosm || []).concat(Object.keys(COSM)))];
+    let n = 0;
+    for (const k of Object.keys(WTYPES)) {
+      if (typeof save.slotSeen === 'object' && save.slotSeen && WTYPES[k].slot) save.slotSeen[k] = true;
+      if (save.inv.some(i => i.type === k)) continue;
+      const it = { uid: save.nextUid++, type: k, rar: 4, lvl: 1 };
+      if (WTYPES[k].elem) it.elem = WTYPES[k].elem;
+      save.inv.push(it); n++;
+    }
+    persist(); if (p) recalc(); sfx('level'); updateMenu();
+    $('c_all').textContent = `{check} Alles frei! (+${n} Waffen)`; $('c_all').disabled = true;
   };
   $('c_outfits').onclick = () => { save.outfits = OUTFITS.map(o => o.id); persist(); sfx('loot'); $('c_outfits').textContent = '{check} Alle Outfits frei!'; };
   $('c_reset').onclick = () => {

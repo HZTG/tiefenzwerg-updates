@@ -68,7 +68,7 @@ const WMAX = [10, 15, 20, 30, 40];
 const RARITY = [
   { name: 'Gewöhnlich', col: '#cfd6dc', metal: '#cfd6dc', mult: 1.0,  crit: 0,    sell: 20 },
   { name: 'Selten',     col: '#5fb0ff', metal: '#a4d0ff', mult: 1.2,  crit: 0,    sell: 60 },
-  { name: 'Episch',     col: '#c27bff', metal: '#d6aeff', mult: 1.45, crit: 0.05, sell: 180 },
+  { name: 'Episch',     col: '#9a6bff', metal: '#bba6ff', mult: 1.45, crit: 0.05, sell: 180 },
   { name: 'Legendär',   col: '#ffc23a', metal: '#ffd86a', mult: 1.8,  crit: 0.1,  sell: 600 },
   { name: 'Mythisch',   col: '#ff4a5a', metal: '#ffc4b8', mult: 2.3,  crit: 0.15, sell: 2000 },
 ];
@@ -111,8 +111,8 @@ function crystalSpike(g, x, y, col, h, rot = 0) {
 }
 
 /* ---------------- Waffen (3.5: überarbeitet – Verläufe, Wicklungen, Nieten, Gravuren je Seltenheit) ---------------- */
-const W_RAR_OF = { '#cfd6dc': 0, '#a4d0ff': 1, '#d6aeff': 2, '#ffd86a': 3, '#ffc4b8': 4 };
-const W_GEM = [null, '#5fb0ff', '#c27bff', '#ffc23a', '#ff4a5a'];
+const W_RAR_OF = { '#cfd6dc': 0, '#a4d0ff': 1, '#bba6ff': 2, '#ffd86a': 3, '#ffc4b8': 4 };
+const W_GEM = [null, '#5fb0ff', '#9a6bff', '#ffc23a', '#ff4a5a'];
 function wMix(a, b, k) {
   const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16);
   const r = Math.round((A >> 16) * (1 - k) + (B >> 16) * k), gg = Math.round((A >> 8 & 255) * (1 - k) + (B >> 8 & 255) * k), bb = Math.round((A & 255) * (1 - k) + (B & 255) * k);
@@ -673,7 +673,7 @@ function drawHelmet(g, o, t) {
 const CHEST_STYLE = [
   { body: '#9a6234', body2: '#5a3418', band: '#4a4a4a', trim: '#9a9a9a', lock: '#c9a24a', glow: '255,200,120' },
   { body: '#6f7c8a', body2: '#3a4450', band: '#c9d3dc', trim: '#ffffff', lock: '#5fb0ff', glow: '95,176,255' },
-  { body: '#e2b23a', body2: '#94680f', band: '#7a3a9a', trim: '#fff0a0', lock: '#c27bff', glow: '194,123,255' },
+  { body: '#e2b23a', body2: '#94680f', band: '#7a3a9a', trim: '#fff0a0', lock: '#9a6bff', glow: '154,107,255' },
   { body: '#3a2a5a', body2: '#160c28', band: '#ffc23a', trim: '#ffe08a', lock: '#ff8a3a', glow: '255,194,58' },
 ];
 CHEST_STYLE[11] = { body: '#b0683a', body2: '#6a3418', band: '#3a3a3a', trim: '#ffb070', lock: '#e0904a', glow: '255,150,80', emblem: 0 };

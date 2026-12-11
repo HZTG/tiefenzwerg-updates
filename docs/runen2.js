@@ -1,7 +1,7 @@
 /* ===== Tiefenzwerg v2.3 – Runen überarbeitet: Seltenheiten, neue Runen, Fusionen, schwache Runen entfernt ===== */
 
 const RUNE_RAR = [
-  { name: 'Gewöhnlich', col: '#b8b0a4' }, { name: 'Selten', col: '#5fb0ff' }, { name: 'Episch', col: '#c27bff' },
+  { name: 'Gewöhnlich', col: '#b8b0a4' }, { name: 'Selten', col: '#5fb0ff' }, { name: 'Episch', col: '#9a6bff' },
   { name: 'Legendär', col: '#ffc23a' }, { name: 'Fusion', col: '#ff4a5a' },
 ];
 /* schwache Runen aus dem Spiel nehmen (Stufen bleiben gespeichert) */
