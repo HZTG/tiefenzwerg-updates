@@ -241,6 +241,13 @@ function loadSave() {
       m.mineXp = Math.max(0, +m.mineXp || 0);
       m.pending = (Array.isArray(m.pending) ? m.pending : []).filter(validChest);
       if (!Array.isArray(m.inv) || !m.inv.length) m.inv = [{ uid: 1, type: 'pick', rar: 0 }];
+      // Waffen/Outfits aus später geladenen Dateien noch nicht bekannt: parken statt löschen (werden in spielstand.js zurückgeholt)
+      if (!window.TZ_READY) {
+        const park = (m._pendInv || []).concat(m.inv.filter(i => i && !WTYPES[i.type] && RARITY[i.rar]));
+        if (park.length) m._pendInv = park;
+        if (m._pendEquip == null && m.inv.some(i => i && i.uid === m.equip && !WTYPES[i.type])) m._pendEquip = m.equip;
+        if (m._pendOutfit == null && m.outfit && !OUTFIT[m.outfit]) m._pendOutfit = m.outfit;
+      }
       m.inv = m.inv.filter(i => WTYPES[i.type] && RARITY[i.rar]);
       if (!m.inv.length) m.inv = [{ uid: 1, type: 'pick', rar: 0 }];
       m.inv.forEach(i => { i.lvl = clamp((i.lvl | 0) || 1, 1, WMAX[i.rar]); });

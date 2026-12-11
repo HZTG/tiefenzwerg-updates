@@ -1,11 +1,11 @@
 {
-  "versionCode": 35,
-  "versionName": "3.8.1",
+  "versionCode": 36,
+  "versionName": "3.8.2",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 4975786,
+  "size": 4976931,
   "date": "2026-12-11",
   "notes": [
-    "Persönlicher Skin schlanker gezeichnet"
+    "WICHTIG: Ausgerüstete Waffe, Outfit und Spezialwaffen (Kapitel, Götter, Bosse, Ritual) bleiben beim Neustart/Update erhalten"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",

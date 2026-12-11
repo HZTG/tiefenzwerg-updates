@@ -1,7 +1,7 @@
 /* Tiefenzwerg Web-Version: offline spielbar, aktualisiert sich selbst.
    VERSION und FILES werden von release.sh eingetragen. */
-const VERSION = '35-a45868ec44';
-const FILES = ["art.js", "balance.js", "baum.js", "bosse2.js", "bosses.js", "bosswaffen.js", "design.js", "einstellungen.js", "extras.js", "game.js", "glanz.js", "gluecksspiel.js", "goetter.js", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "index.html", "komfort.js", "kulissen.js", "lager.js", "leistung.js", "login.js", "manifest.webmanifest", "menu.js", "mythisch.js", "raeume.js", "rangliste.js", "ritual.js", "runen.js", "runen2.js", "schmiede.js", "settings.js", "skins.js", "sternauge.js", "style.css", "tagesboss.js", "themes.js", "truhen.js", "update.js", "version.js", "verteilen.js", "waffen.js", "waffenformen.js", "walzen.js", "web.js", "zonen.js"];
+const VERSION = '36-dc947765a9';
+const FILES = ["art.js", "balance.js", "baum.js", "bosse2.js", "bosses.js", "bosswaffen.js", "design.js", "einstellungen.js", "extras.js", "game.js", "glanz.js", "gluecksspiel.js", "goetter.js", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "index.html", "komfort.js", "kulissen.js", "lager.js", "leistung.js", "login.js", "manifest.webmanifest", "menu.js", "mythisch.js", "raeume.js", "rangliste.js", "ritual.js", "runen.js", "runen2.js", "schmiede.js", "settings.js", "skins.js", "spielstand.js", "sternauge.js", "style.css", "tagesboss.js", "themes.js", "truhen.js", "update.js", "version.js", "verteilen.js", "waffen.js", "waffenformen.js", "walzen.js", "web.js", "zonen.js"];
 const CACHE = 'tiefenzwerg-' + VERSION;
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'].concat(FILES))).then(() => self.skipWaiting()));
