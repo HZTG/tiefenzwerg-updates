@@ -1,19 +1,15 @@
 {
-  "versionCode": 24,
-  "versionName": "3.2",
+  "versionCode": 25,
+  "versionName": "3.3",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 4714895,
+  "size": 4732856,
   "date": "2026-12-11",
   "notes": [
-    "Viel weniger Ruckeln: Geist-Begleiter, Schadenszahlen und Texte deutlich schneller, Grafik passt sich bei Ruckeln automatisch an",
-    "Spieltempo bleibt auch bei wenig FPS gleich, Münzen und Beute werden sauber eingesammelt",
-    "Zwerg und Waffe im Lager antippen zum Wechseln",
-    "Nach einem geschafften Kapitel wird gleich das nächste gezeigt",
-    "Start-Countdown mit Abbrechen (abschaltbar)",
-    "Tagesboss: 4 Runden, weniger Gratis-Stufen, stärkerer Boss",
-    "Truhenschnapper seltener, aber mit viel besserer Beute",
-    "Rangliste wertet nur selbst Erspieltes, Cheat-Beute wird herausgerechnet",
-    "Etwas langsamerer Fortschritt"
+    "Maulwurf-Boss in 3 Varianten (Fels, Kristall, Glut) mit eigenen Angriffen",
+    "19 Boss-Waffen: seltene Drops oder aus Boss-Splittern schmieden (mind. Episch)",
+    "Set-Boni: Boss-Waffe + passendes Outfit = mehr Angriff, Leben, Krit",
+    "Schmiede überarbeitet: eigener Knopf im Lager, Gießen, neue Stufen, Element umschmieden",
+    "Wölfe, Hati, Fenrir und Geisterwölfe sehen wölfischer aus"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
