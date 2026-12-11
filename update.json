@@ -1,0 +1,11 @@
+{
+  "versionCode": 16,
+  "versionName": "2.4.1",
+  "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
+  "size": 4621681,
+  "date": "2026-12-11",
+  "notes": [
+    "Updates direkt im Spiel sind jetzt eingerichtet",
+    "Neue Versionen erscheinen ab jetzt automatisch über den Update-Knopf"
+  ]
+}
