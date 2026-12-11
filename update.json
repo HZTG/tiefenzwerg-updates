@@ -9,5 +9,9 @@
     "Neu: 5 Menü-Stile (Walhalls Schildwall, Helnebel, Sternenbrücke, Zwergenstahl, Kapitelfarben)",
     "Überarbeitet: Holz & Messing, Banner-Titel, glänzende Knöpfe, sanfte Seitenwechsel",
     "Rangliste jetzt in der linken Leiste"
-  ]
+  ],
+  "leaderboard": {
+    "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
+    "key": "sb_publishable_qwPMgxDQKPhMq2AYzGEilg_CecuSXSp"
+  }
 }
