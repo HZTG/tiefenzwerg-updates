@@ -1,14 +1,10 @@
 {
-  "versionCode": 19,
-  "versionName": "2.7",
+  "versionCode": 20,
+  "versionName": "2.8",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 4663388,
+  "size": 4663707,
   "date": "2026-12-11",
   "notes": [
-    "Feier-Animation bei legendären und mythischen Funden in der Farbe der Seltenheit",
-    "Glücksspiel: Gewinne erscheinen direkt im Automaten – kein Wegdrücken mehr",
-    "Schöneres Waffenlager mit leuchtenden Waffen-Symbolen, Element-Effekten und Seltenheits-Rauten",
-    "Kapitel-Truhen gibt es nur noch von Bossen, Premium-Truhen stehen unter den normalen",
-    "Das Ausrufezeichen am Lager erscheint nur noch, wenn es etwas abzuholen gibt"
+    "Update-Knopf repariert: Updates funktionieren jetzt direkt in der App"
   ]
 }
