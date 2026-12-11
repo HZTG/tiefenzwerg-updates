@@ -1,11 +1,11 @@
 {
-  "versionCode": 38,
-  "versionName": "3.9.1",
+  "versionCode": 39,
+  "versionName": "3.9.2",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 4996641,
+  "size": 4996990,
   "date": "2026-12-11",
   "notes": [
-    "Cheat-Menü: „Alles löschen“ setzt Fortschritt und Namen auf dem Gerät zurück – ohne Server-Änderung"
+    "Cheat-Menü: „Alles löschen“ entfernt wieder auch den Ranglisten-Eintrag"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",

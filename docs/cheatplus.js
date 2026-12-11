@@ -39,8 +39,20 @@ function cheatResetKeep() {
   save = Object.assign(defSave(), keep);
   persist(); location.reload();
 }
-/* Komplett löschen: Fortschritt, Name und Ranglisten-Zugang auf diesem Gerät (ohne Server-Funktion) */
-function cheatResetAll() {
+/* Komplett löschen: auch den Ranglisten-Eintrag samt Namen auf dem Server */
+async function cheatResetAll(btn) {
+  const me = save.rl;
+  if (me && me.id && me.secret && me.name) {
+    btn.disabled = true; btn.textContent = 'Lösche Ranglisten-Eintrag…';
+    let ok = false, why = '';
+    try { const r = await rlRpc('tz_delete', { p_id: me.id, p_secret: me.secret }); ok = !!(r && r.ok); why = r && r.err; }
+    catch (e) { why = e && e.http === 404 ? 'nofn' : 'net'; }
+    if (!ok) {
+      btn.disabled = false; btn.innerHTML = rich('{warn} Alles löschen (inkl. Rangliste)');
+      const msg = why === 'nofn' ? 'Die Rangliste kann Einträge noch nicht löschen – auf dem Server fehlt die Funktion tz_delete.' : why === 'net' ? 'Keine Verbindung zur Rangliste.' : 'Der Eintrag konnte nicht gelöscht werden (' + (why || 'Fehler') + ').';
+      if (!confirm(msg + '\n\nTrotzdem nur das Gerät zurücksetzen? Dein Name bleibt dann in der Rangliste stehen.')) return;
+    }
+  }
   const keep = {}; for (const k of ['rlCfg', 'devUnlocked', 'updateUrl', 'sound']) if (save[k] !== undefined) keep[k] = save[k];
   save = Object.assign(defSave(), keep);
   persist(); location.reload();
@@ -67,11 +79,11 @@ function cheatResetAll() {
     if (rs) {
       const row = rs.closest('.btnrow');
       row.innerHTML = `<button class="btn red" id="c_reset1">{recycle} Neu anfangen (Rangliste & Name bleiben)</button>
-        <button class="btn red" id="c_reset2">{warn} Alles löschen (inkl. Name)</button>`;
-      row.insertAdjacentHTML('afterend', `<div class="small center cResetNote">„Neu anfangen“ löscht deinen Fortschritt, dein Ranglisten-Eintrag und dein Name bleiben. „Alles löschen“ vergisst zusätzlich Namen und Ranglisten-Zugang auf diesem Gerät – du startest als neuer Spieler. Der alte Eintrag bleibt in der Rangliste stehen.</div>`);
+        <button class="btn red" id="c_reset2">{warn} Alles löschen (inkl. Rangliste)</button>`;
+      row.insertAdjacentHTML('afterend', `<div class="small center cResetNote">„Neu anfangen“ löscht deinen Fortschritt, dein Ranglisten-Eintrag und dein Name bleiben. „Alles löschen“ entfernt zusätzlich deinen Eintrag und Namen aus der Rangliste – der Name wird wieder frei.</div>`);
       const guard = () => { if (inRun) { toast('Erst den Lauf beenden', '#ff8a6a'); return false; } return true; };
       $('c_reset1').onclick = () => { if (!guard()) return; if (!confirm('Fortschritt komplett zurücksetzen?\nRanglisten-Eintrag und Name bleiben erhalten.')) return; cheatResetKeep(); };
-      $('c_reset2').onclick = e => { if (!guard()) return; if (!confirm('ALLES löschen?\nFortschritt und Name werden entfernt, du startest als neuer Spieler. Der alte Ranglisten-Eintrag bleibt stehen. Das kann nicht rückgängig gemacht werden.')) return; cheatResetAll(); };
+      $('c_reset2').onclick = e => { if (!guard()) return; if (!confirm('ALLES löschen?\nFortschritt, Ranglisten-Eintrag und Name werden entfernt. Das kann nicht rückgängig gemacht werden.')) return; cheatResetAll(e.currentTarget); };
     }
   };
 }
