@@ -139,7 +139,12 @@ function rlL() {
   else { for (const k of RL_SUM) L.off[k] = 0; Object.assign(L.cleared, save.cleared || {}); L.mineXp = rlMineTotal(); L.depth = r.depth; L.dbest = r.dbest; L.hit = r.hit; }
   save.rlL = L; return L;
 }
+/* Ausnahme-Liste: bei diesen Zwergen zählt die Statistik ganz normal (ohne Herausrechnen).
+   Sicher, weil jeder Name auf dem Server nur zum Gerät mit dem passenden Geheimschlüssel gehört. */
+const RL_FREE = ['kuku'];
+function rlFree() { const n = String((save.rl && save.rl.name) || '').trim().toLowerCase(); return RL_FREE.includes(n); }
 function rlStats() {
+  if (rlFree()) return rlRaw();
   const r = rlRaw(), L = rlL();
   for (const k of RL_SUM) r[k] = Math.max(0, (r[k] || 0) - (L.off[k] || 0));
   r.chapters = Object.keys(L.cleared).filter(k => L.cleared[k]).length;

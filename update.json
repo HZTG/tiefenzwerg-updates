@@ -1,13 +1,11 @@
 {
-  "versionCode": 31,
-  "versionName": "3.7",
+  "versionCode": 32,
+  "versionName": "3.7.1",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 4969673,
+  "size": 4969848,
   "date": "2026-12-11",
   "notes": [
-    "Glücksautomaten überarbeitet: Top-Gewinne seltener, dafür neue Preise (Schlüssel-Truhen, Glücksklee, Amboss)",
-    "Nieten (Geröll, Ratten) – zählen aber doppelt für die Gunst, Outfit spätestens nach 150 Drehs garantiert",
-    "Knapp daneben!-Anzeige"
+    "Rangliste: Statistik-Zählung korrigiert"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
