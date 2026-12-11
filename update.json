@@ -1,14 +1,15 @@
 {
-  "versionCode": 27,
-  "versionName": "3.4.1",
+  "versionCode": 28,
+  "versionName": "3.5",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 4754591,
+  "size": 4789528,
   "date": "2026-12-11",
   "notes": [
-    "Blutkammer-Waffen jetzt MYTHISCH und deutlich stärker (+45 % Schaden ggü. normalen mythischen)",
-    "Neu: Blutrausch – jeder Kill +4 % Schaden, bis 10× stapelbar",
-    "Blutpakt-Heilung verdoppelt, Blutpriester-Outfit stärker (+20 % Angriff, +15 % Leben, +8 % Krit)",
-    "Vorhandene Ritual-Waffen werden automatisch mythisch"
+    "Grundwaffen neu gezeichnet: Verläufe, Lederwicklung, Nieten, Gravuren je Seltenheit",
+    "Mythische Waffen mit eigener Animation: Erzsplitter, Wolfsbiss, Trugbilder, Himmelsblitz, Bifröst-Spur, Rabenschwarm, Feuersäule, Froststern und mehr",
+    "Glücksspiel: neue Götter-Automaten von Odin, Baldur und Tyr mit eigenen Outfits und Waffen",
+    "Auto-Dreh, große Götter-Truhe statt Jackpot bei komplettem Automaten, mythische Waffen bei Loki",
+    "8 Kosmetik-Skins (nur Aussehen) und mehr Wege zu Glücksmünzen"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
