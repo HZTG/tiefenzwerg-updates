@@ -144,14 +144,17 @@ function drawSvea(g, x, y, face, sc, st) {
 
   // vordere Haare: Mittelscheitel, zottelige Wolfcut-Stirnfransen
   const curtain = (s) => { // s = -1 links, 1 rechts (vom Scheitel aus)
-    g.beginPath(); g.moveTo(1, -21.6);
-    g.bezierCurveTo(1 + s * 7, -24.2, 1 + s * 14.6, -18.6, 1 + s * 13.2, -10.6);
+    // Herzform: am Scheitel eine Kerbe, links und rechts wellt sich das Haar nach oben
+    g.beginPath(); g.moveTo(1, -20.4);
+    g.bezierCurveTo(1 + s * 1.2, -24.4, 1 + s * 6, -26.4, 1 + s * 9.2, -23.6);
+    g.bezierCurveTo(1 + s * 13.4, -20, 1 + s * 14.6, -15.2, 1 + s * 13.2, -10.6);
     g.lineTo(1 + s * 14.6, -6.2); g.lineTo(1 + s * 10.6, -8.6); g.lineTo(1 + s * 11.2, -5); g.lineTo(1 + s * 9, -9.4);
     g.quadraticCurveTo(1 + s * 8.2, -13.6, 1 + s * 5.2, -15.2); g.lineTo(1 + s * 4.6, -13.2); g.lineTo(1 + s * 3.2, -15.8);
     g.quadraticCurveTo(1 + s * 1, -16.8, 1, -19.6); g.closePath();
     fs(g, lin(0, -22, 0, -6, HL, HB), OL);
     g.strokeStyle = HD; g.lineWidth = 0.6;
-    g.beginPath(); g.moveTo(1 + s * 3, -20.6); g.quadraticCurveTo(1 + s * 9, -19, 1 + s * 10.6, -11); g.stroke();
+    g.beginPath(); g.moveTo(1 + s * 1.6, -21.4); g.bezierCurveTo(1 + s * 3, -24.6, 1 + s * 8, -23.4, 1 + s * 10.6, -11); g.stroke();
+    g.save(); g.strokeStyle = 'rgba(214,150,96,.85)'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(1 + s * 2.4, -23.4); g.quadraticCurveTo(1 + s * 5, -25.4, 1 + s * 7.6, -24.2); g.stroke(); g.restore(); // Glanz auf der Welle
     g.beginPath(); g.moveTo(1 + s * 7.5, -21); g.quadraticCurveTo(1 + s * 13, -17, 1 + s * 12.6, -8.5); g.stroke();
     g.beginPath(); g.moveTo(1 + s * 5.5, -18.8); g.quadraticCurveTo(1 + s * 10.5, -15, 1 + s * 11.2, -9); g.stroke();
     g.lineWidth = 1.3;

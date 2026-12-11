@@ -1,13 +1,11 @@
 {
-  "versionCode": 44,
-  "versionName": "3.9.7",
+  "versionCode": 45,
+  "versionName": "3.9.8",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5000000,
+  "size": 5000164,
   "date": "2026-12-11",
   "notes": [
-    "Neue Einstellung „Bildrate“: 30 / 60 / Max – Max nutzt 90 oder 120 Hz, wenn dein Handy das kann",
-    "Gleichmäßigere Bildrate auf 90/120-Hz-Displays",
-    "Rangliste: kuku erscheint wieder nur als Svea, wenn sie den Skin trägt"
+    "kukus Skin: Mittelscheitel wellt sich jetzt nach oben wie ein Herz"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
