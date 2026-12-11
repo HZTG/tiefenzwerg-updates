@@ -213,7 +213,8 @@ function rlDwarf(e, size, cls) {
 function rlPaint(root, animate) {
   const list = [...root.querySelectorAll('canvas.rlDw')];
   const draw = c => { const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
-    drawDwarf(g, c.width / 2, c.height * 0.66, 1, c.width / 44, OUTFIT[c.dataset.o], { t: c.classList.contains('pod') ? time : 0, weapon: c.dataset.wt, metal: RARITY[+c.dataset.wr].metal }); };
+    const CF = typeof COSM_FORCE !== 'undefined'; if (CF) COSM_FORCE = null; // andere Zwerge ohne eigene Skins zeichnen
+    try { drawDwarf(g, c.width / 2, c.height * 0.66, 1, c.width / 44, OUTFIT[c.dataset.o], { t: c.classList.contains('pod') ? time : 0, weapon: c.dataset.wt, metal: RARITY[+c.dataset.wr].metal }); } finally { if (CF) COSM_FORCE = undefined; } };
   list.forEach(draw);
   if (!animate) return;
   const pods = list.filter(c => c.classList.contains('pod'));

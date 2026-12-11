@@ -1,0 +1,191 @@
+'use strict';
+/* ================= v3.8: Persönlicher Skin „Svea Sternauge“ – nur für den Zwerg kuku ================= */
+const SV_ID = 'sternauge';
+const SV = { name: 'Svea Sternauge', rar: 4, desc: 'Persönlicher Skin – Zwergin vom Mittelaltermarkt mit Sternmal und Zöpfchen. Ersetzt dein Aussehen.' };
+function svOwn() { return typeof rlFree === 'function' && rlFree(); }
+function svActive(o) {
+  if (typeof COSM_FORCE !== 'undefined' && COSM_FORCE !== undefined) return COSM_FORCE === SV_ID;
+  return !!o && o.id === save.outfit && save.cosmOn === SV_ID && svOwn();
+}
+
+/* ---------- Zeichnung ---------- */
+function drawSvea(g, x, y, face, sc, st) {
+  st = st || {};
+  const t = st.t || 0, mv = !!st.moving, walk = mv ? Math.sin(t * 14) : 0;
+  const SKIN = '#f8e2cf', SKIN2 = '#e8c4a8', HB = '#3a2216', HD = '#22130b', HL = '#6a432a';
+  const DRESS = '#8a5a32', DRESS2 = '#5e3a1e', CORSET = '#3a2214', BLOUSE = '#fbf8f1', BL2 = '#ddd6ca', BOOT = '#3a2414', WINE = '#7a1430';
+  const lin = (x0, y0, x1, y1, a, b) => { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, a); gr.addColorStop(1, b); return gr; };
+  g.save(); g.translate(x, y); g.scale(face * sc, sc);
+  g.lineJoin = 'round'; g.lineCap = 'round'; g.lineWidth = 1.3;
+  g.fillStyle = 'rgba(0,0,0,.38)'; ell(g, 0, 17.2, 15, 5);
+  const bob = mv ? -Math.abs(walk) * 1.3 : Math.sin(t * 2.5) * 0.5, sway = mv ? walk * 1.2 : Math.sin(t * 1.6) * 0.4;
+
+  // Stiefel (gucken unter dem Rock hervor)
+  const l1 = walk > 0 ? -walk * 2.2 : 0, l2 = walk < 0 ? walk * 2.2 : 0;
+  for (const [bx, ly] of [[-9, l1], [2, l2]]) {
+    rr(g, bx, 12.4 + ly, 7.8, 5.6, 2.4); fs(g, lin(0, 12.4 + ly, 0, 18 + ly, '#5a3a22', BOOT), OL);
+    g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(bx + 0.6, 16.3 + ly, 6.6, 1.3);
+    g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(bx + 1.4, 14.6 + ly, 2.6, 1.1);
+  }
+  g.translate(0, bob);
+
+  // langer weißer Unterrock
+  g.beginPath(); g.moveTo(-11.5, 7); g.quadraticCurveTo(-15, 11, -15.5 + sway, 15);
+  for (let i = 0; i < 10; i++) { const xx = -15.5 + sway + i * 3.1; g.quadraticCurveTo(xx + 1.55, 16.6, xx + 3.1, 15); }
+  g.lineTo(15.5 + sway, 15); g.quadraticCurveTo(15, 11, 11.5, 7); g.closePath();
+  fs(g, lin(0, 8, 0, 16, BLOUSE, BL2), OL);
+  g.strokeStyle = 'rgba(150,140,125,.55)'; g.lineWidth = 0.6; for (const xx of [-8, -2, 4, 10]) ln(g, xx, 12.4, xx * 1.15 + sway, 15); g.lineWidth = 1.3;
+
+  // braunes Kleid (mittellang)
+  g.beginPath(); g.moveTo(-11.8, 3.6); g.quadraticCurveTo(-14.6, 8, -14.8 + sway, 12);
+  g.quadraticCurveTo(-10 + sway, 13.4, -5 + sway, 12.3); g.quadraticCurveTo(0 + sway, 13.6, 5 + sway, 12.3); g.quadraticCurveTo(10 + sway, 13.4, 14.8 + sway, 12);
+  g.quadraticCurveTo(14.6, 8, 11.8, 3.6); g.closePath();
+  fs(g, lin(0, 4, 0, 13, DRESS, DRESS2), OL);
+  g.strokeStyle = 'rgba(40,20,8,.45)'; g.lineWidth = 0.8; for (const xx of [-7, 0, 7]) { g.beginPath(); g.moveTo(xx, 7.6); g.quadraticCurveTo(xx + 0.6 + sway * 0.5, 11, xx + sway, 12.6); g.stroke(); } g.lineWidth = 1.3;
+
+  // hinterer Arm (Puffärmel der Bluse)
+  g.beginPath(); g.ellipse(-11, 0.5 + walk * 1.5, 4.8, 5.4, 0, 0, TAU); fs(g, lin(0, -5, 0, 6, BLOUSE, BL2), OL);
+  rr(g, -14, 4 + walk * 1.5, 6, 1.8, 0.8); fs(g, DRESS2, OL);
+  g.beginPath(); g.arc(-12, 6.6 + walk * 1.5, 2.6, 0, TAU); fs(g, SKIN, OL);
+
+  // Mieder des Kleides
+  g.beginPath(); g.ellipse(0, 0.5, 11.2, 7.6, 0, 0, TAU); fs(g, lin(0, -7, 0, 8, DRESS, DRESS2), OL);
+  // flauschige Bluse im Ausschnitt
+  g.beginPath(); g.moveTo(-6.5, -2); g.lineTo(8, -2); g.lineTo(6.8, 2.6); g.quadraticCurveTo(0.8, 3.8, -5.4, 2.6); g.closePath(); fs(g, BLOUSE, OL);
+  g.fillStyle = BLOUSE; g.strokeStyle = BL2; g.lineWidth = 0.6;
+  for (let i = 0; i < 6; i++) { const xx = -4.6 + i * 2.2; g.beginPath(); g.arc(xx, 2.9 + Math.sin(i * 1.7) * 0.25, 1.25, 0, Math.PI); g.fill(); g.stroke(); }
+  g.lineWidth = 1.3;
+  // dunkelbraunes Korsett mit Schnürung
+  g.beginPath(); g.moveTo(-8.8, 2.8); g.quadraticCurveTo(1, 4.2, 10, 2.8); g.lineTo(10.6, 6.6); g.lineTo(1, 8.2); g.lineTo(-9.4, 6.6); g.closePath();
+  fs(g, lin(0, 3, 0, 8, '#4a2c1a', CORSET), OL);
+  g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 0.8; ln(g, -5, 4.3, -5.4, 6.8); ln(g, 7, 4.3, 7.3, 6.8);
+  g.strokeStyle = '#e8d6b0'; g.lineWidth = 0.55;
+  for (let i = 0; i < 3; i++) { const yy = 4.3 + i * 1.1; ln(g, -0.2, yy, 2.2, yy + 1.1); ln(g, 2.2, yy, -0.2, yy + 1.1); }
+  g.fillStyle = '#c8a46a'; for (let i = 0; i < 4; i++) { circ(g, -0.4, 4.2 + i * 1.1, 0.35); circ(g, 2.4, 4.2 + i * 1.1, 0.35); }
+  g.lineWidth = 1.3;
+  // Gürtel mit Täschchen
+  g.beginPath(); g.moveTo(-11.8, 6.8); g.quadraticCurveTo(0, 8.8, 12, 6.8); g.lineTo(12, 8.4); g.quadraticCurveTo(0, 10.4, -11.8, 8.4); g.closePath(); fs(g, '#24150b', OL);
+  rr(g, 2.4, 7.2, 3.2, 2.8, 0.6); g.lineWidth = 0.8; fs(g, '#d8b04a', OL); g.fillStyle = '#24150b'; g.fillRect(3.4, 8.1, 1.2, 1);
+  g.lineWidth = 1.3;
+  g.save(); g.translate(-8.4, 8.4); g.rotate(0.12 + sway * 0.05);
+  rr(g, -2.9, 0, 5.8, 5.4, 1.6); fs(g, lin(0, 0, 0, 5.4, '#8a5a32', '#5a3418'), OL);
+  g.beginPath(); g.moveTo(-3, 0.2); g.lineTo(3, 0.2); g.lineTo(2.6, 2.6); g.quadraticCurveTo(0, 3.6, -2.6, 2.6); g.closePath(); g.lineWidth = 0.9; fs(g, '#4a2a14', OL);
+  g.fillStyle = '#d8b04a'; circ(g, 0, 2.6, 0.7);
+  g.restore();
+
+  // hintere Haare (kurzer Wolfcut)
+  g.beginPath(); g.moveTo(-10.6, -16);
+  g.quadraticCurveTo(-14, -11, -12.8, -6.6); g.lineTo(-14.2, -3.4); g.lineTo(-11.2, -5); g.lineTo(-11.4, -1.8); g.lineTo(-8.6, -4.2);
+  g.lineTo(8.8, -4); g.lineTo(11, -1.8); g.lineTo(11, -4.8); g.lineTo(13.8, -3.4); g.lineTo(12.4, -7);
+  g.quadraticCurveTo(13.6, -13, 8.8, -18.2); g.quadraticCurveTo(0, -23.4, -10.6, -16); g.closePath();
+  fs(g, lin(0, -22, 0, 0, HB, HD), OL);
+
+  // zwei kleine Zöpfe, von hinten am Hals entlang nach vorne
+  const braid = (x0, y0, x1, y1) => {
+    const n = 6;
+    for (let i = 0; i < n; i++) {
+      const k = i / (n - 1), bx = x0 + (x1 - x0) * k + Math.sin(k * 3) * 0.6, by = y0 + (y1 - y0) * k;
+      g.save(); g.translate(bx, by); g.rotate((i % 2 ? 0.5 : -0.5));
+      g.beginPath(); g.ellipse(0, 0, 1.45, 1.05, 0, 0, TAU); g.lineWidth = 0.7; fs(g, i % 2 ? HB : HL, OL); g.restore();
+    }
+    g.beginPath(); g.arc(x1, y1 + 1.2, 0.9, 0, TAU); g.lineWidth = 0.6; fs(g, WINE, OL);
+    g.beginPath(); g.moveTo(x1 - 1, y1 + 1.8); g.lineTo(x1 - 1.3, y1 + 3.6); g.lineTo(x1, y1 + 2.6); g.lineTo(x1 + 1.3, y1 + 3.6); g.lineTo(x1 + 1, y1 + 1.8); g.closePath(); fs(g, HB, OL);
+    g.lineWidth = 1.3;
+  };
+  braid(-7.4, -4.2, -6.2, 3.6); braid(8.6, -4.2, 8.2, 3.8);
+
+  // Kopf
+  g.beginPath(); g.arc(0, -10, 10, 0, TAU); fs(g, SKIN, OL);
+  g.save(); g.beginPath(); g.arc(0, -10, 9.4, 0, TAU); g.clip();
+    // Wangen
+  g.fillStyle = 'rgba(255,140,140,.28)'; ell(g, -5.2, -6.8, 2.4, 1.3); ell(g, 7.2, -6.8, 2.4, 1.3);
+  // Stern-Makeup um das linke Auge (immer auf der Bildschirmseite des linken Auges der Figur)
+  const mir = g.getTransform().a < 0, SX = mir ? -3 : 5, NX = mir ? 5 : -3; // Stern immer am linken Auge der Figur (rechts im Bild)
+  g.save(); g.translate(SX + 0.3, -11); g.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 2.05 : 4.7; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+  g.closePath(); g.fillStyle = 'rgba(122,20,48,.88)'; g.fill(); g.strokeStyle = '#4a0818'; g.lineWidth = 0.45; g.stroke();
+  g.fillStyle = 'rgba(255,180,200,.35)'; g.beginPath(); g.moveTo(-0.6, -4); g.lineTo(0, -2.6); g.lineTo(-1.4, -2.2); g.closePath(); g.fill();
+  g.restore();
+  // Sommersprossen
+  g.fillStyle = 'rgba(176,104,62,.6)';
+  for (const [fx, fy] of [[-5.6, -8.2], [-4.2, -7.4], [-2.8, -8.3], [-1.4, -7.5], [0.4, -8.7], [2.6, -8.8], [3.6, -7.6], [5, -8.3], [6.4, -7.5], [7.6, -8.4]]) {
+    if (Math.abs(fx - SX) < 3.2 && fy < -8) continue;
+    circ(g, fx, fy, 0.38);
+  }
+  g.restore();
+  // Augen (braun)
+  for (const ex of [NX, SX]) {
+    g.fillStyle = '#fff'; ell(g, ex, -11, 1.95, 2.2);
+    g.fillStyle = '#6a3a1a'; circ(g, ex + 0.55, -10.9, 1.3);
+    g.fillStyle = '#2a1408'; circ(g, ex + 0.6, -10.8, 0.62);
+    g.fillStyle = '#fff'; circ(g, ex + 0.1, -11.6, 0.45);
+    g.strokeStyle = OL; g.lineWidth = 0.7; g.beginPath(); g.ellipse(ex, -11, 1.95, 2.2, 0, Math.PI * 1.08, Math.PI * 1.92); g.stroke();
+    const out = ex === Math.min(NX, SX) ? -1 : 1; ln(g, ex + out * 1.7, -12.3, ex + out * 2.6, -13);
+  }
+  // Nase & Katzenmund
+  g.fillStyle = '#f0bea0'; circ(g, 1.6, -8, 1.3); g.fillStyle = 'rgba(255,255,255,.5)'; circ(g, 1.2, -8.5, 0.45);
+  g.strokeStyle = '#7a3428'; g.lineWidth = 0.75;
+  g.beginPath(); g.moveTo(-0.3, -5.1); g.quadraticCurveTo(0.6, -3.9, 1.6, -4.8); g.quadraticCurveTo(2.6, -3.9, 3.5, -5.1); g.stroke();
+  g.lineWidth = 1.3;
+
+  // vordere Haare: Mittelscheitel, zottelige Wolfcut-Stirnfransen
+  const curtain = (s) => { // s = -1 links, 1 rechts (vom Scheitel aus)
+    g.beginPath(); g.moveTo(1, -20.2);
+    g.bezierCurveTo(1 + s * 6, -21.8, 1 + s * 12.4, -17.4, 1 + s * 11.6, -10.6);
+    g.lineTo(1 + s * 13, -6.6); g.lineTo(1 + s * 10.6, -8.6); g.lineTo(1 + s * 11.2, -5); g.lineTo(1 + s * 9, -9.4);
+    g.quadraticCurveTo(1 + s * 8.2, -13.6, 1 + s * 5.2, -15.2); g.lineTo(1 + s * 4.6, -13.2); g.lineTo(1 + s * 3.2, -15.8);
+    g.quadraticCurveTo(1 + s * 1, -16.6, 1, -18.8); g.closePath();
+    fs(g, lin(0, -22, 0, -6, HL, HB), OL);
+    g.strokeStyle = HD; g.lineWidth = 0.6;
+    g.beginPath(); g.moveTo(1 + s * 3, -19.2); g.quadraticCurveTo(1 + s * 8, -17.5, 1 + s * 9.8, -11); g.stroke();
+    g.beginPath(); g.moveTo(1 + s * 5.5, -18.8); g.quadraticCurveTo(1 + s * 10.5, -15, 1 + s * 11.2, -9); g.stroke();
+    g.lineWidth = 1.3;
+  };
+  curtain(-1); curtain(1);
+  g.strokeStyle = 'rgba(160,110,75,.7)'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(-1.5, -20); g.quadraticCurveTo(-6, -19.4, -8.4, -16.6); g.stroke(); g.beginPath(); g.moveTo(3.5, -20); g.quadraticCurveTo(7.5, -19.4, 9.6, -16.4); g.stroke(); g.lineWidth = 1.3;
+  // Augenbrauen 🤨: über dem Sternauge hochgezogen, die andere gesenkt
+  g.strokeStyle = HD; g.lineWidth = 1.15;
+  g.beginPath(); g.moveTo(SX - 2.4, -14.2); g.quadraticCurveTo(SX + 0.2, -17.2, SX + 2.6, -14.9); g.stroke();
+  const inn = NX < SX ? 1 : -1;
+  g.beginPath(); g.moveTo(NX - inn * 2.5, -14.7); g.quadraticCurveTo(NX, -14.4, NX + inn * 2.3, -13.3); g.stroke();
+  g.lineWidth = 1.3;
+
+  // vorderer Arm + Waffe
+  g.save(); g.translate(9, -0.5); g.rotate(st.throwing > 0 ? -1.5 : 0.25 + walk * 0.25);
+  if (!(st.throwing > 0) && st.weapon) { g.save(); g.translate(7, 2); g.rotate(-0.1); g.scale(0.8, 0.8); drawWeaponShape(g, st.weapon, st.metal || '#cfd6dc', st.elem ? ELEM[st.elem].col : null); g.restore(); }
+  g.beginPath(); g.ellipse(2.6, 0, 5.4, 4.6, 0, 0, TAU); g.lineWidth = 1.3; fs(g, lin(0, -4.6, 0, 4.6, BLOUSE, BL2), OL);
+  g.strokeStyle = BL2; g.lineWidth = 0.6; ln(g, 0.5, -3.6, 0.2, 3.8); ln(g, 3, -4.4, 3, 4.4); g.lineWidth = 1.3;
+  rr(g, 5.6, -2.4, 1.8, 4.8, 0.7); fs(g, DRESS2, OL);
+  g.beginPath(); g.arc(7.6, 1, 2.8, 0, TAU); fs(g, SKIN, OL);
+  g.restore();
+  g.restore();
+}
+
+/* ---------- Einhängen ---------- */
+{
+  const _dd = drawDwarf;
+  drawDwarf = function (g, x, y, face, sc, o, st) {
+    if (!svActive(o)) return _dd(g, x, y, face, sc, o, st);
+    const s = Object.assign({}, st || {}); if (!s.t) s.t = time;
+    drawSvea(g, x, y, face, sc, s);
+  };
+}
+/* ---------- Garderobe: nur kuku sieht den Skin ---------- */
+{
+  const _rw = renderWardrobe;
+  renderWardrobe = function () {
+    _rw();
+    if (save.cosmOn === SV_ID && !svOwn()) { save.cosmOn = null; persist(); }
+    if (!svOwn()) return;
+    const grid = $('pageBody').querySelector('.cosGrid'); if (!grid) return;
+    const on = save.cosmOn === SV_ID, col = RARITY[SV.rar].col;
+    const card = document.createElement('div');
+    card.className = `ocard cosCard svCard${on ? ' eq' : ''}`; card.style.setProperty('--rc', col);
+    card.innerHTML = `<span class="svTag">Nur für kuku</span><canvas class="cosv" width="120" height="120" data-c="${SV_ID}"></canvas><b style="color:${col}">${SV.name}</b><span class="small">${SV.desc}</span>
+      <button class="btn ${on ? '' : 'green'}" data-svc="1">${on ? 'Ablegen' : 'Anlegen'}</button>`;
+    grid.prepend(card);
+    if (typeof fixIcons === 'function') fixIcons(card);
+    card.querySelector('[data-svc]').onclick = () => { save.cosmOn = save.cosmOn === SV_ID ? null : SV_ID; persist(); sfx('buy'); updateMenu(); renderPage(); };
+    gmPaintCosm(card);
+  };
+}

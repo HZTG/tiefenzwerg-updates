@@ -1133,3 +1133,6 @@ textarea,input{-webkit-user-select:text;user-select:text}
 .payRow.niete{background:rgba(60,50,44,.5)}
 .gmLuck{margin-top:.35rem;padding:.4rem .5rem;border-radius:.5rem;background:rgba(125,255,106,.08);border:1px solid rgba(125,255,106,.35);font-size:.68rem;color:#e8f0d8;line-height:1.35}
 .smOdds .oddN{color:#c8b8a8}
+/* 3.8: persönlicher Skin */
+.svCard{position:relative;box-shadow:0 0 .9rem rgba(255,74,90,.35);background:linear-gradient(160deg,rgba(100,16,40,.45),rgba(24,8,14,.6))}
+.svTag{position:absolute;top:.3rem;right:.3rem;font-size:.55rem;font-weight:900;color:#fff;background:#7a1430;border:1px solid #ff8aa8;border-radius:.4rem;padding:.05rem .3rem}
