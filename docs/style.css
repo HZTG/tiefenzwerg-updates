@@ -1117,3 +1117,6 @@ textarea,input{-webkit-user-select:text;user-select:text}
 .shareIc{display:inline-block;width:.8rem;height:.95rem;vertical-align:-.15rem;border:2px solid #9ad0ff;border-top:none;border-radius:0 0 .15rem .15rem;position:relative;margin:0 .1rem}
 .shareIc::before{content:'';position:absolute;left:50%;top:-.45rem;width:2px;height:.75rem;background:#9ad0ff;transform:translateX(-50%)}
 .shareIc::after{content:'';position:absolute;left:50%;top:-.45rem;width:.35rem;height:.35rem;border-left:2px solid #9ad0ff;border-top:2px solid #9ad0ff;transform:translateX(-50%) rotate(45deg)}
+
+/* 3.6.1: Outfit-/Waffen-Tafeln im Lager entfernt */
+#mEquip{display:none!important}

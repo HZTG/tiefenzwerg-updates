@@ -1,13 +1,12 @@
 {
-  "versionCode": 29,
-  "versionName": "3.6",
+  "versionCode": 30,
+  "versionName": "3.6.1",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 4962608,
+  "size": 4963073,
   "date": "2026-12-11",
   "notes": [
-    "iPhone & iPad: Tiefenzwerg läuft jetzt im Browser – in Safari zum Home-Bildschirm hinzufügen und wie eine App spielen",
-    "Web-Version: offline spielbar, aktualisiert sich selbst, sichere Ränder für Notch und Home-Leiste",
-    "Spielstand per Code vom Android-Handy aufs iPhone übertragen (Einstellungen → Spielstand)"
+    "Lager aufgeräumt: Outfit- und Waffen-Anzeige entfernt (Ausrüsten jetzt über Zwerg und Waffen-Blase)",
+    "Der Held steht größer auf dem Podest und füllt den Platz"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",

@@ -144,7 +144,7 @@ applyTheme();
 
 /* Medaillen-Leiste: passt sich an, damit sie nie die Ausrüstungs-Tafeln berührt */
 function dsFitRail() {
-  const rail = document.querySelector('.rail'), eq = $('mEquip');
+  const rail = document.querySelector('.rail'), eq = document.querySelector('#home .playCard');
   if (!rail || !eq || $('home').classList.contains('hidden')) return;
   rail.style.transform = '';
   const r = rail.getBoundingClientRect(), top = eq.getBoundingClientRect().top;

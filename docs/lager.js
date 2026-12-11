@@ -21,7 +21,7 @@ drawHomeHero = function () {
   // Banner hinter dem Helden in Outfit-Farben
   const banner = (bx, flip) => {
     const sway = Math.sin(t * 1.4 + bx) * 3;
-    ctx.save(); ctx.translate(bx, 162);
+    ctx.save(); ctx.translate(bx, 162 + (y - 354) * 0.45);
     ctx.fillStyle = '#4a3020'; ctx.fillRect(-34, -6, 68, 7); ctx.strokeStyle = OL; ctx.lineWidth = 2; ctx.strokeRect(-34, -6, 68, 7);
     ctx.beginPath(); ctx.moveTo(-28, 1); ctx.lineTo(28, 1); ctx.lineTo(28 + sway, 112); ctx.lineTo(sway, 96); ctx.lineTo(-28 + sway, 112); ctx.closePath();
     const bg = ctx.createLinearGradient(0, 0, 0, 112); bg.addColorStop(0, o.body || '#7a2020'); bg.addColorStop(1, o.body2 || '#3a1010');
@@ -102,7 +102,7 @@ updateMenu = function () {
     bp.disabled = D.won || D.tries <= 0;
     bp.textContent = D.won ? `{clock} Morgen wieder` : D.tries <= 0 ? '{lock} Keine Versuche mehr' : `{skull} Zum Tagesboss! (${D.tries}/${DB_TRIES})`;
   } else $('btnPlay').classList.remove('dayPlay');
-  $('mEquip').innerHTML = equipPlates(); paintCanvases($('mEquip'), true);
+  /* Ausrüstungs-Tafeln entfernt (Ausrüsten über Zwerg & Waffen-Blase) */
   // Glücksspiel-Badge
   const sb = document.querySelector('.navbar [data-tab=slots]');
   if (sb) { let d = sb.querySelector('.dot'); const n = (slotFreeReady() ? 1 : 0) + (save.slotCoins || 0);
@@ -135,3 +135,17 @@ endRun = function (win) {
 };
 
 updateMenu();
+
+/* 3.6.1: Ohne Ausrüstungs-Tafeln rückt der Held nach unten bis kurz über die Spielkarte und wird etwas größer */
+function heroFit() {
+  const pc = document.querySelector('#home .playCard');
+  if (!pc || $('home').classList.contains('hidden') || !cv) return;
+  const r = cv.getBoundingClientRect(), top = (pc.getBoundingClientRect().top - r.top) / scale;
+  if (!isFinite(top) || top <= 0) return;
+  const y = clamp(top - 116, 354, 480);
+  HERO.y = Math.round(y); HERO.sc = +(4.4 + (y - 354) * 0.006).toFixed(2);
+}
+{ const _hf_updateMenu = updateMenu; updateMenu = function () { _hf_updateMenu(); requestAnimationFrame(heroFit); }; }
+{ const _hf_setTab = setTab; setTab = function (t) { _hf_setTab(t); if (t === 'home') requestAnimationFrame(heroFit); }; }
+window.addEventListener('resize', () => setTimeout(heroFit, 80));
+setTimeout(heroFit, 300);
