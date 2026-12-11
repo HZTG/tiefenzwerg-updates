@@ -1,0 +1,19 @@
+/* Tiefenzwerg Web-Version: offline spielbar, aktualisiert sich selbst.
+   VERSION und FILES werden von release.sh eingetragen. */
+const VERSION = '29-973a469d20';
+const FILES = ["art.js", "balance.js", "baum.js", "bosse2.js", "bosses.js", "bosswaffen.js", "design.js", "einstellungen.js", "extras.js", "game.js", "glanz.js", "gluecksspiel.js", "goetter.js", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "index.html", "komfort.js", "kulissen.js", "lager.js", "leistung.js", "login.js", "manifest.webmanifest", "menu.js", "mythisch.js", "raeume.js", "rangliste.js", "ritual.js", "runen.js", "runen2.js", "schmiede.js", "settings.js", "skins.js", "style.css", "tagesboss.js", "themes.js", "truhen.js", "update.js", "version.js", "verteilen.js", "waffen.js", "waffenformen.js", "web.js", "zonen.js"];
+const CACHE = 'tiefenzwerg-' + VERSION;
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'].concat(FILES))).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('tiefenzwerg-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', e => {
+  const req = e.request, url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== location.origin) return; // Rangliste & Update-Infos gehen direkt ins Netz
+  e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(res => {
+    if (res.ok && res.type === 'basic') { const cp = res.clone(); caches.open(CACHE).then(c => c.put(req, cp)); }
+    return res;
+  }).catch(() => caches.match('./'))));
+});

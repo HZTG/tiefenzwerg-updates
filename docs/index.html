@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tiefenzwerg">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<title>Tiefenzwerg</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game"></canvas>
+
+  <div id="hudBtns" class="hidden">
+    <button id="btnCheatHud" title="Cheat-Menü">{cheat}</button>
+    <button id="btnPause" title="Pause">{pause}</button>
+  </div>
+
+  <div id="menu" class="screen">
+    <div class="topbar">
+      <span class="chip c-gold">{gold}<b id="mGold">0</b></span>
+      <span class="chip c-gem">{gem}<b id="mGems">0</b></span>
+      <span class="chip c-part">{parts}<b id="mParts">0</b></span>
+      <span class="chip c-rune">{rune}<b id="mRunes">0</b></span>
+      <span class="grow"></span>
+      <button id="btnSound" class="iconbtn" title="Ton">{sound}</button>
+      <button id="btnGfx" class="iconbtn" title="Grafik">{gfx}</button>
+      <button id="btnCheat" class="iconbtn" title="Cheat-Menü">{cheat}</button>
+    </div>
+    <div id="home" class="home">
+      <h1 class="title">TIEFENZWERG</h1>
+      <div class="subtitle">{forge} Die Minen von Grauhall {forge}</div>
+      <div class="rail">
+        <button id="btnQuests" class="railBtn"><span class="ri">{quest}</span><small>Aufgaben</small></button>
+        <button id="btnStats" class="railBtn"><span class="ri">{chart}</span><small>Statistik</small></button>
+        <button id="btnSave" class="railBtn"><span class="ri">{disk}</span><small>Spielstand</small></button>
+      </div>
+      <div class="spacer"></div>
+      <div id="mEquip" class="equipTag"></div>
+      <div class="playCard">
+        <div class="modeTabs">
+          <button id="modeCh" class="on">{map} Kapitel</button>
+          <button id="modeEnd">{tree} Tiefe</button>
+          <button id="modeDay">{skull} Tagesboss</button>
+        </div>
+        <div id="chapterSel" class="chapterSel">
+          <button id="chPrev" class="btn arrow">‹</button>
+          <div class="chMid">
+            <div id="chName" class="chName"></div>
+            <div id="chInfo" class="small"></div>
+            <div id="chPips" class="chPips"></div>
+          </div>
+          <button id="chNext" class="btn arrow">›</button>
+        </div>
+        <div id="endSel" class="chapterSel endSel hidden">
+          <div class="chMid">
+            <div class="chName">{tree} Yggdrasils Tiefe</div>
+            <div id="endInfo" class="small"></div>
+          </div>
+        </div>
+        <div id="daySel" class="chapterSel daySel hidden">
+          <div class="chMid">
+            <div id="dayName" class="chName"></div>
+            <div id="dayInfo" class="small"></div>
+          </div>
+          <div id="dayChest" class="dayChest"></div>
+        </div>
+        <button id="btnPlay" class="btn green big">{w_pick} Abtauchen!</button>
+      </div>
+    </div>
+    <div id="page" class="page hidden">
+      <div class="ribbon" id="pageTitle"></div>
+      <div id="pageBody" class="pageBody"></div>
+    </div>
+    <nav class="navbar">
+      <button data-tab="armory"><span>{blade}</span>Waffen</button>
+      <button data-tab="chests"><span>{chest}</span>Truhen</button>
+      <button data-tab="runes"><span>{rune}</span>Runen</button>
+      <button data-tab="home" class="mid"><span>{camp}</span>Lager</button>
+      <button data-tab="power"><span>{tree}</span>Götter</button>
+      <button data-tab="wardrobe"><span>{helmet}</span>Outfits</button>
+      <button data-tab="slots"><span>{slot}</span>Glück</button>
+    </nav>
+  </div>
+
+  <div id="panel" class="modal hidden">
+    <div class="box">
+      <h2 id="panelTitle"></h2>
+      <div id="panelBody"></div>
+      <div id="panelBtns" class="btnrow"></div>
+    </div>
+  </div>
+
+  <div id="cheat" class="modal hidden">
+    <div class="box" id="cheatBox"></div>
+  </div>
+</div>
+<script src="art.js"></script>
+<script src="settings.js"></script>
+<script src="game.js"></script>
+<script src="bosses.js"></script>
+<script src="runen.js"></script>
+<script src="extras.js"></script>
+<script src="raeume.js"></script>
+<script src="zonen.js"></script>
+<script src="baum.js"></script>
+<script src="waffen.js"></script>
+<script src="bosse2.js"></script>
+<script src="runen2.js"></script>
+<script src="truhen.js"></script>
+<script src="update.js"></script>
+<script src="menu.js"></script>
+<script src="themes.js"></script>
+<script src="tagesboss.js"></script>
+<script src="gluecksspiel.js"></script>
+<script src="lager.js"></script>
+<script src="login.js"></script>
+<script src="einstellungen.js"></script>
+<script src="glanz.js"></script>
+  <script src="rangliste.js"></script>
+  <script src="verteilen.js"></script>
+  <script src="kulissen.js"></script>
+  <script src="design.js"></script>
+  <script src="skins.js"></script>
+  <script src="leistung.js"></script>
+  <script src="komfort.js"></script>
+  <script src="bosswaffen.js"></script>
+  <script src="schmiede.js"></script>
+  <script src="ritual.js"></script>
+  <script src="balance.js"></script>
+  <script src="waffenformen.js"></script>
+  <script src="mythisch.js"></script>
+  <script src="goetter.js"></script>
+  <script src="version.js"></script>
+  <script src="web.js"></script>
+</body>
+</html>
