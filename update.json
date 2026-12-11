@@ -1,12 +1,13 @@
 {
-  "versionCode": 21,
-  "versionName": "2.9",
+  "versionCode": 22,
+  "versionName": "3.0",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 4678009,
+  "size": 4696378,
   "date": "2026-12-11",
   "notes": [
-    "Neu: Online-Rangliste aller Zwerge mit Filtern (Fortschritt, Gold, Kills, Bosse, Tiefe, Tagesboss, Spielzeit …)",
-    "Neu: Talente und Runen automatisch verteilen – mit Schwerpunkt und Gold-Reserve",
-    "Ranglisten-Knopf oben rechts im Lager"
+    "Neu: Jedes Kapitel hat im Lager seine eigene animierte Kulisse – auch Tiefe und Tagesboss",
+    "Neu: 5 Menü-Stile (Walhalls Schildwall, Helnebel, Sternenbrücke, Zwergenstahl, Kapitelfarben)",
+    "Überarbeitet: Holz & Messing, Banner-Titel, glänzende Knöpfe, sanfte Seitenwechsel",
+    "Rangliste jetzt in der linken Leiste"
   ]
 }
