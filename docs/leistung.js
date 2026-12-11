@@ -103,3 +103,18 @@ if (GFX.autoPerf === undefined) GFX.autoPerf = true;
     return h.replace('<div class="sec">Anzeige</div>', row + '<div class="sec">Anzeige</div>');
   };
 })();
+
+/* 5) v3.9.5: Schatten-Unschärfe auf dem Spielfeld abhängig von der Grafikstufe.
+      shadowBlur ist auf Handy-GPUs eine der teuersten Canvas-Operationen und wird bei Bossen, Augen und Runen jedes Bild benutzt.
+      Niedrig: aus · Mittel: halb · Hoch: wie gehabt. Menü-Bilder (eigene Leinwände) bleiben unverändert. */
+(function () {
+  try {
+    const proto = CanvasRenderingContext2D.prototype, d = Object.getOwnPropertyDescriptor(proto, 'shadowBlur');
+    if (!d || !d.set || !ctx) return;
+    Object.defineProperty(ctx, 'shadowBlur', {
+      configurable: true,
+      get() { return d.get.call(this); },
+      set(v) { const q = GFX.quality; d.set.call(this, q === 0 ? 0 : q === 1 ? v * 0.5 : v); },
+    });
+  } catch (e) { }
+})();

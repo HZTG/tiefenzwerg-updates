@@ -705,7 +705,7 @@ body.themed .modeTabs #modeDay.on{background:linear-gradient(#a8442a,#5a1a0e);co
 .srMsg{margin-top:.3rem;font-weight:900;color:#ffe8a8}
 .slotOut canvas{width:6rem;height:6rem}
 .slotDq{color:#9be070!important;cursor:pointer}
-.slotIcSm{display:inline-block;width:2.2rem;height:2.2rem;border-radius:.5rem;background:radial-gradient(circle,#3a5a3a,#16301a);border:1.5px solid #9be070}
+.slotIcSm{--sc:#9be070;display:inline-grid;place-items:center;flex:none;width:2.2rem;height:2.2rem;border-radius:.5rem;background:radial-gradient(circle,#2a2a1e,#100c06);border:1.5px solid var(--sc);color:var(--sc);font:900 .95rem/1 serif;letter-spacing:-.05em;text-shadow:0 0 6px var(--sc)}
 
 /* v2.5: Seitenknöpfe als Runenstein-Medaillons – kleiner, luftiger */
 .title{margin-top:.7rem;font-size:1.95rem}

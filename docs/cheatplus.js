@@ -7,19 +7,15 @@ function cheatMaxAll() {
   // Outfits & Skins (persönliche Skins bleiben persönlich)
   save.outfits = [...new Set(save.outfits.concat(OUTFITS.map(o => o.id)))];
   if (typeof COSM !== 'undefined') save.cosm = [...new Set((save.cosm || []).concat(Object.keys(COSM)))];
-  // jede Waffe in jeder Variante: alle Seltenheiten, ab Legendär in jedem Element (Feuer, Frost, Blitz)
+  // jede Waffe in jeder Seltenheit (Standard-Variante, keine Element-Kopien)
   let n = 0;
-  const has = (k, r, e) => save.inv.some(i => i.type === k && i.rar === r && (e === undefined || i.elem === e));
   for (const k of Object.keys(WTYPES)) {
     if (save.slotSeen && WTYPES[k].slot) save.slotSeen[k] = true;
     for (let r = 0; r <= 4; r++) {
-      const els = r >= 3 ? ['fire', 'ice', 'bolt'] : [undefined];
-      for (const e of els) {
-        if (has(k, r, e)) continue;
-        const it = { uid: save.nextUid++, type: k, rar: r, lvl: WMAX[r] };
-        if (e) it.elem = e;
-        save.inv.push(it); n++;
-      }
+      if (save.inv.some(i => i.type === k && i.rar === r)) continue;
+      const it = { uid: save.nextUid++, type: k, rar: r, lvl: WMAX[r] };
+      if (WTYPES[k].elem) it.elem = WTYPES[k].elem;
+      save.inv.push(it); n++;
     }
   }
   save.pxFound = true;

@@ -633,7 +633,7 @@ function gmAutoStart(how) {
     const best = {}; for (const i of save.inv) best[i.type] = Math.max(best[i.type] ?? -1, i.rar);
     const cell = k => { const wt = WTYPES[k], r = best[k], own = r !== undefined;
       return `<div class="ctile${own ? ' r' + r : ' miss'}">${weaponCanvas({ type: k, rar: own ? r : 0 }, 52)}<div><b>${own ? wt.name : '???'}</b><span class="small">${own ? RARITY[r].name : wt.cls}</span></div></div>`; };
-    for (const m of ['odin', 'baldur', 'tyr']) html += `<div class="collSec ch" style="--ac:${MACH[m].col}"><div class="collT"><span class="slotIcSm"></span><span><b>Glücksspiel · ${MACH[m].name}</b><br><span class="small">nur aus dem Götter-Automaten</span></span></div><div class="collGrid">${MACH[m].weapons.map(cell).join('')}</div></div>`;
+    for (const m of ['odin', 'baldur', 'tyr']) html += `<div class="collSec ch" style="--ac:${MACH[m].col}"><div class="collT"><span class="slotIcSm" style="--sc:${MACH[m].col}">${MACH[m].runes.slice(0, 2)}</span><span><b>Glücksspiel · ${MACH[m].name}</b><br><span class="small">nur aus dem Götter-Automaten</span></span></div><div class="collGrid">${MACH[m].weapons.map(cell).join('')}</div></div>`;
     return html;
   };
 }

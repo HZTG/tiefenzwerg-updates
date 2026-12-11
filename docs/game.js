@@ -34,7 +34,8 @@ function shade(hex, v) { const n = parseInt(hex.slice(1), 16); const r = clamp((
 function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 function circ(g, x, y, r) { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
 function ell(g, x, y, rx, ry) { g.beginPath(); g.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), 0, 0, TAU); g.fill(); }
-const fmt = n => Math.floor(n).toLocaleString('de-DE');
+const FMT_DE = (() => { try { return new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 }); } catch (e) { return null; } })();
+const fmt = n => { n = Math.floor(n); if (n > -1000 && n < 1000) return String(n); return FMT_DE ? FMT_DE.format(n) : n.toLocaleString('de-DE'); }; // schnell: Formatierer nur einmal anlegen
 
 function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, [1, 1.5, 2][GFX.quality]);
@@ -2303,10 +2304,14 @@ function drawToasts() {
   ctx.textAlign = 'center'; ctx.font = '800 14px system-ui, sans-serif';
   toasts.forEach((t, i) => {
     const a = clamp(Math.min(t.life, 3.2 - t.life) / 0.3, 0, 1), y = R.y + 76 + i * 30 - (1 - a) * 8;
-    const w = richWidth(ctx, t.txt, '800 14px system-ui, sans-serif') + 28;
+    if (!t.font) { // lange Hinweise verkleinern statt über den Rand laufen lassen (einmal pro Hinweis berechnet)
+      const tw = richWidth(ctx, t.txt, '800 14px system-ui, sans-serif'), fz = Math.max(10, Math.min(14, Math.floor(14 * (W - 56) / tw)));
+      t.font = `800 ${fz}px system-ui, sans-serif`; t.w = richWidth(ctx, t.txt, t.font) + 28;
+    }
+    const w = Math.min(W - 16, t.w);
     ctx.globalAlpha = a; ctx.fillStyle = 'rgba(10,6,3,.78)'; rr(ctx, W / 2 - w / 2, y - 17, w, 26, 13); ctx.fill();
     ctx.strokeStyle = t.col; ctx.lineWidth = 1.5; ctx.stroke();
-    drawRich(ctx, t.txt, W / 2, y + 1, '800 14px system-ui, sans-serif', t.col, 'center', false);
+    drawRich(ctx, t.txt, W / 2, y + 1, t.font, t.col, 'center', false);
   });
   ctx.globalAlpha = 1;
 }
@@ -2990,7 +2995,7 @@ let last = performance.now();
 let fpsN = 0, fpsT = 0, fpsShow = 0;
 function loop(now) {
   requestAnimationFrame(loop);
-  if (GFX.fps30 && now - last < 30) return;
+  if ((GFX.fps30 || state === 'menu') && now - last < 30) return; // im Menü reichen 30 Bilder/s – spart Akku
   // Echtzeit auch bei wenigen FPS: lange Bilder in kleine Schritte teilen (max. 0,1 s nachholen)
   const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;
   fpsN++; fpsT += dt; if (fpsT >= 0.5) { fpsShow = Math.round(fpsN / fpsT); fpsN = 0; fpsT = 0; }
