@@ -145,7 +145,7 @@ function symImg(k) {
 function symTag(k, cls = '') { return `<img class="sym ${cls}" src="${symImg(k)}" alt="${SYM_NAME[k]}">`; }
 
 /* ---------- Gewinne ---------- */
-const SLOT_COST = 60, SLOT_PITY = 120;
+const SLOT_COST = 60, SLOT_PITY = 150;
 const SLOT_TABLE = [ // Gewichte in Prozent (Summe 100)
   ['wolf', 0.4], ['helm', 1.2], ['rune', 1.8], ['gem', 3], ['axe', 5], ['mead', 8], ['coin', 12], ['pair', 30], ['none', 38.6],
 ];

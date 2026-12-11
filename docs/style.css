@@ -1120,3 +1120,14 @@ textarea,input{-webkit-user-select:text;user-select:text}
 
 /* 3.6.1: Outfit-/Waffen-Tafeln im Lager entfernt */
 #mEquip{display:none!important}
+/* 3.7: Glücksautomaten – Nieten & neue Preise */
+.smWin.niete{border-color:#8a7a6a;background:rgba(40,34,30,.7);align-items:center;gap:.5rem;animation:nieteShake .45s}
+.smWin.niete .nieteIc{width:2.2rem;height:2.2rem;filter:grayscale(.3)}
+.smWin.niete b{color:#ffb0a0}
+.smWin.near{border-color:#ff9a3a;box-shadow:0 0 .6rem rgba(255,154,58,.45)}
+@keyframes nieteShake{0%,100%{transform:none}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.payRow.neu{position:relative}
+.payRow.neu::after{content:'NEU';position:absolute;top:-.3rem;left:.3rem;font-size:.5rem;font-weight:900;color:#1a0f08;background:#7dff6a;border-radius:.3rem;padding:0 .25rem}
+.payRow.niete{background:rgba(60,50,44,.5)}
+.gmLuck{margin-top:.35rem;padding:.4rem .5rem;border-radius:.5rem;background:rgba(125,255,106,.08);border:1px solid rgba(125,255,106,.35);font-size:.68rem;color:#e8f0d8;line-height:1.35}
+.smOdds .oddN{color:#c8b8a8}

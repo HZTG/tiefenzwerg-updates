@@ -1,12 +1,13 @@
 {
-  "versionCode": 30,
-  "versionName": "3.6.1",
+  "versionCode": 31,
+  "versionName": "3.7",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 4963073,
+  "size": 4969673,
   "date": "2026-12-11",
   "notes": [
-    "Lager aufgeräumt: Outfit- und Waffen-Anzeige entfernt (Ausrüsten jetzt über Zwerg und Waffen-Blase)",
-    "Der Held steht größer auf dem Podest und füllt den Platz"
+    "Glücksautomaten überarbeitet: Top-Gewinne seltener, dafür neue Preise (Schlüssel-Truhen, Glücksklee, Amboss)",
+    "Nieten (Geröll, Ratten) – zählen aber doppelt für die Gunst, Outfit spätestens nach 150 Drehs garantiert",
+    "Knapp daneben!-Anzeige"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
