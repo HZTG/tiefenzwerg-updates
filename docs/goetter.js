@@ -423,6 +423,7 @@ let COSM_FORCE = undefined; // Vorschau: bestimmten Skin erzwingen (null = keine
 /* Vorschau-Leinwände für Skins */
 function gmPaintCosm(root) {
   (root || document).querySelectorAll('canvas.cosv').forEach(c => {
+    if (c._vis !== undefined && !cvVisible(c)) return; cvVisible(c);
     const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
     const eq = equippedItem(), id = c.dataset.c || null;
     COSM_FORCE = id; try { drawDwarf(g, c.width / 2, c.height * 0.7, 1, c.width / 62, outfitObj(), { t: time, weapon: eq.type, metal: RARITY[eq.rar].metal }); } catch (e) { } COSM_FORCE = undefined;

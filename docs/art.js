@@ -1095,3 +1095,11 @@ Object.assign(TICON, {
     g.strokeStyle = '#7a4a22'; g.lineWidth = 2; for (let i = 0; i < 6; i++) { const a = i * TAU / 6; ln(g, 0, 0, Math.cos(a) * 12, Math.sin(a) * 12); }
     g.beginPath(); g.arc(0, 0, 4, 0, TAU); g.lineWidth = 1.5; fs(g, '#f0c8ff', OL); g.strokeStyle = '#f4f0e6'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(13, 0); g.quadraticCurveTo(17, 8, 12, 16); g.stroke(); },
 });
+
+/* ---------- v3.9.5: Sichtbarkeit für Menü-Animationen – nur zeichnen, was man auch sieht ---------- */
+const CV_IO = typeof IntersectionObserver === 'function' ? new IntersectionObserver(es => { for (const e of es) e.target._vis = e.isIntersecting; }, { rootMargin: '60px' }) : null;
+function cvVisible(c) {
+  if (!CV_IO) return true;
+  if (c._vis === undefined) { c._vis = true; CV_IO.observe(c); } // bis zur ersten Meldung: zeichnen
+  return c._vis;
+}

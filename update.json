@@ -1,12 +1,12 @@
 {
-  "versionCode": 41,
-  "versionName": "3.9.4",
+  "versionCode": 42,
+  "versionName": "3.9.5",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 4997980,
+  "size": 4998415,
   "date": "2026-12-11",
   "notes": [
-    "Cheat-Menü: „Alles freischalten“ gibt jede Waffe in jeder Seltenheit und jedem Element",
-    "Waffenlager lädt auch mit sehr vielen Waffen schnell"
+    "Rangliste: kuku wird bei allen immer mit ihrem Svea-Skin angezeigt",
+    "Menüs flüssiger: Outfits, Skins und Waffen-Glanz werden nur noch gezeichnet, wenn sie sichtbar sind"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",

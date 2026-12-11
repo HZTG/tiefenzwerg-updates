@@ -75,9 +75,13 @@ function drawWeaponIcon(g, w, h, type, rar, elem, t, opt = {}) {
   g.restore();
 }
 const WI_ANIM = new Set();
-function wiLoop() {
+let wiLast = 0;
+function wiLoop(ts) {
+  if (ts && ts - wiLast < 31) { if (WI_ANIM.size) requestAnimationFrame(wiLoop); return; } // 30 Bilder/s reichen für Glanz
+  wiLast = ts || 0;
   for (const c of WI_ANIM) {
     if (!c.isConnected) { WI_ANIM.delete(c); continue; }
+    if (!cvVisible(c) || (typeof state !== 'undefined' && state === 'play')) continue;
     const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
     drawWeaponIcon(g, c.width, c.height, c.dataset.wt, +c.dataset.wr, c.dataset.we || null, time, { miss: c.closest('.miss') });
   }

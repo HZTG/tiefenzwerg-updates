@@ -2837,7 +2837,7 @@ $('btnPause').onclick = () => showPause();
 $('btnCheat').onclick = () => openCheat();
 $('btnCheatHud').onclick = () => openCheat();
 document.querySelectorAll('.navbar button').forEach(b => b.onclick = () => { initAudio(); sfx('coin'); setTab(b.dataset.tab); });
-setInterval(() => { if (state === 'menu' && curTab === 'wardrobe') document.querySelectorAll('#pageBody canvas.ocv').forEach(c => { const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); const eq = equippedItem(); drawDwarf(g, c.width / 2, c.height * 0.64, 1, c.width / 44, OUTFIT[c.dataset.o], { t: time, weapon: eq.type, metal: RARITY[eq.rar].metal }); }); }, 100);
+setInterval(() => { if (state === 'menu' && curTab === 'wardrobe') document.querySelectorAll('#pageBody canvas.ocv').forEach(c => { if (!cvVisible(c)) return; const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); const eq = equippedItem(); drawDwarf(g, c.width / 2, c.height * 0.64, 1, c.width / 44, OUTFIT[c.dataset.o], { t: time, weapon: eq.type, metal: RARITY[eq.rar].metal }); }); }, 100);
 
 /* ---------------- Cheat-Menü ---------------- */
 function openCheat() {
