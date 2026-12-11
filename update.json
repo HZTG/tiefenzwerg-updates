@@ -1,14 +1,14 @@
 {
-  "versionCode": 17,
-  "versionName": "2.5",
+  "versionCode": 18,
+  "versionName": "2.6",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 4643767,
+  "size": 4654922,
   "date": "2026-12-11",
   "notes": [
-    "Täglicher Boss mit eigener Arena – Stärke passt sich deinem Fortschritt an",
-    "Neuer Glücksspiel-Tab: Lokis Runenwalzen mit exklusiven Outfits und Waffen",
-    "Lager in der Mitte hervorgehoben, Startbildschirm schöner und aufgeräumter",
-    "Held und Waffe groß auf dem Podest sichtbar",
-    "Feinere Schwierigkeitskurve und kleine Verbesserungen"
+    "Login-Belohnungen: 30-Tage-Ahnenkalender mit eigenen Truhen an Tag 5, 10, 15, 20, 25 und 30",
+    "Zwei exklusive Login-Outfits: Mondwanderer und Ahnenwächter",
+    "Glücksspiel: Gewinne seltener, Chancen werden angezeigt, Lokis Gunst nach 120 Drehungen",
+    "Neues Einstellungsmenü mit Spielstand und Update",
+    "Update robuster, mit Notfall-Weg über den Browser"
   ]
 }
