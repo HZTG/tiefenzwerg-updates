@@ -1,15 +1,13 @@
 {
-  "versionCode": 43,
-  "versionName": "3.9.6",
+  "versionCode": 44,
+  "versionName": "3.9.7",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 4999143,
+  "size": 5000000,
   "date": "2026-12-11",
   "notes": [
-    "Cheat-Menü: „Alles freischalten“ gibt jede Waffe einmal pro Seltenheit (ohne Element-Kopien)",
-    "Schneller: Zahlen-Anzeige ca. 25× flotter, Menüs mit halber Rechenlast, Menü läuft akkuschonend mit 30 Bildern/s",
-    "Niedrige Grafikstufe: keine teuren Schatten-Unschärfen mehr im Spiel",
-    "Lange Hinweise passen jetzt auf den Bildschirm",
-    "Sammlung: Automaten-Symbole statt leerer Kästchen"
+    "Neue Einstellung „Bildrate“: 30 / 60 / Max – Max nutzt 90 oder 120 Hz, wenn dein Handy das kann",
+    "Gleichmäßigere Bildrate auf 90/120-Hz-Displays",
+    "Rangliste: kuku erscheint wieder nur als Svea, wenn sie den Skin trägt"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",

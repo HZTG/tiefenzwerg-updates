@@ -1,8 +1,9 @@
 'use strict';
 /* ================= Grafik- & Barrierefreiheits-Einstellungen ================= */
 const GFX_KEY = 'tiefenzwerg_gfx_v1';
-const GFX = Object.assign({ quality: 2, particles: 2, shake: true, dmg: 2, light: true, cb: 'off', cbFilter: false, contrast: false, fps: false, fps30: false },
+const GFX = Object.assign({ quality: 2, particles: 2, shake: true, dmg: 2, light: true, cb: 'off', cbFilter: false, contrast: false, fps: false, fps30: false, fpsCap: 0 },
   (() => { try { return JSON.parse(localStorage.getItem(GFX_KEY)) || {}; } catch (e) { return {}; } })());
+if (GFX.fps30) { GFX.fpsCap = 30; GFX.fps30 = false; } // alter 30-FPS-Schalter → neue Bildrate-Einstellung
 function saveGfx() { try { localStorage.setItem(GFX_KEY, JSON.stringify(GFX)); } catch (e) { /* ignore */ } }
 const PART_MUL = () => [0.15, 0.4, 0.75, 1][GFX.particles];
 const PART_CAP = () => [80, 220, 450, 750][GFX.particles];
@@ -47,7 +48,7 @@ function gfxPanelHtml() {
     ${row('Grafikqualität', 'Niedrig spart Akku und hilft auf älteren Handys', seg('quality', [[0, 'Niedrig'], [1, 'Mittel'], [2, 'Hoch']]))}
     ${row('Partikel', 'Funken, Splitter und Effekte', seg('particles', [[0, 'Minimal'], [1, 'Wenig'], [2, 'Normal'], [3, 'Viel']]))}
     ${row('Dynamisches Licht', 'Dunkelheit mit Fackel- und Lichtschein', onoff('light'))}
-    ${row('30-FPS-Modus', 'Halbiert die Bildrate, spart Akku', onoff('fps30'))}
+    ${row('Bildrate', 'Max nutzt 90/120 Hz, wenn dein Handy das kann · 30 spart Akku', seg('fpsCap', [[30, '30'], [60, '60'], [0, 'Max']]))}
     ${row('FPS anzeigen', '', onoff('fps'))}
     <div class="sec">Anzeige</div>
     ${row('Schadenszahlen', '', seg('dmg', [[2, 'Alle'], [1, 'Nur Krits'], [0, 'Aus']]))}

@@ -220,7 +220,7 @@ function drawSvea(g, x, y, face, sc, st) {
   rlDwarf = function (e, size, cls) {
     const mine = svOwn() && save.cosmOn === SV_ID;
     const nm = e && e.name ? String(e.name).trim().toLowerCase() : '', own = !!(save.rl && save.rl.name) && nm === String(save.rl.name).trim().toLowerCase();
-    const isSv = !!e && (e.name ? RL_FREE.includes(nm) : mine && (e.outfit === SV_ID || e.outfit === save.outfit)); // kuku erscheint in der Rangliste immer als Svea
+    const isSv = !!e && (e.name ? (e.outfit === SV_ID && RL_FREE.includes(nm)) || (own && mine) : mine && (e.outfit === SV_ID || e.outfit === save.outfit)); // nur wenn kuku den Skin trägt
     if (!isSv) return _dw(e, size, cls);
     const wt = WTYPES[e.wtype] ? e.wtype : 'pick';
     return `<canvas class="rlDw ${cls || ''}" width="${size}" height="${size}" data-o="${SV_ID}" data-wt="${wt}" data-wr="${Math.max(0, Math.min(4, e.wrar | 0))}"></canvas>`;

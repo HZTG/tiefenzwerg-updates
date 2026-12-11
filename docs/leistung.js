@@ -81,7 +81,7 @@ if (GFX.autoPerf === undefined) GFX.autoPerf = true;
     n++;
     const el = now - t0;
     if (el < 2500) return;
-    const fps = n * 1000 / el, want = GFX.fps30 ? 24 : 40;
+    const fps = n * 1000 / el, want = GFX.fpsCap === 30 ? 24 : 40;
     n = 0; t0 = now;
     bad = fps < want ? bad + 1 : 0;
     if (bad < 2 || now - lastDrop < 8000) return;

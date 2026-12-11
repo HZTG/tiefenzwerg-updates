@@ -2993,9 +2993,11 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && sta
 /* ---------------- Start ---------------- */
 let last = performance.now();
 let fpsN = 0, fpsT = 0, fpsShow = 0;
+let loopNext = 0;
 function loop(now) {
   requestAnimationFrame(loop);
-  if ((GFX.fps30 || state === 'menu') && now - last < 30) return; // im Menü reichen 30 Bilder/s – spart Akku
+  const cap = state === 'menu' ? 30 : GFX.fpsCap; // im Menü reichen 30 Bilder/s – spart Akku; im Spiel 30 / 60 / Max
+  if (cap) { const iv = 1000 / cap; if (now < loopNext - 1.5) return; loopNext = Math.max(loopNext + iv, now - iv); } // Raster: auch auf 90/120-Hz-Displays gleichmäßig
   // Echtzeit auch bei wenigen FPS: lange Bilder in kleine Schritte teilen (max. 0,1 s nachholen)
   const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;
   fpsN++; fpsT += dt; if (fpsT >= 0.5) { fpsShow = Math.round(fpsN / fpsT); fpsN = 0; fpsT = 0; }
