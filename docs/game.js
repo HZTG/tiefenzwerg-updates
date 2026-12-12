@@ -972,7 +972,7 @@ function explode(x, y, r, d, col = '255,160,60', except = null, crit = false) {
 function rarCap(ch) { return ch >= 10 ? 4 : ch >= 5 ? 3 : 2; }
 function rollWeapon(minRar = 0, luck = 0, types = null, chOv = 0) {
   const type = pick(types || Object.keys(WTYPES)), r = Math.random(), ch = chOv || (run ? run.ch : Math.max(1, save.unlocked));
-  const M = ch >= 10 ? 0.0015 + luck * 0.012 + (ch - 10) * 0.0006 : 0, L = ch >= 5 ? 0.007 + luck * 0.045 + (ch - 5) * 0.002 : 0, E = 0.07 + luck * 0.35, Rr = 0.3 + luck * 0.8;
+  const M = ch >= 10 ? 0.001 + luck * 0.009 + (ch - 10) * 0.0005 : 0, L = ch >= 5 ? 0.005 + luck * 0.035 + (ch - 5) * 0.0015 : 0, E = 0.05 + luck * 0.3, Rr = 0.24 + luck * 0.7;
   let rar = r < M ? 4 : r < M + L ? 3 : r < M + L + E ? 2 : r < M + L + E + Rr ? 1 : 0;
   rar = Math.min(Math.max(rar, minRar), rarCap(ch));
   const it = { uid: save.nextUid++, type, rar, lvl: 1 };

@@ -526,7 +526,7 @@ document.addEventListener('pointerdown', () => { try { initAudio(); } catch (e) 
     drawAtze(g, x, y, face, sc, s, TT_FORCE_V || ttVar());
   };
   const _hh = drawHomeHero;
-  drawHomeHero = function () { TT_JAM = true; try { _hh(); } finally { TT_JAM = false; } ttJamAudio(); };
+  drawHomeHero = function () { TT_JAM = true; try { _hh(); } finally { TT_JAM = false; } ttJamAudio(); ttJamVis(); };
   if (typeof bifrostHit === 'function') { const _bh = bifrostHit;
     bifrostHit = function () { const r = _bh.apply(this, arguments);
       if (run && run.buff && run.buff.bif && ttActive(outfitObj())) { if (!save.ttBifSeen) { save.ttBifSeen = 1; persist(); } toast('{star} Atze rockt im Bifröst-Look!', '#d0b0ff');
@@ -542,6 +542,10 @@ UI.bassjam = g => { g.save(); g.rotate(-0.5);
   g.fillStyle = '#5a3a22'; g.fillRect(-1.6, -16, 3.2, 18); g.strokeStyle = OL; g.lineWidth = 1.5; g.strokeRect(-1.6, -16, 3.2, 18);
   rr(g, -3, -21, 6, 6, 1.5); fs(g, '#2a2a30', OL); g.restore();
   g.fillStyle = '#ffd86a'; g.strokeStyle = OL; g.lineWidth = 1.4; g.beginPath(); g.ellipse(11, 8, 3.2, 2.4, -0.4, 0, TAU); g.fill(); g.stroke(); g.lineWidth = 2; ln(g, 13.8, 7, 13.8, -6); ln(g, 13.8, -6, 17, -3); };
+function ttJamVis() { // jedes Bild prüfen: Knopf nur, solange der Atze-Skin wirklich getragen wird
+  const on = ttActive(outfitObj()), b = $('btnJam');
+  if (on && !b) ttJamBtn(); else if (b && (b.style.display === 'none') === on) b.style.display = on ? '' : 'none';
+}
 function ttJamBtn() {
   const rail = document.querySelector('#home .rail'); if (!rail) return;
   let b = $('btnJam');

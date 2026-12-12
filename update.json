@@ -1,17 +1,16 @@
 {
-  "versionCode": 70,
-  "versionName": "6.0",
+  "versionCode": 71,
+  "versionName": "6.1",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5165918,
+  "size": 5186394,
   "date": "2026-12-12",
   "notes": [
-    "Die Riesenreiche: 4 neue Kapitel (17–20) mit Riesen-Bossen Gríðr, Þjazi, Hrungnir & Utgarða-Loki",
-    "Neue Gegner: Eisenhexe, Sturmfalke, Jötunn-Krieger, Trugriese – detailliert gezeichnet",
-    "4 Boss-Relikte mit eigener Kraft + 4 Boss-Rüstungen + neue Kapitelwaffen",
-    "Langsamere Progression: späte Kapitel härter, weniger Gold, Talente & Waffenstufen teurer",
-    "Bifröst-Supercharge: Atze & Kuku bekommen Prisma-Rüstung, Lichtflügel & geladene Haare",
-    "Kuku: neue Frisur (glatt + dezenter Pony), wählbar: Glatt, Lang, Wolfcut, Zöpfchen an/aus",
-    "Atze: Jam-Knopf im Lager + neues zweites Funk-Riff (zufällig)"
+    "Paket D: 16 Signatur-Waffen mit eigener Mechanik, gute Waffen seltener",
+    "Jedes Outfit hat jetzt einen eigenen Spezial-Effekt",
+    "Rüstungssets mit eigenem Design und Set-Effekt",
+    "Endlos: Runen verschmelzen in der Runenschmiede, weniger Partikel",
+    "Endlos: Max wartet in Raum 100",
+    "Jam-Knopf nur noch mit Atze-Skin"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
