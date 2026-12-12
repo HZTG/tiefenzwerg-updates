@@ -1,15 +1,17 @@
 {
-  "versionCode": 61,
-  "versionName": "5.0",
+  "versionCode": 62,
+  "versionName": "5.1",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5106793,
+  "size": 5113560,
   "date": "2026-12-12",
   "notes": [
-    "Neuer persönlicher Skin: Tiefton-Atze (nur für Cookie) – frei anpassbar mit Vokuhila, Mützen, Oberteilen, Brille, Bart und Bass",
-    "Atze: Notenblatt-Aura pulsiert im Beat, im Lager spielt er ab und zu ein Bass-Riff",
-    "Schachtsprung: Steuerung per Handy-Neigen (umstellbar auf Tippen)",
-    "Schachtsprung: Monster (Fledermaus, Spinne, Steinklumpen) – draufspringen oder Spitzhacke werfen",
-    "Schachtsprung: Power-ups Schutzblase und Dampf-Rucksack, Salto auf der Feder, Rekordlinie, Warnpfeile"
+    "Tiefton-Atze: Gesicht nach Foto im Spielstil, leichte Seitenansicht, Kinnbart, schmaleres Gesicht",
+    "Atze: 10 Haarfarben, fließende Haare, dezentes Headbangen beim Bassspielen, etwas größer",
+    "Atze: detailliertere Wirbel-Fleecejacke, Pelzmütze als Zylinder, dezentere Noten-Aura",
+    "Neues Rahmen-Design für Karten und Menüs",
+    "Lange Hinweise einklappbar (antippen zum Aufklappen)",
+    "Zurück-Taste: schließt Fenster, pausiert, zweimal drücken zum Beenden",
+    "Bildschirm bleibt beim Spielen an; flüssigeres Menü"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",

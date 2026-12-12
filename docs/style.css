@@ -1348,3 +1348,52 @@ body.themed .navbar button.on::after{bottom:.2rem;left:34%;right:34%;height:2px}
 .mgCtl{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:50%;transform:translateX(-50%);z-index:3;font:inherit;font-size:.8rem;font-weight:800;color:#fff3dc;background:rgba(20,12,8,.75);border:2px solid #c9963e;border-radius:1rem;padding:.35rem .8rem}
 .mgCtl.hidden{display:none}
 .mgCtlRow{display:flex;align-items:center;justify-content:center;gap:.35rem;margin-top:.4rem;font-size:.75rem;color:#e9d2ad}
+/* ================= v5.1: Zwergen-Schmiederahmen statt glatter Ränder ================= */
+:is(.ocard,.chestCard,.premCard,.soCard,.armHero,.bxHero,.mgHero,.card,.petCard,.bxSoon,.mgLegI,.stColl){position:relative;border-radius:.5rem}
+:is(.ocard,.chestCard,.premCard,.soCard,.armHero,.bxHero,.mgHero,.card,.petCard)::after{content:'';position:absolute;inset:3px;border-radius:.3rem;pointer-events:none;z-index:2;
+  --fc:color-mix(in srgb,var(--rc,var(--pc,#d8a24a)) 70%,#fff3cf);
+  border:1px solid rgba(255,225,160,.09);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.35);
+  background:
+    radial-gradient(circle,var(--fc) 0 1.5px,rgba(0,0,0,.6) 1.6px 2.2px,transparent 2.4px) 2px 2px/7px 7px no-repeat,
+    radial-gradient(circle,var(--fc) 0 1.5px,rgba(0,0,0,.6) 1.6px 2.2px,transparent 2.4px) calc(100% - 2px) 2px/7px 7px no-repeat,
+    radial-gradient(circle,var(--fc) 0 1.5px,rgba(0,0,0,.6) 1.6px 2.2px,transparent 2.4px) 2px calc(100% - 2px)/7px 7px no-repeat,
+    radial-gradient(circle,var(--fc) 0 1.5px,rgba(0,0,0,.6) 1.6px 2.2px,transparent 2.4px) calc(100% - 2px) calc(100% - 2px)/7px 7px no-repeat,
+    linear-gradient(var(--fc),var(--fc)) 0 0/16px 2px no-repeat,linear-gradient(var(--fc),var(--fc)) 0 0/2px 16px no-repeat,
+    linear-gradient(var(--fc),var(--fc)) 100% 0/16px 2px no-repeat,linear-gradient(var(--fc),var(--fc)) 100% 0/2px 16px no-repeat,
+    linear-gradient(var(--fc),var(--fc)) 0 100%/16px 2px no-repeat,linear-gradient(var(--fc),var(--fc)) 0 100%/2px 16px no-repeat,
+    linear-gradient(var(--fc),var(--fc)) 100% 100%/16px 2px no-repeat,linear-gradient(var(--fc),var(--fc)) 100% 100%/2px 16px no-repeat,
+    linear-gradient(90deg,transparent 30%,color-mix(in srgb,var(--fc) 40%,transparent) 50%,transparent 70%) 50% 0/60% 1px no-repeat,
+    linear-gradient(90deg,transparent 30%,color-mix(in srgb,var(--fc) 30%,transparent) 50%,transparent 70%) 50% 100%/60% 1px no-repeat;
+  opacity:.9}
+.ocard.notown::after,.chestCard.locked::after{opacity:.45}
+.card::after{inset:2px}
+/* Abschnittstitel: gravierte Leiste mit Zierlinie */
+.sec{position:relative}
+.sec::after{content:'';flex:1;height:2px;margin-left:.4rem;align-self:center;background:linear-gradient(90deg,rgba(255,207,107,.55),rgba(255,207,107,.15) 60%,transparent);border-radius:2px}
+body.themed .sec{display:flex;align-items:center;gap:.4rem;border-bottom:none}
+/* Hinweise: einzeilig eingeklappt, Tippen klappt auf */
+.kfHint{position:relative;cursor:pointer;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;padding:.25rem 1.4rem .25rem 1.5rem;border-radius:.5rem;background:rgba(0,0,0,.22);border:1px dashed rgba(255,207,107,.25);text-align:left}
+.kfHint::before{content:'i';position:absolute;left:.4rem;top:.28rem;width:.8rem;height:.8rem;border-radius:50%;background:#c9963e;color:#1a0f07;font-weight:900;font-size:.55rem;line-height:.8rem;text-align:center;font-style:normal}
+.kfHint::after{content:'▾';position:absolute;right:.45rem;top:.2rem;color:#ffcf6b;font-size:.7rem}
+.kfHint.open{-webkit-line-clamp:unset;display:block}
+.kfHint.open::after{content:'▴'}
+.kfHint{display:block;-webkit-line-clamp:unset;max-height:1.62rem;white-space:normal;text-align:left!important}
+.kfHint:not(.open){white-space:nowrap;text-overflow:ellipsis}
+.kfHint.open{max-height:none}
+.ocard .orar{top:.42rem;left:.8rem}
+.ocard .svTag,.ocard .ttTag{top:.45rem;right:.7rem}
+:is(.mine,.rSec,.pity,.gmLuck,.amPanel,.swCard,.runeCard,.dailyInfo){position:relative}
+:is(.mine,.rSec,.pity,.gmLuck,.amPanel,.swCard,.runeCard,.dailyInfo)::after{content:'';position:absolute;inset:3px;border-radius:.3rem;pointer-events:none;z-index:2;
+  --fc:color-mix(in srgb,var(--rc,var(--rr,#d8a24a)) 70%,#fff3cf);
+  background:
+    radial-gradient(circle,var(--fc) 0 1.4px,rgba(0,0,0,.6) 1.5px 2.1px,transparent 2.3px) 2px 2px/7px 7px no-repeat,
+    radial-gradient(circle,var(--fc) 0 1.4px,rgba(0,0,0,.6) 1.5px 2.1px,transparent 2.3px) calc(100% - 2px) 2px/7px 7px no-repeat,
+    radial-gradient(circle,var(--fc) 0 1.4px,rgba(0,0,0,.6) 1.5px 2.1px,transparent 2.3px) 2px calc(100% - 2px)/7px 7px no-repeat,
+    radial-gradient(circle,var(--fc) 0 1.4px,rgba(0,0,0,.6) 1.5px 2.1px,transparent 2.3px) calc(100% - 2px) calc(100% - 2px)/7px 7px no-repeat,
+    linear-gradient(var(--fc),var(--fc)) 0 0/13px 2px no-repeat,linear-gradient(var(--fc),var(--fc)) 0 0/2px 13px no-repeat,
+    linear-gradient(var(--fc),var(--fc)) 100% 0/13px 2px no-repeat,linear-gradient(var(--fc),var(--fc)) 100% 0/2px 13px no-repeat,
+    linear-gradient(var(--fc),var(--fc)) 0 100%/13px 2px no-repeat,linear-gradient(var(--fc),var(--fc)) 0 100%/2px 13px no-repeat,
+    linear-gradient(var(--fc),var(--fc)) 100% 100%/13px 2px no-repeat,linear-gradient(var(--fc),var(--fc)) 100% 100%/2px 13px no-repeat;
+  opacity:.85}
+.runeCard.locked::after{opacity:.35}
