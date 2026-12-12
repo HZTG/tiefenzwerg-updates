@@ -9,7 +9,8 @@ const MG_TOK_CAP = 15; // Glücksmünzen aus Minispielen pro Tag
 function mgSave() {
   if (!save.mg || typeof save.mg !== 'object') save.mg = {};
   const M = save.mg; M.sprung = Object.assign({ best: 0, runs: 0, gold: 0, tok: 0, falls: 0, springs: 0, kills: 0, stomps: 0 }, M.sprung || {});
-  if (M.ctrl !== 'tilt' && M.ctrl !== 'touch') M.ctrl = (('ontouchstart' in window) || navigator.maxTouchPoints > 0) ? 'tilt' : 'touch';
+  if (!M.ctrl2) { M.ctrl = 'finger'; M.ctrl2 = 1; } // 5.7: Finger-Steuerung als Standard
+  if (M.ctrl !== 'tilt' && M.ctrl !== 'touch' && M.ctrl !== 'finger') M.ctrl = 'finger';
   const k = typeof dayKey === 'function' ? dayKey() : new Date().toDateString();
   if (M.day !== k) { M.day = k; M.dayTok = 0; }
   return M;
@@ -153,19 +154,20 @@ function mgOpen(id) {
   MG.cv.addEventListener('pointerdown', e => { e.preventDefault(); const S = MG.S; if (!S) return; if (S.phase === 'ready') { mgBegin(); return; }
     if (S.paused) { S.paused = false; return; }
     const x = pt(e), y = ptY(e);
+    if (MG.ctrl === 'finger') { MG.fing = { id: e.pointerId, x, x0: x, y0: y, t0: performance.now(), moved: 0 }; return; }
     if (MG.ctrl === 'tilt' || y < MG_H * 0.36) { mgShoot(x, y + S.cam); return; }
     MG.ptrs.set(e.pointerId, x); upd(); });
-  MG.cv.addEventListener('pointermove', e => { if (MG.ptrs.has(e.pointerId)) { MG.ptrs.set(e.pointerId, pt(e)); upd(); } });
-  const end = e => { MG.ptrs.delete(e.pointerId); upd(); };
+  MG.cv.addEventListener('pointermove', e => { const F = MG.fing; if (F && F.id === e.pointerId) { F.x = pt(e); F.moved = Math.max(F.moved, Math.abs(F.x - F.x0), Math.abs(ptY(e) - F.y0)); } if (MG.ptrs.has(e.pointerId)) { MG.ptrs.set(e.pointerId, pt(e)); upd(); } });
+  const end = e => { const F = MG.fing; if (F && F.id === e.pointerId) { if (e.type === 'pointerup' && F.moved < 14 && performance.now() - F.t0 < 220 && MG.S) mgShoot(F.x, F.y0 + MG.S.cam); MG.fing = null; } MG.ptrs.delete(e.pointerId); upd(); };
   MG.cv.addEventListener('pointerup', end); MG.cv.addEventListener('pointercancel', end); MG.cv.addEventListener('pointerleave', end);
   $('mgX').onclick = () => { sfx('click'); if (MG.S && MG.S.phase === 'play') mgGameOver(true); else mgClose(); };
-  $('mgCtl').onclick = () => { const M = mgSave(); M.ctrl = M.ctrl === 'tilt' ? 'touch' : 'tilt'; MG.ctrl = M.ctrl; persist(); sfx('click'); mgCtlLabel(); };
+  $('mgCtl').onclick = () => { const M = mgSave(); M.ctrl = { finger: 'tilt', tilt: 'touch', touch: 'finger' }[M.ctrl] || 'finger'; MG.ctrl = M.ctrl; persist(); sfx('click'); mgCtlLabel(); };
   mgCtlLabel();
   MG.vis = () => { if (document.hidden && MG.S && MG.S.phase === 'play') MG.S.paused = true; };
   document.addEventListener('visibilitychange', MG.vis);
   mgReset(); MG.last = performance.now(); MG.raf = requestAnimationFrame(mgLoop);
 }
-function mgCtlLabel() { const b = $('mgCtl'); if (!b) return; b.textContent = MG.ctrl === 'tilt' ? '📱 Steuerung: Neigen' : '👆 Steuerung: Tippen'; b.classList.toggle('hidden', !!(MG.S && MG.S.phase === 'play')); }
+function mgCtlLabel() { const b = $('mgCtl'); if (!b) return; b.textContent = MG.ctrl === 'finger' ? '☝️ Steuerung: Finger folgen' : MG.ctrl === 'tilt' ? '📱 Steuerung: Neigen' : '👆 Steuerung: Tippen'; b.classList.toggle('hidden', !!(MG.S && MG.S.phase === 'play')); }
 function mgShoot(x, y) {
   const S = MG.S; if (!S || S.phase !== 'play' || S.dying || S.shotCd > 0 || S.shots.length >= 3) return;
   const p = S.p, sx = p.x, sy = p.y - 30; let dx = x - sx, dy = y - sy; if (dy > -40) dy = -40; const L = Math.hypot(dx, dy) || 1;
@@ -292,7 +294,10 @@ function mgUpdate(dt) {
   if (S.tiltCheck > 0) { S.tiltCheck -= dt; if (S.tiltCheck <= 0 && !MG.tiltOk && MG.ctrl === 'tilt') { MG.ctrl = 'touch'; mgText(S, MG_W / 2, S.cam + 360, 'Neigen nicht verfügbar – halte links/rechts', '#e9d2ad', false); } }
   const keyDir = (MG.keys.r ? 1 : 0) - (MG.keys.l ? 1 : 0);
   if (!S.dying) {
-    if (MG.ctrl === 'tilt' && MG.tiltOk && !keyDir) {
+    if (MG.ctrl === 'finger' && !keyDir) { // Zwerg gleitet dorthin, wo der Finger ist
+      const F = MG.fing, tvx = F ? clamp((F.x - p.x) * 7, -640, 640) : 0;
+      p.vx += (tvx - p.vx) * Math.min(1, dt * (F ? 12 : 5)); if (Math.abs(tvx) > 40) p.face = tvx > 0 ? 1 : -1;
+    } else if (MG.ctrl === 'tilt' && MG.tiltOk && !keyDir) {
       const gm = MG.tilt, d = Math.abs(gm) < 1.2 ? 0 : gm - Math.sign(gm) * 1.2, tvx = clamp(d / 20, -1, 1) * 600;
       p.vx += (tvx - p.vx) * Math.min(1, dt * 14); if (Math.abs(tvx) > 40) p.face = tvx > 0 ? 1 : -1;
     } else {
@@ -422,6 +427,7 @@ function mgDraw() {
   // Zwerg (mit Stauchen beim Landen und Rakete)
   g.save(); g.translate(p.x, p.y);
   const sq = Math.max(0, p.sq) * 0.22, st = p.vy < -200 ? 0.08 : 0; g.scale(1 + sq - st, 1 - sq + st);
+  if (!S.dying) { g.translate(0, -14); g.rotate(clamp(p.vx / 640, -1, 1) * 0.28); g.translate(0, 14); } // neigt sich in Bewegungsrichtung
   if (p.spin > 0) { const k = Math.min(1, p.spin / 0.6), e = 1 - Math.pow(1 - k, 3); g.translate(0, -20); g.rotate(e * TAU * p.face); g.translate(0, 20); }
   if (S.dying) { g.translate(0, -20); g.rotate(S.t * 9); g.translate(0, 20); }
   if (p.rocket > 0 && p.kind === 'rakete') { g.save(); g.translate(0, -8); rr(g, -9, -30, 18, 30, 5); g.fillStyle = '#e8463a'; g.fill(); g.lineWidth = 2; g.strokeStyle = OL; g.stroke(); g.restore(); }
@@ -451,7 +457,7 @@ function mgDraw() {
     g.textAlign = 'center'; g.font = '900 30px system-ui, sans-serif'; g.fillStyle = '#ffd34d'; g.fillText('Schachtsprung', MG_W / 2, 362);
     g.font = '700 16px system-ui, sans-serif'; g.fillStyle = '#fff3dc';
     const tilt = MG.ctrl === 'tilt';
-    [tilt ? '📱 Neige dein Handy, um zu steuern' : '👆 Halte links oder rechts gedrückt', tilt ? 'Tippen: Spitzhacke werfen' : 'Oben tippen: Spitzhacke werfen', 'Spring Monstern auf den Kopf!', 'Jede 10. Plattform: +50 Gold', 'Jede 20. Plattform: 1 Glücksmünze', 'Vorsicht: Bröckel-, Geister- & Schleimplatten'].forEach((l, i) => g.fillText(l, MG_W / 2, 416 + i * 25));
+    [MG.ctrl === 'finger' ? '☝️ Finger auflegen: Zwerg folgt ihm' : tilt ? '📱 Neige dein Handy, um zu steuern' : '👆 Halte links oder rechts gedrückt', MG.ctrl === 'finger' || tilt ? 'Kurz tippen: Spitzhacke werfen' : 'Oben tippen: Spitzhacke werfen', 'Spring Monstern auf den Kopf!', 'Jede 10. Plattform: +50 Gold', 'Jede 20. Plattform: 1 Glücksmünze', 'Vorsicht: Bröckel-, Geister- & Schleimplatten'].forEach((l, i) => g.fillText(l, MG_W / 2, 416 + i * 25));
     g.font = '900 21px system-ui, sans-serif'; g.fillStyle = `rgba(255,220,120,${0.7 + Math.sin(S.t * 4) * 0.3})`; g.fillText('Tippen zum Starten', MG_W / 2, 578);
   }
   if (S.paused) { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, MG_W, MG_H); g.textAlign = 'center'; g.font = '900 30px system-ui, sans-serif'; g.fillStyle = '#fff'; g.fillText('Pause – tippen zum Weiterspielen', MG_W / 2, MG_H / 2); }
@@ -491,7 +497,7 @@ function renderMinis() {
       <div class="mgStats"><div><b>${J.best}</b><span>Rekord</span></div><div><b>${fmt(J.runs)}</b><span>Spiele</span></div><div><b>${fmt(J.gold)}</b><span>{gold} Gold</span></div><div><b>${fmt(J.tok)}</b><span>{lcoin} Münzen</span></div></div>
       <button class="btn gold bxGo" id="mgPlay">{play} Spielen</button>
       <div class="small center">Glücksmünzen heute: ${M.dayTok} / ${MG_TOK_CAP}</div>
-      <div class="mgCtlRow"><span>Steuerung:</span><button class="ttChip${M.ctrl === 'tilt' ? ' on' : ''}" data-ctl="tilt">📱 Neigen</button><button class="ttChip${M.ctrl === 'touch' ? ' on' : ''}" data-ctl="touch">👆 Tippen</button></div>
+      <div class="mgCtlRow"><span>Steuerung:</span><button class="ttChip${M.ctrl === 'finger' ? ' on' : ''}" data-ctl="finger">☝️ Finger</button><button class="ttChip${M.ctrl === 'tilt' ? ' on' : ''}" data-ctl="tilt">📱 Neigen</button><button class="ttChip${M.ctrl === 'touch' ? ' on' : ''}" data-ctl="touch">👆 Tippen</button></div>
     </div>
     <div class="sec">{gold} Belohnungen</div>
     <div class="mgRw"><span class="chip">{gold} +50 Gold</span><span>auf jeder 10. Plattform</span></div>

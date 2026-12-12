@@ -12,6 +12,7 @@ const TT_OPTS = [
   ['gl', 'Brille', ['Runde Goldbrille', 'Keine']],
   ['beard', 'Bart', ['Schnurrbart + Bärtchen', 'Nur Schnurrbart', 'Schnurrbart + Stoppeln']],
   ['col', 'Bass-Farbe', ['Schwarz', 'Sunburst', 'Kirschrot', 'Natur']],
+  ['bif', 'Bifröst-Look', ['Nur im Bifröst', 'Immer tragen']],
   ['carry', 'Bass tragen', ['Im Gigbag', 'Offen umgehängt']],
 ];
 function ttOwn() { const n = String((save.rl && save.rl.name) || '').trim().toLowerCase(); return TT_OWN.includes(n); }
@@ -23,15 +24,15 @@ function ttVar() {
 }
 function ttCode(v) { return TT_ID + '_' + TT_OPTS.map(([k]) => (v[k] | 0)).join(''); }
 function ttDecode(s) {
-  let m = /^atze_(\d{8})$/.exec(s || ''), d;
-  if (m) d = m[1]; else { m = /^atze_(\d{7})$/.exec(s || ''); if (!m) return null; const o = +m[1][0]; d = (o === 2 ? '1' : '0') + ([1, 2, 0][o] || 0) + m[1].slice(1); }
+  let m = /^atze_(\d{9})$/.exec(s || ''), d;
+  if (m) d = m[1]; else if ((m = /^atze_(\d{8})$/.exec(s || ''))) d = m[1].slice(0, 7) + '0' + m[1][7]; else { m = /^atze_(\d{7})$/.exec(s || ''); if (!m) return null; const o = +m[1][0]; d = (o === 2 ? '1' : '0') + ([1, 2, 0][o] || 0) + m[1].slice(1); }
   const v = {}; TT_OPTS.forEach(([k, , o], i) => { v[k] = Math.min(o.length - 1, +d[i]); }); return v;
 }
 function ttActive(o) {
   if (typeof COSM_FORCE !== 'undefined' && COSM_FORCE !== undefined) return COSM_FORCE === TT_ID;
   return !!o && o.id === save.outfit && save.cosmOn === TT_ID && ttOwn();
 }
-let TT_JAM = false, TT_FORCE_V = null, ttGlowV = 0, ttGlowT = 0;
+let TT_RB = -1, TT_JAM = false, TT_FORCE_V = null, ttGlowV = 0, ttGlowT = 0;
 function ttGlowNow() { return ttGlowV * Math.exp(-(time - ttGlowT) * 1.8); }
 
 /* ---------- Zeichnung ---------- */
@@ -77,7 +78,7 @@ function ttStaff(g, t, front, glow, lite) {
   g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
   const base = (front ? 0.26 : 0.14) + kick * 0.18 + glow * 0.15, steps = lite ? 24 : 40;
   for (let k = -2; k <= 2; k++) {
-    g.strokeStyle = `rgba(${k % 2 ? '255,216,120' : '214,170,255'},${Math.min(1, base)})`; g.lineWidth = 0.32 + kick * 0.15;
+    g.strokeStyle = TT_RB >= 0 ? `hsla(${(k * 40 + TT_RB * 120 + 360) % 360},100%,70%,${Math.min(1, base + 0.15)})` : `rgba(${k % 2 ? '255,216,120' : '214,170,255'},${Math.min(1, base)})`; g.lineWidth = 0.32 + kick * 0.15;
     g.beginPath(); let on = false;
     for (let i = 0; i <= steps; i++) { const a = i / steps * TAU, [x, y] = P(a, k);
       if (ok(a)) { if (on) g.lineTo(x, y); else { g.moveTo(x, y); on = true; } } else on = false; }
@@ -89,7 +90,7 @@ function ttStaff(g, t, front, glow, lite) {
   for (let i = 0; i < N; i++) {
     const a = (t * 0.55 + i * TAU / N) % TAU; if (!ok(a)) continue;
     const pos = [-2, -1.5, 0, 1, 0.5, -0.5, 1.5][i % 7], [x, y] = P(a, pos), hop = kick * (0.8 + (i % 3) * 0.4);
-    ttNote(g, x, y - hop, 0.52 + kick * 0.08, i % 2 ? '#ffe08a' : '#e4c4ff', front ? 0.7 : 0.35, -0.1 + kick * 0.15 * (i % 2 ? 1 : -1), i % 3 === 0);
+    ttNote(g, x, y - hop, 0.52 + kick * 0.08, TT_RB >= 0 ? `hsl(${(i * 72 + TT_RB * 120) % 360},100%,72%)` : i % 2 ? '#ffe08a' : '#e4c4ff', front ? 0.7 : 0.35, -0.1 + kick * 0.15 * (i % 2 ? 1 : -1), i % 3 === 0);
   }
   { const a = (t * 0.55 + 0.25) % TAU; if (ok(a)) { const [x, y] = P(a, 0); g.strokeStyle = front ? 'rgba(255,240,192,.7)' : 'rgba(255,240,192,.35)'; g.lineWidth = 0.5;
     g.beginPath(); g.moveTo(x + 0.4, y + 4.4); g.quadraticCurveTo(x - 1.4, y + 5, x - 0.8, y + 3.6); g.lineTo(x + 0.6, y - 4.4); g.quadraticCurveTo(x + 2, y - 6.4, x + 0.6, y - 6.2);
@@ -97,6 +98,10 @@ function ttStaff(g, t, front, glow, lite) {
   g.restore();
 }
 // Bass, senkrecht gezeichnet: unten y=0, Kopfplatte oben bei y≈-49
+function ttBifSheen(g, t) { // Regenbogen-Saiten-Glühen am Bass
+  g.save(); g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 4; i++) { g.strokeStyle = `hsla(${(i * 90 + t * 160) % 360},100%,70%,${0.45 + Math.sin(t * 8 + i) * 0.2})`; g.lineWidth = 0.7; ln(g, -1.2 + i * 0.8, -2, -1.2 + i * 0.8, -46); }
+  g.restore(); }
 function ttBass(g, col, t, bag) {
   const lin = (y0, y1, a, b) => { const gr = g.createLinearGradient(-8, y0, 8, y1); gr.addColorStop(0, a); gr.addColorStop(1, b); return gr; };
   if (bag) { // schwarzer Gigbag
@@ -164,6 +169,14 @@ function drawAtze(g, x, y, face, sc, st, V) {
   if (glow > 0.05) { g.save(); g.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 3; i++) { const k = ((time * 1.6 + i / 3) % 1); g.strokeStyle = `rgba(200,140,255,${(1 - k) * 0.5 * Math.min(1, glow)})`; g.lineWidth = 1.4; g.beginPath(); g.ellipse(0, 0, 10 + k * 22, 6 + k * 13, 0, 0, TAU); g.stroke(); }
     g.restore(); }
+  const BIF = !!st.bif || (V.bif === 1 && (!!save.ttBifSeen || !!st.preview)), bt = st.bt == null ? 9 : st.bt; TT_RB = BIF ? t : -1;
+  if (BIF) { g.save(); g.globalCompositeOperation = 'lighter'; // Bifröst: Regenbogenstrahlen + Leuchten
+    for (let i = 0; i < 12; i++) { const a = t * 0.6 + i * TAU / 12, L = 32 + Math.sin(t * 3 + i) * 5 + kick * 4;
+      const gr = g.createRadialGradient(0, -8, 2, 0, -8, L); gr.addColorStop(0, `hsla(${(i * 30 + t * 90) % 360},100%,70%,.38)`); gr.addColorStop(1, `hsla(${(i * 30 + t * 90) % 360},100%,70%,0)`);
+      g.beginPath(); g.moveTo(0, -8); g.lineTo(Math.cos(a - 0.05) * L, -8 + Math.sin(a - 0.05) * L); g.lineTo(Math.cos(a + 0.05) * L, -8 + Math.sin(a + 0.05) * L); g.closePath(); g.fillStyle = gr; g.fill(); }
+    if (typeof glowSpr === 'function') { g.globalAlpha = 0.4; g.drawImage(glowSpr('#ffffff'), -30, -42, 60, 60); g.globalAlpha = 1; }
+    if (bt < 0.7) { const k = 1 - bt / 0.7; g.fillStyle = `rgba(255,255,255,${k * 0.85})`; g.beginPath(); g.arc(0, -8, 8 + bt * 60, 0, TAU); g.fill(); }
+    g.restore(); }
   ttStaff(g, t, false, glow, !fx_on);
   const bob = mv ? -Math.abs(walk) * 1.2 : jam ? -kick * 0.9 : Math.sin(t * 2.5) * 0.4;
   const kick2 = ttKick(t - 0.07), nod = jam ? kick2 * 0.2 - 0.03 : Math.sin(t * 1.3) * 0.015; // dezentes Headbangen im Takt
@@ -175,7 +188,7 @@ function drawAtze(g, x, y, face, sc, st, V) {
     fs(g, '#8a6438', OL); g.clip();
     for (let i = 0; i < 6; i++) { const yy = -14 + i * 3.4; g.fillStyle = i % 2 ? '#3a2614' : '#b08a58'; g.beginPath(); g.ellipse(-9 + sw * (i / 6), yy, 6, 1.3, -0.15, 0, TAU); g.fill(); }
     g.fillStyle = '#22160c'; ell(g, -10.2 + sw, 3.4, 3.4, 2.6); g.restore(); }
-  if (!jam) { g.save(); g.translate(-4.4, 10.4); g.rotate(-0.3); g.scale(0.8, 0.8); ttBass(g, V.col, t, V.carry === 0); g.restore(); }
+  if (!jam) { g.save(); g.translate(-4.4, 10.4); g.rotate(-0.3); g.scale(0.8, 0.8); ttBass(g, V.col, t, V.carry === 0); if (BIF) ttBifSheen(g, t); g.restore(); }
   if (V.top === 1) { g.beginPath(); g.ellipse(-3.4, -7.4, 7.6, 4.4, -0.2, 0, TAU); fs(g, lin(0, -11, 0, -3, '#38383f', '#16161a'), OL); }
   if (MUL) { // Vokuhila: lange, gestufte Nackenmatte bis auf die Schultern, weht mit
     const sw = i => Math.sin(t * 2 + i * 1.3) * 1.3 + Math.sin(t * 3.3 + i) * 0.5 + walk * 1 + (jam ? ttKick(t - 0.14 - i * 0.02) * 2.2 - 0.5 : 0);
@@ -357,7 +370,7 @@ function drawAtze(g, x, y, face, sc, st, V) {
   // Arme / Bass vorne
   if (jam) {
     const strum = Math.sin(t * Math.PI * 2 / TT_P * 2), BX = 10.6, BY = 6.4, BR = 1.02, BS = 0.72;
-    g.save(); g.translate(BX, BY); g.rotate(-BR); g.scale(BS, BS); ttBass(g, V.col, t, false); g.restore();
+    g.save(); g.translate(BX, BY); g.rotate(-BR); g.scale(BS, BS); ttBass(g, V.col, t, false); if (BIF) ttBifSheen(g, t); g.restore();
     const fx = BX - 30 * BS * Math.sin(BR), fy = BY - 30 * BS * Math.cos(BR) + Math.sin(t * 3) * 0.3;
     g.beginPath(); g.moveTo(-8, -3); g.quadraticCurveTo(-11, 0, fx + 0.4, fy + 1.4); g.strokeStyle = OL; g.lineWidth = 4.8; g.stroke(); g.strokeStyle = TOP[1]; g.lineWidth = 3.3; g.stroke(); g.lineWidth = 1.3;
     g.beginPath(); g.arc(fx, fy, 2.3, 0, TAU); fs(g, SKIN, OL);
@@ -379,7 +392,7 @@ function drawAtze(g, x, y, face, sc, st, V) {
 }
 
 /* ---------- Jam im Lager: ab und zu holt Atze den Bass raus und spielt ein Riff ---------- */
-const TT_CYC = 18, TT_JAMLEN = 8 * TT_P * 2; // alle 18 s ein Riff über 16 Schläge (≈ 9 s)
+const TT_CYC = 45, TT_JAMLEN = 8 * TT_P * 2; // alle 45 s ein Riff über 16 Schläge (≈ 9 s)
 function ttJamOn() { const c = ((time % TT_CYC) + TT_CYC) % TT_CYC; return c > 2 && c < 2 + TT_JAMLEN; }
 let ttJamIdx = -1;
 function ttJamAudio() {
@@ -428,11 +441,16 @@ document.addEventListener('pointerdown', () => { try { initAudio(); } catch (e) 
     if (!ttActive(o)) return _dd(g, x, y, face, sc, o, st);
     const s = Object.assign({}, st || {}); if (!s.t) s.t = time;
     const inRun = typeof run !== 'undefined' && run && (state === 'play' || state === 'pause' || state === 'levelup');
-    if (inRun) s.glow = ttGlowNow(); else if (TT_JAM && ttJamOn()) s.jam = true;
+    if (inRun) { s.glow = ttGlowNow(); if (run.buff && run.buff.bif) { s.bif = true; s.bt = time - (run.buff.bifT || 0); } } else if (TT_JAM && ttJamOn()) s.jam = true;
     drawAtze(g, x, y, face, sc, s, TT_FORCE_V || ttVar());
   };
   const _hh = drawHomeHero;
   drawHomeHero = function () { TT_JAM = true; try { _hh(); } finally { TT_JAM = false; } ttJamAudio(); };
+  if (typeof bifrostHit === 'function') { const _bh = bifrostHit;
+    bifrostHit = function () { const r = _bh.apply(this, arguments);
+      if (run && run.buff && run.buff.bif && ttActive(outfitObj())) { if (!save.ttBifSeen) { save.ttBifSeen = 1; persist(); } toast('{star} Atze rockt im Bifröst-Look!', '#d0b0ff');
+        for (let i = 0; i < 40; i++) { const a = rand(0, TAU), v = rand(60, 220); parts.push({ x: p.x, y: p.y - 14, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.9, max: 0.9, col: pick(RAINBOW6), size: rand(2, 3.5) }); } }
+      return r; }; }
   const _ke = killEnemy;
   killEnemy = function () { const r = _ke.apply(this, arguments); ttGlowV = Math.min(1.6, ttGlowNow() + 0.45); ttGlowT = time; return r; };
 }
@@ -443,18 +461,18 @@ function ttPaint(root) {
     if (c._vis !== undefined && !cvVisible(c)) return; cvVisible(c);
     const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
     const eq = equippedItem(), jam = c.dataset.jam === '1';
-    try { drawAtze(g, c.width / 2 + (jam ? 6 : 0) * c.width / 62, c.height * 0.7, 1, c.width / 62, { t: time, jam, weapon: jam ? null : eq.type, metal: RARITY[eq.rar].metal }, c.dataset.v ? ttDecode(c.dataset.v) : ttVar()); } catch (e) { }
+    try { drawAtze(g, c.width / 2 + (jam ? 6 : 0) * c.width / 62, c.height * 0.7, 1, c.width / 62, { t: time, jam, weapon: jam ? null : eq.type, metal: RARITY[eq.rar].metal, preview: true, bif: c.dataset.m === 'bif', bt: 9 }, c.dataset.v ? ttDecode(c.dataset.v) : ttVar()); } catch (e) { }
   });
 }
 function ttOpenCustom() {
   const V = ttVar();
   const rows = TT_OPTS.map(([k, title, opts]) => `<div class="ttRow"><b>${title}</b><div class="ttChips">${opts.map((o, i) => `<button class="ttChip${V[k] === i ? ' on' : ''}" data-k="${k}" data-i="${i}">${o}</button>`).join('')}</div></div>`).join('');
-  showPanel('Tiefton-Atze anpassen', `<div class="ttPrev"><div><canvas class="ttv" width="150" height="150"></canvas><span class="small">Unterwegs</span></div><div><canvas class="ttv" data-jam="1" width="150" height="150"></canvas><span class="small">Im Lager</span></div></div>
-    <div class="ttRows">${rows}</div><div class="btnrow"><button class="btn" id="ttRand">🎲 Zufällig</button></div>`, [{ label: 'Fertig', cls: 'gold', fn: () => { hidePanel(); renderPage(); ttPush(); } }]);
+  showPanel('Tiefton-Atze anpassen', `<div class="ttPrev"><div><canvas class="ttv" width="150" height="150"></canvas><span class="small">Unterwegs</span></div><div><canvas class="ttv" data-jam="1" width="150" height="150"></canvas><span class="small">Im Lager</span></div><div><canvas class="ttv" data-m="bif" width="150" height="150"></canvas><span class="small">Bifröst</span></div></div>
+    <div class="ttRows">${rows}</div>${save.ttBifSeen ? '' : '<div class="small center">„Immer tragen“ wird freigeschaltet, sobald Atze einmal durch den Bifröst gegangen ist.</div>'}<div class="btnrow"><button class="btn" id="ttRand">🎲 Zufällig</button></div>`, [{ label: 'Fertig', cls: 'gold', fn: () => { hidePanel(); renderPage(); ttPush(); } }]);
   const pb = $('panelBody');
   const upd = () => { pb.querySelectorAll('.ttChip').forEach(b => b.classList.toggle('on', V[b.dataset.k] === +b.dataset.i)); persist(); };
-  pb.querySelectorAll('.ttChip').forEach(b => b.onclick = () => { V[b.dataset.k] = +b.dataset.i; sfx('click'); upd(); });
-  $('ttRand').onclick = () => { for (const [k, , o] of TT_OPTS) V[k] = Math.floor(Math.random() * o.length); sfx('magic'); upd(); };
+  pb.querySelectorAll('.ttChip').forEach(b => b.onclick = () => { if (b.dataset.k === 'bif' && +b.dataset.i === 1 && !save.ttBifSeen) { sfx('hurt'); toastMenu('Erst einmal mit Atze durch den Bifröst gehen!'); return; } V[b.dataset.k] = +b.dataset.i; sfx('click'); upd(); });
+  $('ttRand').onclick = () => { for (const [k, , o] of TT_OPTS) if (k !== 'bif') V[k] = Math.floor(Math.random() * o.length); sfx('magic'); upd(); };
   const loop = () => { if ($('panel').classList.contains('hidden') || !pb.querySelector('.ttv')) return; ttPaint(pb); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 }

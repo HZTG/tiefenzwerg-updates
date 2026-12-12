@@ -208,15 +208,15 @@ function drawSkillRune(g, id, cx, cy, R, lv) {
   g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(-14, 8); g.lineTo(-8, 10); g.moveTo(10, -10); g.lineTo(14, -6); g.stroke();
   g.restore();
   // eingeritzte, leuchtende Rune
-  g.save(); g.translate(0, -2);
-  g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 4.2; g.beginPath(); for (const [a, b, c, d] of gl) { g.moveTo(a * 2.6, b * 2.6); g.lineTo(c * 2.6, d * 2.6); } g.stroke();
+  g.save(); g.translate(-3, -5);
+  g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 4; g.beginPath(); for (const [a, b, c, d] of gl) { g.moveTo(a * 2.2, b * 2.2); g.lineTo(c * 2.2, d * 2.2); } g.stroke();
   g.shadowColor = st[0]; g.shadowBlur = 7; g.strokeStyle = st[0]; g.lineWidth = 2.4; g.stroke(); g.shadowBlur = 0;
   g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 0.9; g.stroke();
   g.restore();
   // kleines Fähigkeits-Abzeichen
-  g.save(); g.translate(10, 12); g.beginPath(); g.arc(0, 0, 7.5, 0, TAU); const bg = g.createRadialGradient(-2, -3, 1, 0, 0, 8); bg.addColorStop(0, st[0]); bg.addColorStop(1, st[1]);
-  g.fillStyle = bg; g.fill(); g.lineWidth = 1.6; g.strokeStyle = OL; g.stroke(); g.lineWidth = 0.9; g.strokeStyle = '#e8c070'; g.beginPath(); g.arc(0, 0, 8.2, 0, TAU); g.stroke();
-  if (ICON[id]) { g.scale(0.32, 0.32); ICON[id](g); }
+  g.save(); g.translate(8.5, 9.5); g.beginPath(); g.arc(0, 0, 11, 0, TAU); const bg = g.createRadialGradient(-3, -4, 1, 0, 0, 11.5); bg.addColorStop(0, st[0]); bg.addColorStop(1, st[1]);
+  g.fillStyle = bg; g.fill(); g.lineWidth = 1.6; g.strokeStyle = OL; g.stroke(); g.lineWidth = 1.1; g.strokeStyle = '#e8c070'; g.beginPath(); g.arc(0, 0, 11.8, 0, TAU); g.stroke();
+  if (ICON[id]) { g.scale(0.48, 0.48); ICON[id](g); }
   g.restore();
   if (lv) for (let i = 0; i < RUNE_MAX; i++) { g.beginPath(); g.arc(-12 + i * 4.2, 21.5, 1.6, 0, TAU); g.lineWidth = 0.8; fs(g, i < lv ? '#ffd34d' : '#3a2a1a', OL); }
   g.restore();

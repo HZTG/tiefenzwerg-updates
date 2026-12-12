@@ -2,6 +2,19 @@
 /* ================= v3.8: Persönlicher Skin „Svea Sternauge“ – nur für den Zwerg kuku ================= */
 const SV_ID = 'sternauge';
 const SV = { name: 'Svea Sternauge', rar: 4, desc: 'Persönlicher Skin – Zwergin vom Mittelaltermarkt mit Sternmal, Mittelscheitel und Herz im Pony. Ersetzt dein Aussehen.' };
+// v5.7: anpassbar wie Atze
+const SV_OPTS = [
+  ['hc', 'Haarfarbe', ['Dunkelbraun', 'Kastanie', 'Schwarz', 'Honigblond', 'Kupfer', 'Rosé', 'Lila', 'Silber']],
+  ['dress', 'Kleid', ['Braun', 'Weinrot', 'Waldgrün', 'Nachtblau']],
+  ['jw', 'Herz-Juwel', ['Rosa', 'Gold', 'Smaragd', 'Saphir', 'Keins']],
+  ['aura', 'Aura', ['Sterne', 'Herzen']],
+  ['bif', 'Bifröst-Gewand', ['Nur im Bifröst', 'Immer tragen']],
+];
+function svVar() { const v = save.svVar || (save.svVar = {}); for (const [k, , o] of SV_OPTS) if (!(v[k] >= 0 && v[k] < o.length)) v[k] = 0; return v; }
+function svCode(v) { return SV_ID + '_' + SV_OPTS.map(([k]) => (v[k] | 0)).join(''); }
+function svDecode(sx) { const m = /^sternauge_(\d{5})$/.exec(sx || ''); if (!m) return null; const v = {}; SV_OPTS.forEach(([k, , o], i) => { v[k] = Math.min(o.length - 1, +m[1][i]); }); return v; }
+function svIsCode(o) { return o === SV_ID || /^sternauge_\d{5}$/.test(o || ''); }
+let SV_FORCE_V = null;
 function svOwn() { return typeof rlFree === 'function' && rlFree(); }
 function svActive(o) {
   if (typeof COSM_FORCE !== 'undefined' && COSM_FORCE !== undefined) return COSM_FORCE === SV_ID;
@@ -9,20 +22,23 @@ function svActive(o) {
 }
 
 /* ---------- Zeichnung ---------- */
-function drawSvea(g, x, y, face, sc, st) {
-  st = st || {};
+function drawSvea(g, x, y, face, sc, st, V) {
+  st = st || {}; V = V || SV_FORCE_V || svVar();
   const t = st.t || 0, mv = !!st.moving, walk = mv ? Math.sin(t * 14) : 0;
-  const SKIN = '#f8e2cf', SKIN2 = '#e8c4a8', HB = '#3a2216', HD = '#22130b', HL = '#6a432a';
-  const BAT = !!st.battle, bt = st.bt == null ? 9 : st.bt; // v4.5: Bifröst-Kampfgewand
-  const DRESS = '#8a5a32', DRESS2 = '#5e3a1e', CORSET = BAT ? '#6a7890' : '#3a2214', COR1 = BAT ? '#f2f6fa' : '#4a2c1a', BLOUSE = '#fbf8f1', BL2 = '#ddd6ca', BOOT = '#3a2414', WINE = BAT ? '#ff4a8a' : '#7a1430';
+  const SKIN = '#f8e2cf', SKIN2 = '#e8c4a8';
+  const [HB, HD, HL] = [['#3a2216', '#22130b', '#6a432a'], ['#6a2e16', '#3e180a', '#a0502a'], ['#1c1a1e', '#0a0a0c', '#3e3a44'], ['#c8964a', '#8a6028', '#ecc47a'], ['#b0501e', '#6e2a0c', '#e07a3a'], ['#d88a9a', '#9a5060', '#f4b8c4'], ['#6a3e9a', '#3a1e5e', '#9a6ad0'], ['#a8a8b4', '#6a6a78', '#e4e4ee']][V.hc | 0];
+  const BAT = !!st.battle || (V.bif === 1 && (!!save.svBifSeen || !!st.preview)), bt = st.bt == null ? 9 : st.bt; // v4.5: Bifröst-Kampfgewand
+  const [DRESS, DRESS2] = [['#8a5a32', '#5e3a1e'], ['#8a2a3a', '#5a1424'], ['#3e6a3a', '#24421e'], ['#2e3e6a', '#1a2444']][V.dress | 0], _d0 = 0, CORSET = BAT ? '#6a7890' : '#3a2214', COR1 = BAT ? '#f2f6fa' : '#4a2c1a', BLOUSE = '#fbf8f1', BL2 = '#ddd6ca', BOOT = '#3a2414', WINE = BAT ? '#ff4a8a' : '#7a1430';
   const RB = (o) => { const gr = g.createLinearGradient(-16, 0, 16, 0); for (let i = 0; i <= 6; i++) gr.addColorStop(i / 6, `hsl(${(i * 60 + t * 120 + (o || 0)) % 360},100%,62%)`); return gr; };
   const lin = (x0, y0, x1, y1, a, b) => { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, a); gr.addColorStop(1, b); return gr; };
   g.save(); g.translate(x, y); g.scale(face * sc, sc);
   g.lineJoin = 'round'; g.lineCap = 'round'; g.lineWidth = 1.3;
   g.fillStyle = 'rgba(0,0,0,.38)'; ell(g, 0, 17.2, 12.5, 4.6);
+  const DN = st.dance > 0 && st.dance < 1 ? st.dance : 0; // v5.7: Sternentanz im Lager
+  if (DN) { const tw = Math.sin(DN * Math.PI); g.translate(0, -Math.abs(Math.sin(DN * Math.PI * 3)) * 3.2 * tw); g.scale(Math.cos(DN * TAU * 2) * 0.8 + 0.2 * Math.sign(Math.cos(DN * TAU * 2) || 1), 1); }
   // kleine Sternaura
   const sfx_on = typeof GFX === 'undefined' || GFX.particles !== 0;
-  const star = (sx, sy, r, rot, col, a) => { g.save(); g.globalAlpha *= a; g.translate(sx, sy); g.rotate(rot); g.beginPath(); for (let i = 0; i < 10; i++) { const an = -Math.PI / 2 + i * Math.PI / 5, rr2 = i % 2 ? r * 0.45 : r; g.lineTo(Math.cos(an) * rr2, Math.sin(an) * rr2); } g.closePath(); g.fillStyle = col; g.fill(); g.restore(); };
+  const star = (sx, sy, r, rot, col, a) => { g.save(); g.globalAlpha *= a; g.translate(sx, sy); g.rotate(rot); g.beginPath(); if (V.aura === 1) { g.rotate(-rot * 0.85); g.moveTo(0, r * 0.9); g.bezierCurveTo(-r * 1.4, -r * 0.1, -r * 0.6, -r * 1.2, 0, -r * 0.4); g.bezierCurveTo(r * 0.6, -r * 1.2, r * 1.4, -r * 0.1, 0, r * 0.9); g.fillStyle = col; g.fill(); g.restore(); return; } for (let i = 0; i < 10; i++) { const an = -Math.PI / 2 + i * Math.PI / 5, rr2 = i % 2 ? r * 0.45 : r; g.lineTo(Math.cos(an) * rr2, Math.sin(an) * rr2); } g.closePath(); g.fillStyle = col; g.fill(); g.restore(); };
   g.save(); g.globalCompositeOperation = 'lighter';
   if (typeof glowSpr === 'function') { g.globalAlpha = 0.35 + Math.sin(t * 2.2) * 0.08; g.drawImage(glowSpr('#ff4a7a'), -24, -34, 48, 48); g.globalAlpha = 1; }
   const NS = sfx_on ? 6 : 3;
@@ -180,7 +196,7 @@ function drawSvea(g, x, y, face, sc, st) {
   g.restore();
   // Augen (braun)
   for (const ex of [NX, SX]) {
-    const out = ex === Math.min(NX, SX) ? -1 : 1, lid = (xx) => -11.75 - out * (xx - ex) * 0.12; // Lid leicht schräg = verschmitzt
+    const out = ex === Math.min(NX, SX) ? -1 : 1, blink = (t % 4.3) < 0.13, lid = (xx) => blink ? -8.7 : -11.75 - out * (xx - ex) * 0.12; // Lid leicht schräg = verschmitzt
     g.fillStyle = '#fff'; ell(g, ex, -11, 1.95, 2.2);
     g.fillStyle = '#6a3a1a'; circ(g, ex + 0.55, -10.6, 1.3);
     g.fillStyle = '#2a1408'; circ(g, ex + 0.6, -10.5, 0.62);
@@ -248,19 +264,21 @@ function drawSvea(g, x, y, face, sc, st) {
     // v4.5: Herz-Juwel im Pony – glüht bei Kills auf, im Bifröst leuchtet es im Regenbogen
     { const hb = () => { g.beginPath(); g.moveTo(c, -19); g.bezierCurveTo(X(1, 1.4), -19.9, X(1, 3), -20.9, X(1, 2.5), -22.2); g.bezierCurveTo(X(1, 2), -23.2, X(1, 0.6), -23.1, c, -22.1);
         g.bezierCurveTo(X(-1, 0.6), -23.1, X(-1, 2), -23.2, X(-1, 2.5), -22.2); g.bezierCurveTo(X(-1, 3), -20.9, X(-1, 1.4), -19.9, c, -19); g.closePath(); };
+      const JW = [['#ff9ac0', '#ff5a8a', '#8a0a34', '255,90,140'], ['#fff0a0', '#ffc83a', '#8a5a0a', '255,200,80'], ['#a0ffc0', '#2ad07a', '#0a5a2a', '80,230,140'], ['#a0d0ff', '#3a7aff', '#0a2a7a', '90,150,255']][V.jw | 0];
+      if (V.jw === 4 && !BAT) { } else {
       const gl = Math.min(1.6, (st.glow || 0)) + (BAT ? 0.8 : 0), pulse = 0.5 + Math.sin(t * 3) * 0.5;
       g.save(); g.globalCompositeOperation = 'lighter'; // Leuchten
       const R0 = 3 + gl * 3 + pulse * 0.6, grd = g.createRadialGradient(c, -21, 0.5, c, -21, R0);
-      grd.addColorStop(0, BAT ? `hsla(${(t * 160) % 360},100%,70%,${0.55 + pulse * 0.2})` : `rgba(255,90,140,${0.18 + gl * 0.4})`); grd.addColorStop(1, 'rgba(255,90,140,0)');
+      grd.addColorStop(0, BAT ? `hsla(${(t * 160) % 360},100%,70%,${0.55 + pulse * 0.2})` : `rgba(${JW[3]},${0.18 + gl * 0.4})`); grd.addColorStop(1, `rgba(${JW[3]},0)`);
       g.fillStyle = grd; g.beginPath(); g.arc(c, -21, R0, 0, TAU); g.fill(); g.restore();
       hb(); if (BAT) { const gr = g.createLinearGradient(c - 3, -23, c + 3, -19); for (let i = 0; i <= 6; i++) gr.addColorStop(i / 6, `hsl(${(i * 60 + t * 160) % 360},100%,62%)`); g.fillStyle = gr; }
-      else { const gr = g.createLinearGradient(c, -23.2, c, -19); gr.addColorStop(0, gl > 0.2 ? '#ff9ac0' : '#ff5a8a'); gr.addColorStop(1, '#8a0a34'); g.fillStyle = gr; }
+      else { const gr = g.createLinearGradient(c, -23.2, c, -19); gr.addColorStop(0, gl > 0.2 ? JW[0] : JW[1]); gr.addColorStop(1, JW[2]); g.fillStyle = gr; }
       g.fill(); g.strokeStyle = OL; g.lineWidth = 0.6; g.stroke();
       g.save(); hb(); g.clip(); g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 0.3; // Facetten
       g.beginPath(); g.moveTo(c, -22.1); g.lineTo(c, -19); g.moveTo(X(-1, 2.6), -21.6); g.lineTo(c, -20.6); g.lineTo(X(1, 2.6), -21.6); g.stroke();
       g.fillStyle = `rgba(255,255,255,${0.6 + gl * 0.2})`; ell(g, X(-1, 1.3), -22, 0.6, 0.4); g.restore();
       if (gl > 0.3 || BAT) { g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = BAT ? `hsla(${(t * 200) % 360},100%,80%,.8)` : `rgba(255,200,220,${Math.min(0.8, gl * 0.5)})`; g.lineWidth = 0.35; // Funkeln
-        const f = 1.4 + Math.sin(t * 9) * 0.5; ln(g, c - f * 1.6, -21, c + f * 1.6, -21); ln(g, c, -21 - f * 1.6, c, -21 + f * 1.6); g.restore(); } }
+        const f = 1.4 + Math.sin(t * 9) * 0.5; ln(g, c - f * 1.6, -21, c + f * 1.6, -21); ln(g, c, -21 - f * 1.6, c, -21 + f * 1.6); g.restore(); } } }
     g.restore();
     for (const [x1, y1, x2, y2, bx] of sl) { g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo((x1 + x2) / 2 + bx, (y1 + y2) / 2, x2, y2); g.stroke(); }
     g.save(); g.translate(c, PY); g.scale(PW, 1); g.translate(-c, 0);
@@ -314,9 +332,14 @@ function drawSvea(g, x, y, face, sc, st) {
     const s = Object.assign({}, st || {}); if (!s.t) s.t = time;
     const inRun = typeof run !== 'undefined' && run && (state === 'play' || state === 'pause' || state === 'levelup');
     if (inRun) { s.glow = svGlowNow(); if (run.buff && run.buff.bif) { s.battle = true; s.bt = time - (run.buff.bifT || 0); } }
+    else if (SV_HOME) { const c = ((time % SV_CYC) + SV_CYC) % SV_CYC; if (c > 3 && c < 3 + SV_DLEN) s.dance = (c - 3) / SV_DLEN; }
     drawSvea(g, x, y, face, sc, s);
   };
+  const _hh = drawHomeHero;
+  drawHomeHero = function () { SV_HOME = true; try { _hh(); } finally { SV_HOME = false; } };
 }
+/* v5.7: Svea tanzt im Lager ab und zu eine Sternen-Pirouette */
+let SV_HOME = false; const SV_CYC = 24, SV_DLEN = 2.4;
 /* ---------- Garderobe: nur kuku sieht den Skin ---------- */
 {
   const _rw = renderWardrobe;
@@ -329,26 +352,49 @@ function drawSvea(g, x, y, face, sc, st) {
     const card = document.createElement('div');
     card.className = `ocard cosCard svCard${on ? ' eq' : ''}`; card.style.setProperty('--rc', col);
     card.innerHTML = `<span class="svTag">Nur für kuku</span><canvas class="cosv" width="120" height="120" data-c="${SV_ID}"></canvas><b style="color:${col}">${SV.name}</b><span class="small">${SV.desc}</span>
-      <button class="btn ${on ? '' : 'green'}" data-svc="1">${on ? 'Ablegen' : 'Anlegen'}</button>`;
+      <div class="btnrow"><button class="btn ${on ? '' : 'green'}" data-svc="1">${on ? 'Ablegen' : 'Anlegen'}</button><button class="btn gold" data-svx="1">⭐ Anpassen</button></div>`;
     grid.prepend(card);
+    card.querySelector('[data-svx]').onclick = () => { sfx('click'); svOpenCustom(); };
     if (typeof fixIcons === 'function') fixIcons(card);
     card.querySelector('[data-svc]').onclick = () => { save.cosmOn = save.cosmOn === SV_ID ? null : SV_ID; persist(); sfx('buy'); updateMenu(); renderPage(); svPush(); };
     gmPaintCosm(card);
   };
 }
 
+function svPaint(root) {
+  (root || document).querySelectorAll('canvas.svv').forEach(c => {
+    if (c._vis !== undefined && !cvVisible(c)) return; cvVisible(c);
+    const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); const eq = equippedItem(), m = c.dataset.m;
+    const st = { t: time, weapon: eq.type, metal: RARITY[eq.rar].metal, preview: true };
+    if (m === 'bif') { st.battle = true; st.bt = 9; } if (m === 'dance') { const k = (time % 3.2) / 2.4; if (k < 1) st.dance = k; }
+    try { drawSvea(g, c.width / 2, c.height * 0.66, 1, c.width / 46, st, svVar()); } catch (e) { }
+  });
+}
+function svOpenCustom() {
+  const V = svVar();
+  const rows = SV_OPTS.map(([k, title, opts]) => `<div class="ttRow"><b>${title}</b><div class="ttChips">${opts.map((o, i) => `<button class="ttChip${V[k] === i ? ' on' : ''}" data-k="${k}" data-i="${i}">${o}</button>`).join('')}</div></div>`).join('');
+  showPanel('Svea Sternauge anpassen', `<div class="ttPrev"><div><canvas class="svv" width="150" height="150"></canvas><span class="small">Lager</span></div><div><canvas class="svv" data-m="dance" width="150" height="150"></canvas><span class="small">Tanz</span></div><div><canvas class="svv" data-m="bif" width="150" height="150"></canvas><span class="small">Bifröst</span></div></div>
+    <div class="ttRows">${rows}</div>${save.svBifSeen ? '' : '<div class="small center">„Immer tragen“ wird freigeschaltet, sobald Svea einmal durch den Bifröst gegangen ist.</div>'}<div class="btnrow"><button class="btn" id="svRand">🎲 Zufällig</button></div>`, [{ label: 'Fertig', cls: 'gold', fn: () => { hidePanel(); renderPage(); svPush(); } }]);
+  const pb = $('panelBody');
+  const upd = () => { pb.querySelectorAll('.ttChip').forEach(b => b.classList.toggle('on', V[b.dataset.k] === +b.dataset.i)); persist(); };
+  pb.querySelectorAll('.ttChip').forEach(b => b.onclick = () => { if (b.dataset.k === 'bif' && +b.dataset.i === 1 && !save.svBifSeen) { sfx('hurt'); toastMenu('Erst einmal mit Svea durch den Bifröst gehen!'); return; } V[b.dataset.k] = +b.dataset.i; sfx('click'); upd(); });
+  $('svRand').onclick = () => { for (const [k, , o] of SV_OPTS) if (k !== 'bif') V[k] = Math.floor(Math.random() * o.length); sfx('magic'); upd(); };
+  const loop = () => { if ($('panel').classList.contains('hidden') || !pb.querySelector('.svv')) return; svPaint(pb); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+
 /* ---------- Rangliste: kukus Skin auch für alle anderen sichtbar ---------- */
 {
   const _raw = rlRaw;
-  rlRaw = function () { const r = _raw.apply(this, arguments); if (save.cosmOn === SV_ID && svOwn()) r.outfit = SV_ID; return r; };
+  rlRaw = function () { const r = _raw.apply(this, arguments); if (save.cosmOn === SV_ID && svOwn()) r.outfit = svCode(svVar()); return r; };
   const _dw = rlDwarf;
   rlDwarf = function (e, size, cls) {
     const mine = svOwn() && save.cosmOn === SV_ID;
     const nm = e && e.name ? String(e.name).trim().toLowerCase() : '', own = !!(save.rl && save.rl.name) && nm === String(save.rl.name).trim().toLowerCase();
-    const isSv = !!e && (e.name ? (e.outfit === SV_ID && RL_FREE.includes(nm)) || (own && mine) : mine && (e.outfit === SV_ID || e.outfit === save.outfit)); // nur wenn kuku den Skin trägt
+    const isSv = !!e && (e.name ? (svIsCode(e.outfit) && RL_FREE.includes(nm)) || (own && mine) : mine && (svIsCode(e.outfit) || e.outfit === save.outfit)); // nur wenn kuku den Skin trägt
     if (!isSv) return _dw(e, size, cls);
     const wt = WTYPES[e.wtype] ? e.wtype : 'pick';
-    return `<canvas class="rlDw ${cls || ''}" width="${size}" height="${size}" data-o="${SV_ID}" data-wt="${wt}" data-wr="${Math.max(0, Math.min(4, e.wrar | 0))}"></canvas>`;
+    return `<canvas class="rlDw ${cls || ''}" width="${size}" height="${size}" data-o="${SV_ID}" data-v="${own || !e.name ? svCode(svVar()) : (svIsCode(e.outfit) ? e.outfit : '')}" data-wt="${wt}" data-wr="${Math.max(0, Math.min(4, e.wrar | 0))}"></canvas>`;
   };
 }
 
@@ -380,7 +426,7 @@ function svGlowNow() { return svGlowV * Math.exp(-(time - svGlowT) * 1.6); }
     bifrostHit = function () {
       const r = _bh.apply(this, arguments);
       if (run && run.buff) { run.buff.bif = true; run.buff.bifT = time;
-        if (svActive(outfitObj())) { toast('{star} Svea erstrahlt im Bifröst-Kampfgewand!', '#ffb0e0');
+        if (svActive(outfitObj())) { if (!save.svBifSeen) { save.svBifSeen = 1; persist(); } toast('{star} Svea erstrahlt im Bifröst-Kampfgewand!', '#ffb0e0');
           for (let i = 0; i < 40; i++) { const a = rand(0, TAU), v = rand(60, 220); parts.push({ x: p.x, y: p.y - 14, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.9, max: 0.9, col: pick(RAINBOW6), size: rand(2, 3.5) }); } } }
       return r;
     };

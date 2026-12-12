@@ -1,11 +1,15 @@
 {
-  "versionCode": 68,
-  "versionName": "5.6.1",
+  "versionCode": 69,
+  "versionName": "5.7",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5112370,
+  "size": 5116389,
   "date": "2026-12-12",
   "notes": [
-    "Tiefton-Atze: Bassriff leiser"
+    "Schachtsprung: neue Finger-Steuerung – der Zwerg folgt deinem Finger und neigt sich dabei, kurz tippen wirft die Spitzhacke",
+    "Runen: Fähigkeits-Symbol deutlich größer",
+    "Svea Sternauge: jetzt anpassbar (Haarfarbe, Kleid, Herz-Juwel, Sterne oder Herzen) und tanzt ab und zu im Lager",
+    "Svea & Atze: Bifröst-Look kann nach dem ersten Bifröst dauerhaft getragen werden",
+    "Tiefton-Atze: neuer Regenbogen-Bifröst-Look, spielt sein Riff seltener"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
