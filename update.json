@@ -1,17 +1,12 @@
 {
-  "versionCode": 62,
-  "versionName": "5.1",
+  "versionCode": 63,
+  "versionName": "5.2",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5113560,
+  "size": 5113159,
   "date": "2026-12-12",
   "notes": [
-    "Tiefton-Atze: Gesicht nach Foto im Spielstil, leichte Seitenansicht, Kinnbart, schmaleres Gesicht",
-    "Atze: 10 Haarfarben, fließende Haare, dezentes Headbangen beim Bassspielen, etwas größer",
-    "Atze: detailliertere Wirbel-Fleecejacke, Pelzmütze als Zylinder, dezentere Noten-Aura",
-    "Neues Rahmen-Design für Karten und Menüs",
-    "Lange Hinweise einklappbar (antippen zum Aufklappen)",
-    "Zurück-Taste: schließt Fenster, pausiert, zweimal drücken zum Beenden",
-    "Bildschirm bleibt beim Spielen an; flüssigeres Menü"
+    "Tiefton-Atze: natürlichere, weich fallende Haare statt eckiger Spitzen",
+    "Atze: nur noch Bärtchen unter der Lippe plus Schnurrbart"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
