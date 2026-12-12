@@ -1,12 +1,12 @@
 {
-  "versionCode": 48,
-  "versionName": "4.0.1",
+  "versionCode": 49,
+  "versionName": "4.0.2",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5001629,
+  "size": 5001790,
   "date": "2026-12-12",
   "notes": [
-    "Kukus Frisur: weniger Haare, zotteliger Wolfcut",
-    "Pony mit mehr Volumen, Haarspitzen wehen leicht"
+    "Kukus Pony oben am Kopf herzförmig",
+    "Wolfcut-Stufen feiner und geschwungen statt blockig"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
