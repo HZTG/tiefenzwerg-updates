@@ -1,17 +1,14 @@
 {
-  "versionCode": 72,
-  "versionName": "6.2",
+  "versionCode": 73,
+  "versionName": "6.3",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5200765,
+  "size": 5211594,
   "date": "2026-12-12",
   "notes": [
-    "Paket E: Truhen antippen und aufbrechen, mit Seltenheits-Vorahnung und Glückstruhen",
-    "Neue Enthüllung für legendäre und mythische Waffen",
-    "Neuer Automat: Freyjas Katzenwalzen mit Outfits, Waffen und Skins, dazu Münzregen bei großen Gewinnen",
-    "Max-Arena mit Neon-Schild, Statuen, Teppich und Scheinwerfern",
-    "Götterbaum mit Polarlicht, Glühwürmchen und Markierung kaufbarer Knoten",
-    "Waffenlager: Stärkste Waffe ausrüsten und NEU-Markierung",
-    "Atze spielt nur noch auf Knopfdruck"
+    "Zwerginnen: 4 neue weibliche Outfits (Schildmaid, Eirs Heilerin, Glutschmiedin, Skadis Winterjägerin) mit Frisuren statt Bart und eigenen Fähigkeiten",
+    "Walküre & Brísingamen sind jetzt ebenfalls Zwerginnen",
+    "Hübschere Gesichter: große Augen, Wimpern, Stupsnase, Lächeln",
+    "Schachtsprung-Vorschau: flüssige Mini-Szene mit echter Sprungphysik"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
