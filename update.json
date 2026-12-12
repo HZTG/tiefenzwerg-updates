@@ -1,15 +1,16 @@
 {
-  "versionCode": 58,
-  "versionName": "4.7",
+  "versionCode": 59,
+  "versionName": "4.8",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5050597,
+  "size": 5071587,
   "date": "2026-12-12",
   "notes": [
-    "Neuer Boss-Tab: jeden Tag ein Boss – zum Start Max der Bananen-Brecher mit Manu der Mücke",
-    "2 Phasen: Max packt & quetscht dich, in Phase 2 verwandelt er sich in MEGA-MAX und wirft dich durch den Raum",
-    "Manu wirft Farbkleckse – mit Maske schneller und kleiner, sie bleiben kurz am Boden",
-    "Verloren? Max zerrt dich in seine Kammer…",
-    "Belohnungen: Farbklecks-Pistole, Riesenbanane (teilt sich), 3 Boss-Skins, Gold, Juwelen & Truhe"
+    "Kammer-Szene langsamer mit Sprechblasen, Bodenluke und Impact-Frame beim Zuknallen (antippen zum Überspringen)",
+    "Max packt mit Comic-Einschlag, Nachbildern, Herzchen und Ärger-Zeichen",
+    "Neu: Max reißt Pfeiler aus dem Boden – zuschlagen oder rollen lassen",
+    "Manu ist größer und klatscht dir ab und zu Farbe auf den Bildschirm",
+    "Garderobe mit Tabs: Outfits, Skins und neuem Begleiter-Tab (Grubenkatze, Manu, Mini-Max)",
+    "Statistik: neue Bereiche für Boss, Glücksspiel, Sammlung und mehr"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",

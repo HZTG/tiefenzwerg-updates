@@ -223,7 +223,7 @@ function drawMaxFig(g, s) {
   // --- Bananenmaske ---
   bxHead(g, s, shY, m, t, f, pose, fl);
   // Manu sitzt auf der Schulter
-  if (s.manu) { g.save(); g.translate(-f * (shW + 3), shY - 6 + Math.sin(t * 3) * 0.6); g.scale(0.82, 0.82); drawManuFig(g, { t, face: f, bucket: true, throwing: s.mthrow, col: s.col }); g.restore(); }
+  if (s.manu) { g.save(); g.translate(-f * (shW + 5), shY - 8 + Math.sin(t * 3) * 0.6); g.scale(1.02, 1.02); drawManuFig(g, { t, face: f, bucket: true, throwing: s.mthrow, col: s.col }); g.restore(); }
   if (pose === 'dizzy') { for (let i = 0; i < 3; i++) { const a = t * 4 + i * TAU / 3, hy = shY - 64 - 6 * m; g.save(); g.translate(Math.cos(a) * 16, hy + Math.sin(a) * 4); g.fillStyle = '#fff27a'; star5(g, 3.6, 1.5); g.fill(); g.lineWidth = 0.8; g.strokeStyle = OL; g.stroke(); g.restore(); } }
   if (pose === 'squeeze') { // glücklich beim Quetschen – mit Herzchen (wie in der Vorlage)
     const hy = shY - 70 - 6 * m - ((t * 0.8) % 1) * 10; g.save(); g.translate(f * 14, hy); g.globalAlpha *= 1 - ((t * 0.8) % 1) * 0.6; g.scale(1.3, 1.3);
@@ -324,7 +324,7 @@ function bxHead(g, s, shY, m, t, f, pose, fl) {
 
 /* ================= Arena & Kampf ================= */
 EN.bmax = { name: 'Max', r: 46, hp: 4000, dmg: 80, speed: 84, xp: 0, gold: 0, boss: true };
-EN.bmanu = { name: 'Manu die Mücke', r: 15, hp: 500, dmg: 40, speed: 150, xp: 0, gold: 0, fly: true };
+EN.bmanu = { name: 'Manu die Mücke', r: 21, hp: 500, dmg: 40, speed: 150, xp: 0, gold: 0, fly: true };
 let bxPending = null;
 function bxB() { return run && run.bx; }
 function bxMax() { return enemies.find(e => e.type === 'bmax' && e.hp > 0); }
@@ -377,8 +377,8 @@ function bxStart() {
   };
 }
 /* --- Max' KI --- */
-const BX_P1 = ['grab', 'slam', 'peel', 'grab', 'slam', 'grab', 'peel'];
-const BX_P2 = ['grab', 'charge', 'slam', 'peel', 'grab', 'clap', 'charge', 'grab'];
+const BX_P1 = ['grab', 'slam', 'pillar', 'peel', 'grab', 'pillar', 'slam', 'grab', 'peel'];
+const BX_P2 = ['grab', 'charge', 'pillar', 'slam', 'peel', 'grab', 'clap', 'pillar', 'charge', 'grab'];
 function bxMaxDims(e) { const m = e.m || 0, sc = (0.98 + 0.24 * m) * 1.16; return { sc, m, shW: 21 + 15 * m, shY: -80 - 9 * m, fy: e.y + e.r * 0.78 }; }
 function bxHandPos(e) { const D = bxMaxDims(e); return { x: e.x + e.face * (D.shW + 16) * D.sc, y: D.fy + (D.shY + 24) * D.sc }; }
 AI.bmax = function (e, dt, sm) {
@@ -387,7 +387,7 @@ AI.bmax = function (e, dt, sm) {
   const d = dist(e, p), a = angTo(e, p), P2 = e.ph === 2;
   if (e.state !== 'hold' && e.state !== 'throw' && e.state !== 'lunge') e.face = p.x >= e.x ? 1 : -1;
   if (e.ph === 1 && e.hp <= e.maxHp * 0.5 && e.state !== 'transform' && e.state !== 'hold' && e.state !== 'throw') { bxTransformStart(e); return; }
-  const go = (st, t) => { e.state = st; e.t = t; e.pk = 0; };
+  const go = (st, t) => { e.state = st; e.t = t; e.pk = 0; e.pkN = null; };
   switch (e.state) {
     case 'intro': e.pose = 'flex'; if (e.t <= 0) go('walk', 0.8); break;
     case 'idle': go('walk', 1.0); break;
@@ -402,6 +402,7 @@ AI.bmax = function (e, dt, sm) {
         else if (pat === 'peel') { go('peel', 0.9); e.peelN = P2 ? 5 : 3; }
         else if (pat === 'charge') { go('aim', 0.7); e.ang = a; addText(e.x, e.y - 140, 'MAAAX!', '#ff8a3a', true); sfx('alarm'); }
         else if (pat === 'clap') { go('clap', 0.9); e.clapDone = 0; }
+        else if (pat === 'pillar') { const q = bxNearPillar(e); if (q) { e.pil = q; go('topil', 2.6); } else { go('slam', 1.25); e.slamDone = false; addHz({ type: 'circle', x: e.x, y: e.y + 10, r: P2 ? 150 : 118, t: 0.72, dmg: e.dmg * 1.7, rgb: '255,210,60', ring: P2 ? 14 : 10, src: e }); } }
       }
       break;
     }
@@ -416,6 +417,39 @@ AI.bmax = function (e, dt, sm) {
       if (e.t <= 0 || moved < want * 0.3) { go('dizzy', P2 ? 0.7 : 1.0); addText(e.x, e.y - 110, 'Daneben!', '#ffe14a', true); }
       break;
     }
+    case 'topil': { // zum Pfeiler stapfen
+      const q = e.pil; if (!q || q.st !== 'up') { go('walk', 0.4); break; }
+      e.pose = 'walk'; const dx = q.x - e.x, dy = q.y - (e.y + e.r * 0.6), dd = Math.hypot(dx, dy) || 1; e.face = dx >= 0 ? 1 : -1;
+      if (dd < e.r + q.r + 10) { go('rip', 0.95); q.st = 'held'; e.held = q; e.face = dx >= 0 ? 1 : -1; addText(q.x, q.y - 100, 'RRRRIP!', '#ffd34d', true); sfx('boom'); shake = 10; bxDust(q.x, q.y, 16); }
+      else if (e.t <= 0) go('walk', 0.5);
+      else { const sp = e.speed * 1.4 * sm * dt; mv(e, dx / dd * sp, dy / dd * sp); }
+      break;
+    }
+    case 'rip': e.pose = 'wind'; if (e.t <= 0) { e.ang = a; if (Math.random() < (P2 ? 0.5 : 0.4)) { go('proll', P2 ? 0.6 : 0.75); addText(e.x, e.y - 150, 'Kegeln!', '#ffb08a', true); } else { go('psmash', P2 ? 0.7 : 0.85); addText(e.x, e.y - 150, 'HAU-RUCK!', '#ffb08a', true); } sfx('alarm'); } break;
+    case 'psmash': { // Pfeiler über dem Kopf – dann voll auf den Boden
+      const T = P2 ? 0.7 : 0.85; e.pose = 'slam'; if (e.pk < T * 0.65) e.ang = a; e.face = Math.cos(e.ang) >= 0 ? 1 : -1; e.pkN = Math.min(0.5, e.pk / T * 0.5);
+      if (e.t <= 0) {
+        const L = P2 ? 290 : 250, Wd = 70, ox = e.x, oy = e.y + 20, c = Math.cos(e.ang), s2 = Math.sin(e.ang), rx = (p.x - ox) * c + (p.y - oy) * s2, ry = -(p.x - ox) * s2 + (p.y - oy) * c;
+        if (rx > 0 && rx < L + 10 && Math.abs(ry) < Wd / 2 + p.r * 0.5 && !B.fly) { hurtPlayer(e.dmg * 1.9); addText(p.x, p.y - 44, 'ZERMATSCHT!', '#ff7a5a', true); }
+        B.cracks.push({ x: ox, y: oy, ang: e.ang, L, life: 4.5, seed: Math.random() * 9 });
+        for (let i = 0; i < 8; i++) bxDust(ox + c * (30 + i * L / 8), oy + s2 * (30 + i * L / 8), 3);
+        const q = e.held; e.held = null; if (q) bxBreakPillar(q, ox + c * L * 0.7, oy + s2 * L * 0.7, 'KRAWUMM!');
+        shake = 18; effects.push({ type: 'ring', x: ox + c * L * 0.6, y: oy + s2 * L * 0.6, r: 90, life: 0.35, max: 0.35, col: '255,220,140' });
+        go('pafter', 0.55);
+      }
+      break;
+    }
+    case 'pafter': e.pose = 'slam'; e.pkN = 1; if (e.t <= 0) go('walk', 0.8); break;
+    case 'proll': { // Pfeiler als Walze losrollen lassen
+      const T = P2 ? 0.6 : 0.75; e.pose = 'throw'; if (e.pk < T * 0.7) e.ang = a; e.face = Math.cos(e.ang) >= 0 ? 1 : -1; e.pkN = Math.min(1, e.pk / T) * 0.35;
+      if (e.t <= 0) {
+        const q = e.held; e.held = null;
+        if (q) B.rolls.push({ q, x: e.x + Math.cos(e.ang) * 44, y: e.y + 26 + Math.sin(e.ang) * 44, ang: e.ang, spd: P2 ? 420 : 330, hl: 46, r: q.r, b: P2 ? 1 : 0, t: 0, rot: 0, hit: false, dmg: e.dmg * 1.5 });
+        sfx('throw'); shake = 8; go('pafter2', 0.45);
+      }
+      break;
+    }
+    case 'pafter2': e.pose = 'throw'; e.pkN = Math.min(1, 0.35 + e.pk / 0.45 * 0.65); if (e.t <= 0) go('walk', 0.8); break;
     case 'hold': e.pose = 'squeeze'; break; // Ablauf steuert bxUpdateGrab
     case 'throw': e.pose = 'throw'; if (e.t <= 0) { go('walk', 1.1); e.pose = 'walk'; } break;
     case 'slam': {
@@ -484,7 +518,7 @@ function bxGrab(e) {
   const B = bxB(), P2 = e.ph === 2;
   e.state = 'hold'; e.pk = 0; e.t = 9;
   B.grab = { e, t: P2 ? 1.5 : 2.0, tick: 0.25, last: 0, n: 0, dmg: e.dmg * (P2 ? 0.55 : 0.45), toss: P2 };
-  addText(p.x, p.y - 60, 'GEPACKT!', '#ff7a5a', true); addText(p.x, p.y - 36, 'Rüttel dich frei!', '#ffffff', false); sfx('hurt'); shake = 8;
+  B.gfx = { t: 0, x: p.x, y: p.y - 14, ang: rand(-0.2, 0.2) }; B.flashT = 0.16; B.heartT = 0.1; sfx('hurt'); sfx('boom'); shake = 13;
 }
 function bxRelease(throwIt) {
   const B = bxB(), G = B && B.grab; if (!G) return; B.grab = null;
@@ -503,6 +537,7 @@ function bxRelease(throwIt) {
 }
 function bxTransformStart(e) {
   const B = bxB(); if (B.grab) bxRelease(false);
+  if (e.held) { bxBreakPillar(e.held, e.x, e.y - 20, null); e.held = null; } e.pkN = null;
   e.state = 'transform'; e.t = 2.8; e.pk = 0; e.tf = 0; e.hp = e.maxHp * 0.5; e.pose = 'roar';
   B.blobs = []; ebullets = []; hazards = [];
   addText(e.x, e.y - 130, 'Jetzt reicht’s…', '#ffb08a', true); sfx('alarm');
@@ -571,8 +606,9 @@ AI.bmanu = function (e, dt, sm) {
     if (B && e.type === 'bmax') {
       if (B.grab) bxRelease(false); B.fly = null;
       const mn = enemies.find(o => o.type === 'bmanu');
+      if (e.held) { bxBreakPillar(e.held, e.x, e.y, null); e.held = null; } B.rolls = [];
       B.corpse = { x: e.x, y: e.y, face: e.face, m: e.m, t: 0, r: e.r, manu: mn ? { x: mn.x, y: mn.y } : { x: e.x - 40, y: e.y - 90 } };
-      B.blobs = []; B.peels = []; B.puddles = []; hazards = []; ebullets = []; B.won = true; B.time = roomTime;
+      B.blobs = []; B.peels = []; B.puddles = []; hazards = []; ebullets = []; B.scrCharge = null; B.scrShot = null; B.won = true; B.time = roomTime;
       addText(e.x, e.y - 130, 'Uff… meine Schale…', '#ffe08a', true);
     }
   };
@@ -641,6 +677,206 @@ function bxTick(dt) {
   for (let i = B.puddles.length - 1; i >= 0; i--) { const u = B.puddles[i]; u.life -= dt; if (u.life <= 0) B.puddles.splice(i, 1); }
   for (let i = B.peels.length - 1; i >= 0; i--) { const q = B.peels[i]; if (q.t < q.T) q.t += dt; else { q.life -= dt; if (q.life <= 0) B.peels.splice(i, 1); } }
   if (B.corpse) B.corpse.t += dt;
+  if (B.gfx) { B.gfx.t += dt; if (B.gfx.t > 0.9) B.gfx = null; }
+  if (B.flashT > 0) B.flashT -= dt;
+  B.hearts = B.hearts || [];
+  if (B.grab) { B.heartT -= dt; if (B.heartT <= 0) { B.heartT = 0.32; const e = B.grab.e, M = bxMaxDims(e); B.hearts.push({ x: e.x + rand(-18, 18), y: M.fy + (M.shY - 40) * M.sc, t: 0, vx: rand(-20, 20), s: rand(0.8, 1.3) }); } }
+  for (let i = B.hearts.length - 1; i >= 0; i--) { const h = B.hearts[i]; h.t += dt; h.x += h.vx * dt; h.y -= 46 * dt; if (h.t > 1.1) B.hearts.splice(i, 1); }
+  bxScreenTick(B, dt);
+  bxPillarTick(B, dt);
+}
+/* ================= Pfeiler: Max reißt sie aus dem Boden ================= */
+function bxMakePillars() { return [[R.x + 385, R.y + 300], [R.x + 105, R.y + 520], [R.x + 395, R.y + 625]].map(([x, y]) => ({ x, y, r: 21, st: 'up', t: 0 })); }
+function bxNearPillar(e) { const B = bxB(); let best = null, bd = 1e9; for (const q of B.pillars || []) if (q.st === 'up') { const d = Math.hypot(q.x - e.x, q.y - e.y); if (d < bd) { bd = d; best = q; } } return best; }
+function bxDust(x, y, n, col) { for (let i = 0; i < n; i++) parts.push({ x: x + rand(-18, 18), y: y + rand(-8, 8), vx: rand(-130, 130), vy: rand(-150, -20), life: 0.6, max: 0.6, col: col || 'rgba(170,150,120,.75)', size: rand(4, 8) }); }
+function bxBreakPillar(q, x, y, txt) {
+  q.st = 'gone'; q.t = 16; q.hx = x; q.hy = y; bxDust(x, y, 18); spark(x, y - 20, '#c9b89a', 16, 220, 4, 0.5); shake = Math.max(shake, 10); sfx('boom');
+  for (let i = 0; i < 10; i++) parts.push({ x: x + rand(-14, 14), y: y - rand(0, 40), vx: rand(-200, 200), vy: rand(-260, -60), life: 0.8, max: 0.8, col: '#8a8076', size: rand(4, 7) });
+  if (txt) addText(x, y - 80, txt, '#ffd34d', true);
+}
+function bxPillarBody(g, x, y, ang, hl, r, rot, glow) { // liegender Pfeiler (Walze), quer zu ang
+  g.save(); g.translate(x, y); g.rotate(ang);
+  if (glow) { g.shadowColor = 'rgba(255,80,50,.8)'; g.shadowBlur = 14; }
+  const gr = g.createLinearGradient(-r, 0, r, 0); gr.addColorStop(0, '#9a9286'); gr.addColorStop(0.45, '#cfc6b6'); gr.addColorStop(1, '#6a6258');
+  g.fillStyle = gr; g.fillRect(-r, -hl, r * 2, hl * 2); g.shadowBlur = 0; g.lineWidth = 2; g.strokeStyle = '#2a2420'; g.strokeRect(-r, -hl, r * 2, hl * 2);
+  g.strokeStyle = 'rgba(40,30,20,.45)'; g.lineWidth = 1.5; // Rillen drehen sich beim Rollen
+  for (let i = 0; i < 4; i++) { const xx = ((i * r * 0.55 + rot * r) % (r * 2.2)) - r * 1.1; if (Math.abs(xx) < r - 1) { g.beginPath(); g.moveTo(xx, -hl + 2); g.lineTo(xx, hl - 2); g.stroke(); } }
+  for (const sy of [-1, 1]) { g.fillStyle = '#857c70'; g.beginPath(); g.ellipse(0, sy * hl, r + 3, 6, 0, 0, TAU); g.fill(); g.strokeStyle = '#2a2420'; g.lineWidth = 2; g.stroke(); }
+  g.fillStyle = '#ffd83a'; g.globalAlpha = 0.55; g.beginPath(); g.arc(0, 0, 6, 0.6, Math.PI - 0.6); g.lineWidth = 3; g.strokeStyle = '#ffd83a'; g.stroke(); g.globalAlpha = 1;
+  g.restore();
+}
+function bxPillarStand(g, q) { // stehender Pfeiler
+  const k = q.st === 'rise' ? clamp(1 - q.t / 1.0, 0, 1) : 1, H = 74 * k, r = q.r, x = q.x, y = q.y;
+  g.save();
+  g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x + 4, y + 4, r + 8, 9, 0, 0, TAU); g.fill();
+  g.fillStyle = '#5a5248'; g.beginPath(); g.ellipse(x, y, r + 6, 9, 0, 0, TAU); g.fill(); g.strokeStyle = '#2a2420'; g.lineWidth = 2; g.stroke();
+  const gr = g.createLinearGradient(x - r, 0, x + r, 0); gr.addColorStop(0, '#8a8276'); gr.addColorStop(0.4, '#cfc6b6'); gr.addColorStop(1, '#5e564c');
+  g.fillStyle = gr; g.fillRect(x - r, y - H, r * 2, H); g.strokeRect(x - r, y - H, r * 2, H);
+  g.strokeStyle = 'rgba(40,30,20,.4)'; g.lineWidth = 1.2; for (let yy = y - 18; yy > y - H + 6; yy -= 18) { g.beginPath(); g.moveTo(x - r, yy); g.lineTo(x + r, yy); g.stroke(); }
+  g.beginPath(); g.moveTo(x - 6, y - H * 0.55); g.lineTo(x - 2, y - H * 0.45); g.lineTo(x - 7, y - H * 0.32); g.stroke();
+  g.fillStyle = '#9a9286'; g.fillRect(x - r - 4, y - H - 8, r * 2 + 8, 9); g.strokeStyle = '#2a2420'; g.lineWidth = 2; g.strokeRect(x - r - 4, y - H - 8, r * 2 + 8, 9);
+  g.fillStyle = '#d8d0c0'; g.beginPath(); g.ellipse(x, y - H - 8, r + 4, 5, 0, 0, TAU); g.fill(); g.stroke();
+  if (q.st === 'rise') bxDustFloor(g, x, y);
+  g.restore();
+}
+function bxDustFloor(g, x, y) { g.fillStyle = 'rgba(160,140,110,.35)'; for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(x + Math.sin(time * 7 + i * 2) * 26, y + Math.cos(time * 5 + i) * 6, 7 + i, 0, TAU); g.fill(); } }
+function bxDrawPillarsFloor(B) {
+  for (const c of B.cracks || []) { // Risse im Boden nach dem Schlag
+    ctx.save(); ctx.globalAlpha = clamp(c.life / 1.5, 0, 1) * 0.8; ctx.translate(c.x, c.y); ctx.rotate(c.ang); ctx.strokeStyle = '#1a120a'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(10, 0); for (let i = 1; i <= 10; i++) ctx.lineTo(10 + i * c.L / 10, Math.sin(i * 2.7 + c.seed) * 9); ctx.stroke();
+    ctx.lineWidth = 2; for (let i = 2; i < 10; i += 3) { const bx = 10 + i * c.L / 10, by = Math.sin(i * 2.7 + c.seed) * 9; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + 14, by + (i % 2 ? 16 : -16)); ctx.stroke(); }
+    ctx.restore();
+  }
+  for (const q of B.pillars || []) {
+    if (q.st === 'up' || q.st === 'rise') bxPillarStand(ctx, q);
+    else { ctx.fillStyle = 'rgba(10,6,3,.55)'; ctx.beginPath(); ctx.ellipse(q.x, q.y, q.r + 6, 9, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#6a6258'; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(q.x + Math.cos(i * 1.3) * (q.r + 8), q.y + Math.sin(i * 1.3) * 8, 3, 0, TAU); ctx.fill(); } }
+  }
+  const e = bxMax();
+  if (e && (e.state === 'psmash' || e.state === 'proll')) { // Vorwarnung
+    const sm = e.state === 'psmash', L = sm ? (e.ph === 2 ? 290 : 250) : 700, Wd = sm ? 70 : 110, al = 0.2 + Math.sin(time * 22) * 0.08;
+    ctx.save(); ctx.translate(e.x, e.y + 20); ctx.rotate(e.ang); ctx.fillStyle = `rgba(255,60,40,${al})`; ctx.fillRect(10, -Wd / 2, L, Wd);
+    ctx.strokeStyle = 'rgba(255,90,60,.7)'; ctx.lineWidth = 2; ctx.setLineDash([10, 7]); ctx.strokeRect(10, -Wd / 2, L, Wd); ctx.setLineDash([]); ctx.restore();
+  }
+}
+function bxDrawRolls(B) { for (const o of B.rolls || []) bxPillarBody(ctx, o.x, o.y - 10, o.ang, o.hl, o.r, o.rot, false); }
+function bxDrawHeld(e, D) { // Pfeiler in Max’ Händen
+  const q = e.held; if (!q) return;
+  const top = D.fy + (D.shY - 62) * D.sc;
+  if (e.state === 'rip') { const k = bxEase(e.pk / 0.95), x = q.x + (e.x - q.x) * k, y = (q.y - 37) + (top - 6 - (q.y - 37)) * k + Math.sin(time * 40) * (1 - k) * 2; bxPillarBody(ctx, x, y, (1 - k) * Math.PI / 2 + Math.PI / 2, 37 + 8 * k, q.r, 0, false); if (k < 0.5) bxDustFloor(ctx, q.x, q.y); }
+  else if (e.state === 'psmash') bxPillarBody(ctx, e.x + Math.sin(time * 30) * 1.5, top - 8, Math.PI / 2, 46, q.r, 0, true);
+  else if (e.state === 'proll') bxPillarBody(ctx, e.x + Math.cos(e.ang) * 34, D.fy + (D.shY + 16) * D.sc + Math.sin(e.ang) * 20, e.ang, 46, q.r, 0, true);
+}
+function bxPillarTick(B, dt) {
+  if (!B.pillars) B.pillars = bxMakePillars();
+  B.cracks = B.cracks || []; B.rolls = B.rolls || [];
+  for (let i = B.cracks.length - 1; i >= 0; i--) { B.cracks[i].life -= dt; if (B.cracks[i].life <= 0) B.cracks.splice(i, 1); }
+  const e = bxMax();
+  if (e && e.held && !['rip', 'psmash', 'proll', 'cut'].includes(e.state)) { bxBreakPillar(e.held, e.x, e.y - 20, null); e.held = null; }
+  for (const q of B.pillars) {
+    if (q.st === 'gone') { q.t -= dt; if (q.t <= 0 && Math.hypot(p.x - q.x, p.y - q.y) > 50 && (!e || Math.hypot(e.x - q.x, e.y - q.y) > 70)) { q.st = 'rise'; q.t = 1.0; sfx('door'); } }
+    else if (q.st === 'rise') { q.t -= dt; if (Math.random() < 0.4) bxDust(q.x, q.y, 1); if (q.t <= 0) q.st = 'up'; }
+    if (q.st !== 'up') continue;
+    // Zwerg kann nicht durch Pfeiler laufen
+    { const dx = p.x - q.x, dy = (p.y - q.y) * 1.4, dd = Math.hypot(dx, dy), mn = q.r + p.r * 0.7; if (dd < mn && dd > 0.01 && !B.grab && !B.fly) { p.x = q.x + dx / dd * mn; p.y = q.y + dy / dd * mn / 1.4; } }
+    if (e && e.hp > 0 && e.state !== 'topil' && e.state !== 'rip' && e.state !== 'transform') {
+      const dx = e.x - q.x, dy = (e.y + e.r * 0.6 - q.y) * 1.4, dd = Math.hypot(dx, dy), mn = q.r + e.r * 0.75;
+      if (dd < mn) {
+        if (e.state === 'lunge') { bxBreakPillar(q, q.x, q.y, 'BONK! Pfeiler!'); e.state = 'dizzy'; e.t = 1.5; e.pk = 0; e.slide = 0; addText(e.x, e.y - 130, 'Aua…', '#ffe08a', true); }
+        else if (e.state === 'charge') { bxBreakPillar(q, q.x, q.y, 'KRACH!'); e.state = 'dizzy'; e.t = 1.3; e.pk = 0; e.slide = 0; }
+        else if (dd > 0.01) { e.x = q.x + dx / dd * mn; e.y = q.y + dy / dd * mn / 1.4 - e.r * 0.6; }
+      }
+    }
+  }
+  for (let i = B.rolls.length - 1; i >= 0; i--) { // rollende Pfeiler
+    const o = B.rolls[i]; o.t += dt; let cx = Math.cos(o.ang), cy = Math.sin(o.ang);
+    o.x += cx * o.spd * dt; o.y += cy * o.spd * dt; o.rot += o.spd * dt / o.r;
+    if (Math.random() < 0.5) bxDust(o.x, o.y, 1);
+    let wall = false;
+    if (o.x < R.x + o.r || o.x > R.x + R.w - o.r) { wall = true; o.x = clamp(o.x, R.x + o.r, R.x + R.w - o.r); cx = -cx; }
+    if (o.y < R.y + 30 || o.y > R.y + R.h - o.r) { wall = true; o.y = clamp(o.y, R.y + 30, R.y + R.h - o.r); cy = -cy; }
+    if (wall) { shake = Math.max(shake, 6); sfx('hit'); if (o.b > 0) { o.b--; o.ang = Math.atan2(cy, cx); o.hit = false; addText(o.x, o.y - 40, 'Bumm!', '#ffd34d', false); } else { B.rolls.splice(i, 1); bxBreakPillar(o.q, o.x, o.y, 'KRACH!'); continue; } }
+    if (o.t > 6) { B.rolls.splice(i, 1); bxBreakPillar(o.q, o.x, o.y, null); continue; }
+    // Treffer: Abstand zur Walze (quer zur Laufrichtung)
+    const px = -Math.sin(o.ang), py = Math.cos(o.ang), rx = p.x - o.x, ry = p.y - o.y, along = clamp(rx * px + ry * py, -o.hl, o.hl), qx = o.x + px * along, qy = o.y + py * along;
+    if (!o.hit && Math.hypot(p.x - qx, p.y - qy) < o.r + p.r * 0.7 && !B.grab && !B.fly) { o.hit = true; hurtPlayer(o.dmg); p.x += Math.cos(o.ang) * 30; p.y += Math.sin(o.ang) * 30; addText(p.x, p.y - 40, 'PLATT!', '#ff7a5a', true); }
+    for (const mn of enemies) if (mn.type === 'bmanu' && !(mn.ko > 0)) { const mx = mn.x - o.x, my = mn.y + 20 - o.y, al = clamp(mx * px + my * py, -o.hl, o.hl); if (Math.hypot(mn.x - (o.x + px * al), mn.y + 20 - (o.y + py * al)) < o.r + 14) { addText(mn.x, mn.y - 40, 'Manu: Aua!', '#ffb0e0', true); damageEnemy(mn, mn.hp + 1); } }
+  }
+}
+/* --- Manus Farbattacke: klatscht ab und zu Farbe direkt auf den Bildschirm --- */
+function bxManuSrc(B) {
+  const mn = enemies.find(o => o.type === 'bmanu');
+  if (mn) return mn.ko > 0 ? null : { x: mn.x + mn.face * 16, y: mn.y, mn };
+  const e = bxMax(); if (!e || e.ph !== 1 || B.detached || e.state === 'transform' || e.state === 'intro') return null;
+  const D = bxMaxDims(e); return { x: e.x - e.face * (D.shW + 3) * D.sc, y: D.fy + (D.shY - 10) * D.sc };
+}
+function bxScreenTick(B, dt) {
+  B.scr = B.scr || []; for (let i = B.scr.length - 1; i >= 0; i--) { const s = B.scr[i]; s.t += dt; if (s.t >= s.life) B.scr.splice(i, 1); }
+  if (B.scrShot) { const S = B.scrShot; S.t += dt; if (S.t >= S.T) { B.scrShot = null; bxSplatScreen(B, S.col); } }
+  if (B.won) return;
+  const e = bxMax(), P2 = e && e.ph === 2;
+  if (B.scrCharge) {
+    const C = B.scrCharge, src = bxManuSrc(B); C.t -= dt;
+    if (!src || (C.mn && C.mn.hp < C.hp0 - C.mn.maxHp * 0.07)) { // getroffen: Attacke abgebrochen
+      if (src) addText(src.x, src.y - 30, 'Pfff! Verschluckt…', '#ffb0e0', true);
+      B.scrCharge = null; B.scrT = 6; return;
+    }
+    C.x = src.x; C.y = src.y;
+    if (C.t <= 0) { B.scrCharge = null; B.scrShot = { x0: src.x, y0: src.y, t: 0, T: 0.4, col: C.col }; B.scrT = P2 ? rand(9, 12) : rand(13, 16); sfx('shoot'); }
+    return;
+  }
+  B.scrT = (B.scrT == null ? 8 : B.scrT) - dt;
+  if (B.scrT <= 0 && !B.grab && !B.fly) {
+    const src = bxManuSrc(B); if (!src) { B.scrT = 2; return; }
+    B.scrCharge = { t: 1.1, T: 1.1, x: src.x, y: src.y, col: pick(BX_PAINT), mn: src.mn || null, hp0: src.mn ? src.mn.hp : 0 };
+    addText(src.x, src.y - 34, src.mn ? 'Bzzz… Augen zu!' : 'Manu: Achtung, Farbe!', '#ff9ad8', true); sfx('alarm');
+  }
+}
+function bxSplatScreen(B, col) {
+  shake = Math.max(shake, 6); sfx('hit');
+  const n = 3, used = [];
+  for (let i = 0; i < n; i++) {
+    let x, y, tries = 0;
+    do { x = rand(R.x + 50, R.x + R.w - 50); y = rand(R.y + 80, R.y + R.h - 80); tries++; }
+    while (tries < 30 && (Math.hypot(x - p.x, y - p.y) < 85 || used.some(u => Math.hypot(u[0] - x, u[1] - y) < 150)));
+    used.push([x, y]);
+    const r = rand(78, 112), c = i === 0 ? col : pick(BX_PAINT), blobs = [], drips = [];
+    for (let k = 0; k < 9; k++) { const a = rand(0, TAU), d = r * rand(0.25, 0.75); blobs.push([Math.cos(a) * d, Math.sin(a) * d, r * rand(0.28, 0.5)]); }
+    for (let k = 0; k < 7; k++) { const a = rand(0, TAU), d = r * rand(1.0, 1.5); blobs.push([Math.cos(a) * d, Math.sin(a) * d, rand(5, 11)]); }
+    for (let k = 0; k < 3; k++) drips.push([rand(-r * 0.6, r * 0.6), rand(6, 10), rand(40, 110)]);
+    B.scr.push({ x, y, r, col: c, blobs, drips, t: 0, life: 4.2, rot: rand(0, TAU) });
+  }
+  toast('{warn} Manu hat dich vollgekleckst!', '#ff9ad8');
+}
+function bxDrawScreen(B) {
+  if (B.flashT > 0) { ctx.save(); ctx.globalAlpha = clamp(B.flashT * 3.5, 0, 0.55); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+  if (B.gfx) bxDrawGrabFx(B.gfx);
+  if (B.scrShot) { // Klecks fliegt auf die Kamera zu und wird riesig
+    const S = B.scrShot, k = clamp(S.t / S.T, 0, 1), x = S.x0 + (W / 2 - S.x0) * k * 0.6, y = S.y0 + (H / 2 - S.y0) * k * 0.6, r = 8 + k * k * 110;
+    ctx.save(); ctx.globalAlpha = 0.95; ctx.fillStyle = S.col; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.3, r * 0.3, 0, TAU); ctx.fill(); ctx.restore();
+  }
+  if (!B.scr || !B.scr.length) return;
+  ctx.save();
+  for (const s of B.scr) {
+    const a = Math.min(1, (s.life - s.t) / 1.3) * 0.94, pop = s.t < 0.12 ? 0.6 + s.t / 0.12 * 0.4 : 1, dr = clamp((s.t - 0.4) / 3, 0, 1);
+    ctx.globalAlpha = a; ctx.save(); ctx.translate(s.x, s.y); ctx.scale(pop, pop); ctx.fillStyle = s.col;
+    ctx.beginPath(); ctx.arc(0, 0, s.r * 0.62, 0, TAU); ctx.fill();
+    for (const [bx, by, br] of s.blobs) { ctx.beginPath(); ctx.arc(bx, by, br, 0, TAU); ctx.fill(); }
+    for (const [dx, dw, dl] of s.drips) { const L = s.r * 0.4 + dl * dr; ctx.beginPath(); ctx.moveTo(dx - dw / 2, 0); ctx.lineTo(dx - dw / 2, L); ctx.arc(dx, L, dw / 2, Math.PI, 0, true); ctx.lineTo(dx + dw / 2, 0); ctx.fill(); }
+    ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.beginPath(); ctx.ellipse(-s.r * 0.22, -s.r * 0.24, s.r * 0.22, s.r * 0.12, -0.6, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.beginPath(); ctx.arc(s.r * 0.15, s.r * 0.18, s.r * 0.35, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function bxHeart(g, x, y, r) {
+  g.beginPath(); g.moveTo(x, y + r * 0.9); g.bezierCurveTo(x - r * 1.5, y - r * 0.1, x - r * 0.7, y - r * 1.3, x, y - r * 0.45); g.bezierCurveTo(x + r * 0.7, y - r * 1.3, x + r * 1.5, y - r * 0.1, x, y + r * 0.9); g.closePath();
+  g.fillStyle = '#ff4f8a'; g.fill(); g.lineWidth = 1.6; g.strokeStyle = '#5a0a24'; g.stroke(); g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(x - r * 0.45, y - r * 0.45, r * 0.22, 0, TAU); g.fill();
+}
+function bxAnger(g, x, y, r) { // rotes Ärger-Zeichen wie auf der Vorlage
+  g.save(); g.translate(x, y); g.strokeStyle = '#e8202a'; g.lineWidth = r * 0.32; g.lineCap = 'round';
+  for (let i = 0; i < 4; i++) { g.save(); g.rotate(i * Math.PI / 2); g.beginPath(); g.moveTo(r * 0.25, -r); g.quadraticCurveTo(r * 0.3, -r * 0.3, r, -r * 0.25); g.stroke(); g.restore(); }
+  g.restore();
+}
+function bxDrawGrabFx(F) { // Comic-Einschlag beim Zupacken
+  const t = F.t, k = t < 0.12 ? t / 0.12 * 1.25 : t < 0.25 ? 1.25 - (t - 0.12) / 0.13 * 0.25 : 1, a = clamp((0.9 - t) / 0.3, 0, 1);
+  ctx.save(); ctx.translate(F.x, F.y); ctx.globalAlpha = a;
+  ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  for (let i = 0; i < 14; i++) { const an = i / 14 * TAU + 0.1, r0 = 46 + t * 90, r1 = r0 + 26; ctx.beginPath(); ctx.moveTo(Math.cos(an) * r0, Math.sin(an) * r0); ctx.lineTo(Math.cos(an) * r1, Math.sin(an) * r1); ctx.stroke(); }
+  ctx.rotate(F.ang); ctx.scale(k * 1.2, k * 1.2);
+  const spike = (R1, R2, n) => { ctx.beginPath(); for (let i = 0; i < n * 2; i++) { const an = i / (n * 2) * TAU, r = i % 2 ? R2 : R1 * (0.9 + ((i * 37) % 7) / 30); ctx.lineTo(Math.cos(an) * r, Math.sin(an) * r * 0.8); } ctx.closePath(); };
+  spike(58, 30, 12); ctx.fillStyle = '#ff3a2a'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#1a0e06'; ctx.stroke();
+  spike(44, 24, 12); ctx.fillStyle = '#ffd83a'; ctx.fill();
+  ctx.font = '900 21px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 5; ctx.strokeStyle = '#1a0e06'; ctx.strokeText('GEPACKT!', 0, 1); ctx.fillStyle = '#ffffff'; ctx.fillText('GEPACKT!', 0, 1);
+  ctx.restore();
+}
+function bxDrawScrCharge(B) {
+  const C = B.scrCharge; if (!C) return;
+  const k = 1 - C.t / C.T, r = 4 + k * 13 + Math.sin(time * 30) * 1.2;
+  ctx.save(); ctx.strokeStyle = `rgba(255,120,200,${0.4 + k * 0.5})`; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.arc(C.x, C.y, 24 + (1 - k) * 18, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = C.col; ctx.strokeStyle = OL; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(C.x, C.y - 2, r, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(C.x - r * 0.35, C.y - 2 - r * 0.35, r * 0.3, 0, TAU); ctx.fill();
+  ctx.restore();
 }
 {
   const _u = update;
@@ -658,6 +894,7 @@ function bxTick(dt) {
     _dlf();
     const B = bxB(); if (!B) return;
     bxDrawDoor(B);
+    bxDrawPillarsFloor(B);
     for (const u of B.puddles) bxSplat(ctx, u.x, u.y, u.r, u.col, u.seed, clamp(u.life / 0.6, 0, 1) * (u.slow ? 0.85 : 0.75));
     for (const q of B.peels) if (q.t >= q.T) bxPeel(ctx, q.x, q.y, 1.1, q.rot);
     for (const b of B.blobs) { const k = clamp(b.t / b.T, 0, 1); ctx.strokeStyle = `rgba(${hexRgb(b.col)},${0.35 + k * 0.5})`; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(b.x1, b.y1, b.r, b.r * 0.62, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = `rgba(${hexRgb(b.col)},${0.08 + k * 0.18})`; ctx.beginPath(); ctx.ellipse(b.x1, b.y1, b.r * k, b.r * 0.62 * k, 0, 0, TAU); ctx.fill(); }
@@ -673,6 +910,9 @@ function bxTick(dt) {
   runeDraw = function () {
     _dr();
     const B = bxB(); if (!B) return;
+    bxDrawRolls(B);
+    bxDrawScrCharge(B);
+    for (const h of B.hearts || []) { ctx.save(); ctx.globalAlpha = Math.min(1, (1.1 - h.t) / 0.4); ctx.translate(h.x, h.y); ctx.scale(h.s * (h.t < 0.15 ? h.t / 0.15 : 1), h.s * (h.t < 0.15 ? h.t / 0.15 : 1)); bxHeart(ctx, 0, 0, 7); ctx.restore(); }
     for (const b of B.blobs) { // fliegende Kleckse im Bogen
       const k = clamp(b.t / b.T, 0, 1), x = b.x0 + (b.x1 - b.x0) * k, y = b.y0 + (b.y1 - b.y0) * k - Math.sin(k * Math.PI) * (b.big ? 120 : 36), s = b.big ? 9 : 5.5;
       ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(b.x0 + (b.x1 - b.x0) * k, b.y0 + (b.y1 - b.y0) * k + 6, s, s * 0.4, 0, 0, TAU); ctx.fill();
@@ -705,10 +945,12 @@ function bxTick(dt) {
     _dp();
     ctx.restore();
     if (B.stun > 0 || (B.cut && B.cut.stars)) for (let i = 0; i < 3; i++) { const a = time * 5 + i * TAU / 3; ctx.save(); ctx.translate(p.x + Math.cos(a) * 14, p.y - 34 + Math.sin(a) * 4); ctx.fillStyle = '#fff27a'; star5(ctx, 3, 1.3); ctx.fill(); ctx.restore(); }
+    if (B.grab) { bxAnger(ctx, p.x + 14, p.y - 36 + Math.sin(time * 12) * 1.5, 6 + Math.abs(Math.sin(time * 8)) * 1.6); ctx.save(); ctx.globalAlpha = 0.6 + Math.sin(time * 10) * 0.35; drawRich(ctx, '◀ Rütteln! ▶', p.x, p.y + 34, '900 12px system-ui, sans-serif', '#ffffff', 'center'); ctx.restore(); }
   };
   const _hud = drawHUD;
   drawHUD = function () {
     const B = bxB(); if (!B) return _hud();
+    bxDrawScreen(B);
     const x0 = 352, y0 = 58, y1 = 102;
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.rect(x0, y0, W - x0, y1 - y0); ctx.clip('evenodd'); _hud(); ctx.restore();
     const gr = ctx.createLinearGradient(0, 0, 0, 138); gr.addColorStop(0, 'rgba(10,6,3,.95)'); gr.addColorStop(0.75, 'rgba(10,6,3,.6)'); gr.addColorStop(1, 'rgba(10,6,3,0)');
@@ -718,6 +960,7 @@ function bxTick(dt) {
     for (let i = 1; i <= 2; i++) { const x = W - 14 - (2 - i) * 22 - 7, y = 90, cur = i === ph, done = i < ph || B.won; ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4); ctx.beginPath(); ctx.rect(-6.5, -6.5, 13, 13); ctx.fillStyle = done ? '#9be070' : cur ? '#ffd34d' : '#4a1512'; ctx.fill(); ctx.lineWidth = cur ? 2.4 : 1.4; ctx.strokeStyle = cur ? `rgba(255,240,180,${0.6 + Math.sin(time * 6) * 0.4})` : '#ff6a4a'; ctx.stroke(); ctx.restore(); }
     hudText('Phase', W - 14 - 50, 94, '800 10px system-ui, sans-serif', '#e9d2ad', 'right');
     ctx.restore();
+    if (B.cut) bxDrawBubbles(B);
   };
   const _deb = drawEBullet;
   drawEBullet = function (b) {
@@ -727,23 +970,37 @@ function bxTick(dt) {
 }
 function bxDrawMax(e) {
   const B = bxB(), D = bxMaxDims(e);
+  if (e.alpha === 0) return;
   ctx.save();
+  if (e.alpha != null) ctx.globalAlpha = e.alpha;
+  if (e.hopS) D.sc *= e.hopS;
   if (e.spawnT > 0) ctx.globalAlpha = clamp(1 - e.spawnT / 1.0, 0.05, 1);
+  if (e.state === 'wind') { // rotes Aufglühen hinter den erhobenen Pranken
+    const gy = D.fy + (D.shY - 34) * D.sc, R0 = 74 * D.sc, gr = ctx.createRadialGradient(e.x, gy, 4, e.x, gy, R0); gr.addColorStop(0, `rgba(255,60,40,${0.5 + Math.sin(time * 24) * 0.15})`); gr.addColorStop(1, 'rgba(255,60,40,0)');
+    ctx.fillStyle = gr; ctx.fillRect(e.x - R0, gy - R0, R0 * 2, R0 * 2);
+  }
+  if (e.state === 'lunge' || e.state === 'charge') { // Nachbilder beim Hechtsprung
+    e.trail = e.trail || []; e.trail.push({ x: e.x, y: D.fy }); if (e.trail.length > 10) e.trail.shift();
+    for (let i = 1; i < e.trail.length - 2; i += 4) { const T = e.trail[i]; ctx.save(); ctx.globalAlpha = 0.1 + i * 0.02; ctx.translate(T.x, T.y); ctx.scale(D.sc, D.sc); drawMaxFig(ctx, { t: e.anim || time, m: D.m, pose: e.pose || 'lunge', face: e.face || 1, fl: true }); ctx.restore(); }
+  } else e.trail = null;
   ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.beginPath(); ctx.ellipse(e.x, D.fy, (34 + 14 * D.m) * D.sc, 10 * D.sc, 0, 0, TAU); ctx.fill();
   if (e.state === 'transform' || e.ph === 2) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const r = 90 + Math.sin(time * 6) * 8; ctx.globalAlpha = e.state === 'transform' ? 0.6 : 0.22; ctx.drawImage(glowSpr('#ff9a2a'), e.x - r, e.y - 40 - r, r * 2, r * 2); ctx.restore(); }
   ctx.translate(e.x, D.fy); ctx.scale(D.sc, D.sc);
-  drawMaxFig(ctx, { t: e.anim || time, m: D.m, pose: e.pose || 'idle', pk: e.state === 'slam' ? e.pk / 1.25 : e.state === 'throw' ? e.pk / 0.45 : e.state === 'peel' ? e.pk / 0.9 : e.state === 'clap' ? e.pk / 0.9 : e.pk, face: e.face || 1, fl: e.flash > 0, manu: e.ph === 1 && !(B && B.detached), mthrow: B && B.mthrow > 0, col: B && B.manuCol });
+  const heldFirst = e.held && e.state === 'proll' && Math.sin(e.ang) < 0; if (heldFirst) { ctx.save(); ctx.globalAlpha = 1; bxDrawHeld(e, D); ctx.restore(); }
+  drawMaxFig(ctx, { t: e.anim || time, m: D.m, pose: e.pose || 'idle', pk: e.pkN != null ? e.pkN : e.state === 'slam' ? e.pk / 1.25 : e.state === 'throw' ? e.pk / 0.45 : e.state === 'peel' ? e.pk / 0.9 : e.state === 'clap' ? e.pk / 0.9 : e.pk, face: e.face || 1, fl: e.flash > 0, manu: e.ph === 1 && !(B && B.detached), mthrow: B && B.mthrow > 0, col: B && B.manuCol });
   ctx.restore();
+  if (e.held && !heldFirst) bxDrawHeld(e, D);
 }
 function bxDrawManu(e) {
   ctx.save();
   const ko = e.ko > 0, y = ko ? e.y + 26 : e.y;
-  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(e.x, e.y + 30, 12, 4, 0, 0, TAU); ctx.fill();
-  ctx.translate(e.x, y); ctx.scale(1.25, 1.25);
+  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(e.x, e.y + 38, 17, 5, 0, 0, TAU); ctx.fill();
+  if (!ko) { const gl = ctx.createRadialGradient(e.x, y, 4, e.x, y, 38); gl.addColorStop(0, 'rgba(255,110,200,.38)'); gl.addColorStop(1, 'rgba(255,110,200,0)'); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(e.x, y, 38, 0, TAU); ctx.fill(); }
+  ctx.translate(e.x, y); ctx.scale(1.75, 1.75);
   drawManuFig(ctx, { t: time, face: e.face, mask: true, ko, fl: e.flash > 0 });
   ctx.restore();
   if (ko) for (let i = 0; i < 3; i++) { const a = time * 5 + i * TAU / 3; ctx.save(); ctx.translate(e.x + Math.cos(a) * 12, y - 14 + Math.sin(a) * 3); ctx.fillStyle = '#fff27a'; star5(ctx, 2.6, 1.1); ctx.fill(); ctx.restore(); }
-  else { const w = 30, f = clamp(e.hp / e.maxHp, 0, 1); ctx.fillStyle = 'rgba(0,0,0,.65)'; rr(ctx, e.x - w / 2 - 1, e.y - 34, w + 2, 5, 2); ctx.fill(); ctx.fillStyle = '#ff6ab8'; rr(ctx, e.x - w / 2, e.y - 33, Math.max(1, w * f), 3, 1.5); ctx.fill(); }
+  else { const w = 36, f = clamp(e.hp / e.maxHp, 0, 1); ctx.fillStyle = 'rgba(0,0,0,.65)'; rr(ctx, e.x - w / 2 - 1, e.y - 44, w + 2, 5, 2); ctx.fill(); ctx.fillStyle = '#ff6ab8'; rr(ctx, e.x - w / 2, e.y - 43, Math.max(1, w * f), 3, 1.5); ctx.fill(); }
 }
 function bxDrawCorpse(C) {
   // Max rutscht auf einer Bananenschale aus und liegt platt da, Manu fliegt heulend davon
@@ -756,17 +1013,53 @@ function bxDrawCorpse(C) {
   ctx.restore();
   const mt = C.t; if (mt < 3) { const mx = C.manu.x + mt * 60 * -C.face, my = C.manu.y - mt * 70; ctx.save(); ctx.translate(mx, my); ctx.scale(1.2, 1.2); drawManuFig(ctx, { t: time, face: -C.face, mask: C.m > 0.5 }); ctx.restore(); if (mt > 0.3 && mt < 2.4 && Math.floor(mt * 2) % 2 === 0) { ctx.globalAlpha = 0.9; drawRich(ctx, 'Maaax! 😭', mx, my - 26, '900 13px system-ui, sans-serif', '#ffb0e0', 'center'); ctx.globalAlpha = 1; } }
 }
-function bxDoorPos() { return { x: R.x + 100, y: R.y }; }
+function bxDoorPos() { return { x: R.x + 130, y: R.y + 255 }; }
+/* Bodenluke „MAX’ KAMMER“: im Kampf geschlossen, bei einer Niederlage geht sie auf */
 function bxDrawDoor(B) {
-  const D = bxDoorPos(), op = B.cut ? clamp(B.cut.door || 0, 0, 1) : 0, x = D.x - 34, y = D.y - 50, w = 68, h = 54;
-  ctx.save();
-  ctx.fillStyle = '#050304'; ctx.fillRect(x, y, w, h);
-  if (op > 0) { const g2 = ctx.createRadialGradient(D.x, y + h, 4, D.x, y + h, 60); g2.addColorStop(0, `rgba(120,40,160,${0.5 * op})`); g2.addColorStop(1, 'rgba(60,10,80,0)'); ctx.fillStyle = g2; ctx.fillRect(x - 20, y, w + 40, h + 30); for (const ex of [-10, 10]) { ctx.fillStyle = `rgba(255,220,90,${op * (0.6 + Math.sin(time * 3) * 0.3)})`; ctx.beginPath(); ctx.ellipse(D.x + ex, y + 22, 3, 1.6, 0, 0, TAU); ctx.fill(); } }
-  // Türflügel (schwingen auf)
-  const dw = w / 2 * (1 - op * 0.85);
-  for (const sd of [-1, 1]) { const dx = sd < 0 ? x : x + w - dw; ctx.fillStyle = '#3a2416'; ctx.fillRect(dx, y, dw, h); ctx.strokeStyle = '#1a0e06'; ctx.lineWidth = 1.5; ctx.strokeRect(dx, y, dw, h); ctx.fillStyle = '#5a5a62'; ctx.fillRect(dx, y + 12, dw, 4); ctx.fillRect(dx, y + 36, dw, 4); }
-  ctx.fillStyle = '#4a3020'; ctx.fillRect(x - 6, y - 10, w + 12, 10); ctx.strokeStyle = '#000'; ctx.lineWidth = 1; ctx.strokeRect(x - 6, y - 10, w + 12, 10);
-  ctx.fillStyle = '#ffd83a'; ctx.font = '900 7px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('MAX’ KAMMER', D.x, y - 2.5);
+  const D = bxDoorPos(), C = B.cut, op = C ? clamp(C.door || 0, 0, 1) : 0, w = 108, h = 62, x = D.x - w / 2, y = D.y - h / 2;
+  ctx.save(); ctx.lineJoin = 'round';
+  // Schild an einem Pfosten
+  ctx.fillStyle = '#3a2416'; ctx.fillRect(D.x - 2, y - 34, 5, 30); ctx.strokeStyle = '#1a0e06'; ctx.lineWidth = 1; ctx.strokeRect(D.x - 2, y - 34, 5, 30);
+  ctx.save(); ctx.translate(D.x, y - 38); ctx.rotate(-0.05 + Math.sin(time * 1.3) * 0.02); ctx.fillStyle = '#5a3a22'; rr(ctx, -44, -12, 88, 21, 4); ctx.fill(); ctx.strokeStyle = '#1a0e06'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#ffd83a'; ctx.font = '900 11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('MAX’ KAMMER', 0, -1); ctx.restore();
+  // dezentes lila Leuchten aus den Ritzen
+  { const gl = ctx.createRadialGradient(D.x, D.y, 10, D.x, D.y, w * 0.8); gl.addColorStop(0, `rgba(150,60,200,${0.16 + Math.sin(time * 2) * 0.05 + op * 0.25})`); gl.addColorStop(1, 'rgba(150,60,200,0)'); ctx.fillStyle = gl; ctx.fillRect(D.x - w, D.y - w, w * 2, w * 2); }
+  // Steinrand
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(ctx, x - 7, y - 4, w + 14, h + 14, 12); ctx.fill();
+  ctx.fillStyle = '#6a6258'; rr(ctx, x - 7, y - 7, w + 14, h + 14, 12); ctx.fill(); ctx.strokeStyle = '#2a2420'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 1; for (let i = 1; i < 6; i++) { ctx.beginPath(); ctx.moveTo(x - 7 + i * (w + 14) / 6, y - 7); ctx.lineTo(x - 7 + i * (w + 14) / 6, y - 1); ctx.moveTo(x - 7 + i * (w + 14) / 6, y + h + 1); ctx.lineTo(x - 7 + i * (w + 14) / 6, y + h + 7); ctx.stroke(); }
+  // Loch
+  ctx.fillStyle = '#050304'; rr(ctx, x, y, w, h, 6); ctx.fill();
+  if (op > 0) {
+    ctx.save(); rr(ctx, x, y, w, h, 6); ctx.clip();
+    const g2 = ctx.createRadialGradient(D.x, D.y + 8, 3, D.x, D.y, 60); g2.addColorStop(0, `rgba(140,50,180,${0.55 * op})`); g2.addColorStop(1, 'rgba(40,8,60,0)'); ctx.fillStyle = g2; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = `rgba(255,255,255,${0.12 * op})`; for (let i = 0; i < 4; i++) ctx.fillRect(x + 10, y + 8 + i * 11, w - 20, 2); // Treppenstufen
+    if (!C || !C.armT) for (const ex of [-11, 11]) { ctx.fillStyle = `rgba(255,220,90,${op * (0.6 + Math.sin(time * 3) * 0.3)})`; ctx.beginPath(); ctx.ellipse(D.x + ex, D.y + 6, 3.4, Math.abs(Math.sin(time * 0.9)) > 0.08 ? 1.8 : 0.3, 0, 0, TAU); ctx.fill(); }
+    ctx.restore();
+  }
+  // Klappen: aufgeklappt liegen sie neben dem Loch
+  const flap = (fx, fw, flip) => {
+    if (fw < 0.5) return;
+    ctx.fillStyle = flip ? '#2e1c10' : '#4a2e1a'; ctx.fillRect(fx, y, fw, h); ctx.strokeStyle = '#1a0e06'; ctx.lineWidth = 1.5; ctx.strokeRect(fx, y, fw, h);
+    ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 1; for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(fx, y + i * h / 4); ctx.lineTo(fx + fw, y + i * h / 4); ctx.stroke(); }
+    ctx.fillStyle = '#5a5a62'; ctx.fillRect(fx, y + 9, fw, 4); ctx.fillRect(fx, y + h - 13, fw, 4);
+  };
+  const half = w / 2;
+  if (op < 0.5) { const k = 1 - op * 2; flap(x, half * k, false); flap(x + w - half * k, half * k, false); }
+  else { const k = (op - 0.5) * 2 * 0.85; flap(x - half * k - 7, half * k, true); flap(x + w + 7, half * k, true); }
+  if (op === 0) { // gemalte Banane + Griff auf der geschlossenen Luke
+    ctx.strokeStyle = '#1a0e06'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(D.x, y); ctx.lineTo(D.x, y + h); ctx.stroke();
+    ctx.save(); ctx.translate(D.x, D.y); ctx.globalAlpha = 0.75; ctx.strokeStyle = '#ffd83a'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(0, -12, 18, 0.5, Math.PI - 0.5); ctx.stroke(); ctx.restore();
+    ctx.strokeStyle = '#8a8a92'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(D.x - 6, D.y + 14, 4, 0, Math.PI); ctx.stroke(); ctx.beginPath(); ctx.arc(D.x + 6, D.y + 14, 4, 0, Math.PI); ctx.stroke();
+  }
+  // Max’ Arm greift aus der Luke nach dem Zwerg
+  if (C && C.armT > 0 && !C.hide) {
+    const k = clamp(C.armT / 0.5, 0, 1), sx = D.x + 6, sy = D.y + 6, tx = sx + (p.x - sx) * k, ty = sy + (p.y + 12 - sy) * k;
+    ctx.lineCap = 'round'; ctx.strokeStyle = OL; ctx.lineWidth = 15; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(tx, ty); ctx.stroke();
+    ctx.strokeStyle = '#e9a27e'; ctx.lineWidth = 11; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(tx, ty); ctx.stroke();
+    const mx = sx + (tx - sx) * 0.62, my = sy + (ty - sy) * 0.62; ctx.strokeStyle = '#111'; ctx.lineWidth = 13; ctx.beginPath(); ctx.moveTo(mx, my - 2); ctx.lineTo(mx, my + 2); ctx.stroke();
+    ctx.fillStyle = '#e9a27e'; ctx.strokeStyle = OL; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(tx, ty, 8.5, 0, TAU); ctx.fill(); ctx.stroke();
+  }
   ctx.restore();
 }
 /* --- Niederlage: Max zerrt den Zwerg in seine Kammer --- */
@@ -775,50 +1068,119 @@ function bxDrawDoor(B) {
   playerDied = function () {
     const B = bxB(); if (!B) return _pd();
     const e = bxMax();
-    state = 'bxlose'; joy = null; B.grab = null; B.fly = null; B.slip = null; B.blobs = []; hazards = []; ebullets = [];
+    state = 'bxlose'; joy = null; B.scrCharge = null; B.scrShot = null; B.scr = []; B.grab = null; B.fly = null; B.slip = null; B.blobs = []; hazards = []; ebullets = [];
     B.cut = { t: 0, ph: 0, rot: Math.PI / 2, stars: true, door: 0, said: {} };
     if (e) { e.state = 'cut'; e.boss = false; } // Boss-Leiste ausblenden, damit man die Szene sieht
     if (!e) { B.cut.t = 99; }
     p.hp = 0;
   };
 }
+/* Sprechblasen für die Kammer-Szene: bleiben lange genug stehen, damit man sie lesen kann */
+function bxSay(C, k, who, txt, dur, kind) { if (C.said[k]) return; C.said[k] = 1; (C.bub = C.bub || []).push({ who, txt, dur, t: 0, kind: kind || 'talk' }); }
+function bxSpeakerPos(who) {
+  const B = bxB(), D = bxDoorPos(), e = enemies.find(o => o.type === 'bmax');
+  if (who === 'p') return { x: p.x, y: p.y - 46 };
+  if (who === 'max' && e) { const M = bxMaxDims(e); return { x: e.x, y: M.fy + (M.shY - 76) * M.sc }; }
+  if (who === 'manu') { const o = enemies.find(q => q.type === 'bmanu'); if (o) return { x: o.x, y: o.y - 26 }; }
+  return { x: D.x + 10, y: D.y - 40 };
+}
+function bxDrawImpact(C) { // Impact-Frame: Luke knallt zu
+  const D = bxDoorPos(), k = 1 - C.impact / C.impT, inv = k > 0.33 && k < 0.62, bg = inv ? '#ffffff' : '#000000', fg = inv ? '#000000' : '#ffffff';
+  ctx.save(); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = fg; // Speedlines, die auf die Luke zulaufen
+  for (let i = 0; i < 46; i++) { const a = i / 46 * TAU + ((i * 97) % 13) * 0.02, r0 = 70 + ((i * 53) % 40), r1 = 900, wd = 0.012 + ((i * 31) % 5) * 0.004;
+    ctx.beginPath(); ctx.moveTo(D.x + Math.cos(a) * r0, D.y + Math.sin(a) * r0); ctx.lineTo(D.x + Math.cos(a - wd) * r1, D.y + Math.sin(a - wd) * r1); ctx.lineTo(D.x + Math.cos(a + wd) * r1, D.y + Math.sin(a + wd) * r1); ctx.closePath(); ctx.fill(); }
+  // Silhouette der Luke + Schild
+  ctx.fillStyle = fg; rr(ctx, D.x - 62, D.y - 38, 124, 76, 12); ctx.fill(); ctx.fillStyle = bg; rr(ctx, D.x - 54, D.y - 31, 108, 62, 6); ctx.fill(); ctx.fillStyle = fg; ctx.fillRect(D.x - 2, D.y - 31, 4, 62);
+  ctx.fillRect(D.x - 2.5, D.y - 65, 5, 30); rr(ctx, D.x - 44, D.y - 81, 88, 21, 4); ctx.fill();
+  // fette Schrift
+  const sc = 1 + (1 - k) * 0.35; ctx.translate(W / 2, D.y + 150); ctx.rotate(-0.08); ctx.scale(sc, sc);
+  ctx.font = '900 64px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 10; ctx.strokeStyle = '#d6201a'; ctx.strokeText('RUMS!', 0, 0); ctx.fillStyle = fg; ctx.fillText('RUMS!', 0, 0);
+  ctx.restore();
+}
+function bxDrawBubbles(B) {
+  const C = B.cut; if (!C) return;
+  if (C.impact > 0) { bxDrawImpact(C); return; }
+  if (!C.bub) return;
+  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const b of C.bub) {
+    const P = bxSpeakerPos(b.who), a = Math.min(1, b.t / 0.15, (b.dur - b.t) / 0.3); if (a <= 0) continue;
+    const pop = b.t < 0.18 ? 0.7 + b.t / 0.18 * 0.3 : 1;
+    if (b.kind === 'sfx') { // Geräusch: große gelbe Schrift ohne Blase
+      ctx.globalAlpha = a; ctx.save(); ctx.translate(clamp(P.x, 90, W - 90), Math.max(R.y + 30, P.y + (b.who === 'door' ? 48 : 0)) - b.t * 8); ctx.scale(pop, pop); ctx.rotate(Math.sin(b.t * 9) * 0.04);
+      ctx.font = '900 22px system-ui, sans-serif'; ctx.lineWidth = 5; ctx.strokeStyle = '#1a0e06'; ctx.strokeText(b.txt, 0, 0); ctx.fillStyle = '#ffd34d'; ctx.fillText(b.txt, 0, 0); ctx.restore(); continue;
+    }
+    const col = b.who === 'max' ? '#fff3c4' : b.who === 'manu' ? '#ffe0f2' : '#ffffff';
+    ctx.font = '800 14px system-ui, sans-serif';
+    const tw = ctx.measureText(b.txt.replace(/\{\w+\}/g, '')).width, bw = tw + 22, bh = 28;
+    const tipX = P.x, tipY = Math.max(R.y + 34 + bh, P.y), bx = clamp(P.x - bw / 2, 8, W - 8 - bw), by = tipY - 10 - bh;
+    ctx.globalAlpha = a; ctx.save(); ctx.translate(tipX, tipY); ctx.scale(pop, pop); ctx.translate(-tipX, -tipY);
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; rr(ctx, bx + 2, by + 3, bw, bh, 10); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(clamp(tipX - 7, bx + 10, bx + bw - 24), by + bh - 1); ctx.lineTo(tipX, tipY); ctx.lineTo(clamp(tipX + 7, bx + 24, bx + bw - 10), by + bh - 1); ctx.closePath();
+    ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = '#1a0e06'; ctx.lineWidth = 2; ctx.stroke();
+    rr(ctx, bx, by, bw, bh, 10); ctx.fillStyle = col; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(clamp(tipX - 6, bx + 11, bx + bw - 23), by + bh - 1.5); ctx.lineTo(clamp(tipX + 6, bx + 23, bx + bw - 11), by + bh - 1.5); ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#2a1a0c'; drawRich(ctx, b.txt, bx + bw / 2, by + bh / 2 + 1, '800 14px system-ui, sans-serif', '#2a1a0c', 'center', false);
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+  if (C.t > 1.2 && !B.ended) { ctx.globalAlpha = 0.55 + Math.sin(time * 3) * 0.2; ctx.font = '700 12px system-ui, sans-serif'; ctx.fillStyle = '#e9d2ad'; ctx.fillText('Tippen zum Überspringen', W / 2, R.y + R.h - 16); }
+  ctx.restore();
+}
+cv.addEventListener('pointerdown', () => { const B = bxB(); if (state === 'bxlose' && B && B.cut && B.cut.t > 1.2) bxLoseEnd(); });
 function bxCutTick(dt) {
   const B = bxB(), C = B.cut; if (!C) return;
   C.t += dt; updateParts(dt); if (typeof updateAmbient === 'function') updateAmbient(dt);
-  const e = bxMax(), D = bxDoorPos(), say = (k, x, y, txt, col, big) => { if (C.said[k]) return; C.said[k] = 1; const hw = Math.min(W / 2 - 8, txt.length * (big ? 5.6 : 4.2) + 10); addText(clamp(x, hw, W - hw), Math.max(R.y + 40, y), txt, col || '#fff', big); };
+  if (C.impact > 0) { C.impact -= dt; if (C.impact <= 0) bxSay(C, 'i', 'door', '*RUMS*', 1.8, 'sfx'); return; }
+  if (C.bub) { for (const b of C.bub) b.t += dt; C.bub = C.bub.filter(b => b.t < b.dur); }
+  const e = bxMax(), D = bxDoorPos(), say = (k, who, txt, dur, kind) => bxSay(C, k, who, txt, dur, kind);
+  for (const o of enemies) o.flash = 0;
   for (const o of enemies) if (o.type === 'bmanu') { o.ko = 0; o.sleep = false; o.x += (p.x + 60 - o.x) * dt * 1.5; o.y += (p.y - 70 - o.y) * dt * 1.5; o.face = -1; }
-  if (!e || C.t > 9) { bxLoseEnd(); return; }
+  if (!e || C.t > 40) { bxLoseEnd(); return; }
   e.anim += dt;
-  if (C.ph === 0) { // Zwerg liegt benommen, Max kommt
+  if (C.ph === 0) { // Zwerg liegt benommen, Max kommt gemütlich herüber
     e.pose = 'walk'; e.face = p.x >= e.x ? 1 : -1;
+    say('a', 'p', 'Uff… alles dreht sich…', 2.4);
     const H = bxHandPos(e), dx = p.x - H.x, dy = p.y - 4 - H.y, dd = Math.hypot(dx, dy);
-    if (dd > 6 && C.t < 2.6) { const sp = Math.min(dd, 150 * dt); e.x += dx / dd * sp; e.y += dy / dd * sp; }
-    else { C.ph = 1; C.t1 = C.t; C.stars = false; say('h', e.x, e.y - 130, 'Ab in die Kammer mit dir!', '#ffe08a', true); }
-    say('a', p.x, p.y - 40, 'Uff…', '#ffffff', false);
-  } else if (C.ph === 1) { // wegtragen – der Zwerg wehrt sich witzig
-    e.pose = 'squeeze'; const tx = D.x + 34, ty = D.y + 112, dx = tx - e.x, dy = ty - e.y, dd = Math.hypot(dx, dy);
-    e.face = dx >= 0 ? 1 : -1;
-    if (dd > 8) { const sp = Math.min(dd, 120 * dt); e.x += dx / dd * sp; e.y += dy / dd * sp; e.pose = 'walk'; }
+    if (dd > 6 && C.t < 4.5) { const sp = Math.min(dd, 140 * dt); e.x += dx / dd * sp; e.y += dy / dd * sp; }
+    else if (C.t > 2.4) { C.ph = 1; C.t1 = C.t; C.stars = false; e.pose = 'squeeze'; say('h', 'max', 'Ab in die Kammer mit dir!', 2.4); }
+  } else if (C.ph === 1) { // hochheben, zur Luke tragen – der Zwerg wehrt sich witzig
+    const lt = C.t - C.t1, tx = D.x + 100, ty = D.y + 12, dx = tx - e.x, dy = ty - e.y, dd = Math.hypot(dx, dy);
+    e.pose = 'squeeze'; e.face = dx >= 0 ? 1 : -1;
+    if (lt > 1.6 && dd > 8) { const sp = Math.min(dd, 85 * dt); e.x += dx / dd * sp; e.y += dy / dd * sp; e.pose = 'walk'; }
+    if (dd <= 8) e.face = -1;
     const H = bxHandPos(e); p.x = H.x; p.y = H.y + 2;
-    const lt = C.t - C.t1; C.rot = Math.sin(lt * 16) * 0.55; C.sx = 1; C.sy = 1; p.face = Math.sin(lt * 8) > 0 ? 1 : -1;
-    say('b', p.x, p.y - 44, 'Lass mich runter!', '#ffffff', true);
-    if (lt > 0.9) { say('c', e.x, e.y - 125, 'BONK!', '#ffd34d', true); if (!C.bonk) { C.bonk = 1; spark(e.x, e.y - 110, '#ffffff', 10, 160, 3, 0.4); sfx('hit'); } }
-    if (lt > 1.4) say('d', e.x + 10, e.y - 145, '…', '#ffe08a', true);
-    if (lt > 1.9) say('e', p.x, p.y - 44, pick(['Ich hab Bart-Kung-Fu!', 'Mein Anwalt hört davon!', 'Ich bin kitzelig!']), '#ffffff', false);
-    if (dd <= 8 && lt > 2.2) { C.ph = 2; C.t2 = C.t; }
-  } else if (C.ph === 2) { // Zwerg klammert sich an den Türrahmen
-    const lt = C.t - C.t2; C.door = clamp(lt / 0.4, 0, 1); e.pose = 'squeeze'; e.face = -1;
-    p.x = D.x - 36 + Math.sin(lt * 30) * 1.5; p.y = D.y + 34; C.rot = -0.25; C.sx = 1 + clamp(lt / 0.6, 0, 1) * 0.55; C.sy = 1 / C.sx;
-    say('f', p.x, p.y - 44, 'NEEEIN! Nicht in die Kammer!', '#ffffff', true);
-    if (lt > 1.4) { C.ph = 3; C.t3 = C.t; C.hide = true; e.hp = e.hp; shake = 14; sfx('door'); say('g', D.x, D.y + 20, '*ZERR*', '#ffd34d', true); }
-  } else if (C.ph === 3) { // Tür zu, Geräusche
-    const lt = C.t - C.t3; C.door = clamp(1 - lt / 0.25, 0, 1); e.alpha = 0; e.x = D.x; e.y = D.y - 200;
-    if (lt > 0.5) say('i', D.x, D.y + 10, '*RUMS*', '#ffffff', true);
-    if (lt > 1.1) say('j', D.x + 30, D.y + 30, '*Quietsch* … *Bonk*', '#e9d2ad', false);
-    if (lt > 1.6 && !C.peel) { C.peel = 1; B.peels.push({ x0: D.x, y0: D.y + 10, x: D.x + rand(40, 120), y: D.y + rand(90, 160), t: 0, T: 0.6, life: 10, rot: rand(0, TAU) }); }
+    C.rot = Math.sin(lt * 14) * 0.5; C.sx = 1; C.sy = 1; p.face = Math.sin(lt * 7) > 0 ? 1 : -1;
+    if (lt > 0.9) say('b', 'p', 'Lass mich runter!', 2.2);
+    if (lt > 3.3) { say('c', 'max', 'BONK!', 1.4, 'sfx'); if (!C.bonk) { C.bonk = 1; const M = bxSpeakerPos('max'); spark(M.x, M.y + 20, '#ffffff', 12, 160, 3, 0.45); sfx('hit'); shake = 5; } }
+    if (lt > 4.0) say('d', 'max', '…', 1.6);
+    if (lt > 5.8) say('e', 'p', pick(['Ich hab Bart-Kung-Fu!', 'Mein Anwalt hört davon!', 'Ich bin kitzelig!', 'Ich beiße! Wirklich!']), 2.6);
+    if (lt > 8.6) say('m', 'manu', 'Bzzz… gleich hat er dich!', 2.2);
+    if ((dd <= 8 && lt > 9.0) || lt > 13) { C.ph = 2; C.t2 = C.t; e.x = tx; e.y = ty; e.face = -1; C.hx = e.x; C.hy = e.y; C.px = p.x; C.py = p.y; }
+  } else if (C.ph === 2) { // Luke auf, Max hüpft hinein, sein Arm zieht den Zwerg nach
+    const lt = C.t - C.t2; C.door = clamp(lt / 0.6, 0, 1);
+    // Zwerg wird an den Lukenrand gesetzt und klammert sich fest
+    const rx = D.x - 4, ry = D.y - 44, kp = clamp(lt / 0.5, 0, 1);
+    p.x = C.px + (rx - C.px) * kp + (lt > 1.6 ? Math.sin(lt * 30) * 1.5 : 0); p.y = C.py + (ry - C.py) * kp;
+    if (lt < 0.8) { e.pose = 'squeeze'; }
+    else { // Max springt in die Luke
+      const k = clamp((lt - 0.8) / 0.8, 0, 1); e.pose = 'roar';
+      e.x = C.hx + (D.x - C.hx) * k; e.y = C.hy + (D.y - 30 - C.hy) * k - Math.sin(k * Math.PI) * 70; e.alpha = 1 - clamp((k - 0.65) / 0.35, 0, 1); e.hopS = 1 - k * 0.35;
+      if (k >= 1 && !C.inHole) { C.inHole = 1; shake = 8; sfx('hit'); say('w', 'door', '*PLUMPS*', 1.4, 'sfx'); }
+    }
+    if (C.inHole) { C.armT = (C.armT || 0) + dt; const s2 = clamp((C.armT - 0.4) / 1.6, 0, 1); C.rot = 0; C.sy = 1 + s2 * 0.6; C.sx = 1 / Math.sqrt(C.sy); p.y = ry + s2 * 8; }
+    else { C.rot = Math.sin(lt * 10) * 0.2; C.sx = 1; C.sy = 1; }
+    if (lt > 0.9) say('f', 'p', 'NEEEIN! Nicht in die Kammer!', 2.8);
+    if (lt > 3.9) say('n', 'door', 'Max: Nur ein bisschen kuscheln! ♥', 2.6, 'talk');
+    if (lt > 6.6) { C.ph = 3; C.t3 = C.t; C.hide = true; shake = 14; sfx('door'); say('g', 'door', '*ZERR*', 1.3, 'sfx'); }
+  } else if (C.ph === 3) { // Luke zu, nur noch Geräusche
+    const lt = C.t - C.t3; C.door = clamp(1 - (lt - 0.35) / 0.3, 0, 1); e.alpha = 0;
+    if (lt > 0.65 && !C.slam) { C.slam = 1; C.door = 0; C.impact = 0.42; C.impT = 0.42; shake = 20; sfx('boom'); sfx('door'); if (navigator.vibrate) try { navigator.vibrate(60); } catch (_) {} return; }
+    if (lt > 3.0) say('j', 'door', '*Quietsch* … *Bonk*', 2.2, 'sfx');
+    if (lt > 4.6 && !C.peel) { C.peel = 1; C.door = 0; B.peels.push({ x0: D.x, y0: D.y, x: D.x + rand(60, 140), y: D.y + rand(70, 150), t: 0, T: 0.6, life: 14, rot: rand(0, TAU) }); }
     for (const q of B.peels) if (q.t < q.T) q.t += dt;
-    if (lt > 2.4) say('k', D.x + 20, D.y + 60, 'Hihihi! 🦟', '#ffb0e0', false);
-    if (lt > 3.0) bxLoseEnd();
+    if (lt > 5.4) say('k', 'manu', 'Hihihi! 🦟', 2.4);
+    if (lt > 8.0) bxLoseEnd();
   }
 }
 function bxLoseEnd() {
@@ -829,7 +1191,7 @@ function bxLoseEnd() {
     <div class="center bxLoseArt"><canvas class="bxCv" width="220" height="150" data-bx="kammer"></canvas></div>
     <div class="center small">Was dort drin passiert, bleibt in der Kammer. Man hört nur Bananen-Geräusche…</div>
     <div class="row"><span class="grow">In die Kammer gezerrt</span><b>${S.kerker}×</b></div>
-    <div class="center small" style="margin-top:.3rem;color:#ffd83a">Tipp: ${pick(['Locke Max über seine eigenen Bananenschalen – er rutscht aus!', 'Gepackt? Rüttle den Stick schnell hin und her!', 'Wenn Max die Arme hebt: zur Seite ausweichen!', 'Manu lässt sich kurz k.o. schlagen – dann hast du Ruhe.'])}</div>`;
+    <div class="center small" style="margin-top:.3rem;color:#ffd83a">Tipp: ${pick(['Locke Max über seine eigenen Bananenschalen – er rutscht aus!', 'Gepackt? Rüttle den Stick schnell hin und her!', 'Wenn Max die Arme hebt: zur Seite ausweichen!', 'Versteck dich hinter einem Pfeiler – Max knallt beim Sprung dagegen!', 'Triff Manu, während er Farbe sammelt – dann klatscht er dir nichts auf den Bildschirm.', 'Manu lässt sich kurz k.o. schlagen – dann hast du Ruhe.'])}</div>`;
   showPanel('{skull} Niederlage', html, [
     { label: '↻ Nochmal!', cls: 'gold', fn: () => { endRun(false); bxStart(); } },
     { label: '{camp} Zum Lager', cls: 'red', fn: () => { endRun(false); showResult(false); } },
@@ -854,6 +1216,7 @@ function bxLoseEnd() {
       for (const M of BX_TRACK) if (S.wins >= M.n && !(S.got || []).includes(M.id)) {
         S.got = (S.got || []).concat(M.id);
         if (M.k === 'weapon') addToInv({ uid: save.nextUid++, type: M.id, rar: 4, lvl: 1 });
+        else if (M.k === 'pet') { if (typeof petGive === 'function') petGive(M.id); }
         else if (!save.cosm.includes(M.id)) save.cosm.push(M.id);
         got.push(M);
       }
@@ -871,7 +1234,7 @@ function bxLoseEnd() {
     if (win && X) {
       const box = document.createElement('div'); box.className = 'dbReward bxRw';
       box.innerHTML = `<div class="sec">{crown} Boss-Beute${X.first ? '' : ' <span class="small">(heute schon besiegt – kleinere Beute)</span>'}</div>
-        ${X.got.length ? `<div class="bxGot">${X.got.map(M => `<div class="bxGotI">${bxRewardArt(M, 70)}<b>${M.name}</b><span class="small">${M.k === 'weapon' ? 'Mythische Waffe' : 'Kosmetik-Skin'}</span></div>`).join('')}</div>` : ''}
+        ${X.got.length ? `<div class="bxGot">${X.got.map(M => `<div class="bxGotI">${bxRewardArt(M, 70)}<b>${M.name}</b><span class="small">${M.k === 'weapon' ? 'Mythische Waffe' : M.k === 'pet' ? 'Begleiter' : 'Kosmetik-Skin'}</span></div>`).join('')}</div>` : ''}
         ${X.rw.chest >= 0 ? `<div class="dbRw">${chestCanvas(X.rw.chest, 74, 58)}<span><b>${CHESTS[X.rw.chest].name}</b><br><span class="small">wartet bei den Truhen</span></span></div>` : ''}
         <div class="dbRw"><span class="pill">{gold} +${fmt(X.rw.gold)}</span><span class="pill">{gem} +${X.rw.gems}</span><span class="pill">{rune} +${X.rw.runes}</span><span class="pill">{parts} +${X.rw.parts}</span>${X.rw.coins ? `<span class="pill">{lcoin} +${X.rw.coins}</span>` : ''}</div>
         <div class="small center">Zeit: ${X.time} s · Nächstes Mal ist Max eine Stufe stärker.</div>`;
@@ -1010,6 +1373,7 @@ Object.assign(COSM, {
 /* ================= Boss-Tab ================= */
 function bxRewardArt(M, sz) {
   if (M.k === 'weapon') return weaponCanvas({ type: M.id, rar: 4 }, sz);
+  if (M.k === 'pet') return `<canvas class="petv" width="${sz + 30}" height="${sz + 30}" data-p="${M.id}" style="width:${sz}px;height:${sz}px"></canvas>`;
   return `<canvas class="cosv" width="${sz + 30}" height="${sz + 30}" data-c="${M.id}" style="width:${sz}px;height:${sz}px"></canvas>`;
 }
 function bxPaintAll(root) {
@@ -1054,10 +1418,10 @@ function renderBoss() {
     </div>
     <div class="sec">{scroll} Die zwei Phasen</div>
     <div class="bxPhases">
-      <div class="bxPh"><canvas class="bxCv" width="160" height="160" data-bx="p1"></canvas><div><b>Phase 1 · Max & Manu</b><span class="small">Max packt und quetscht dich. Manu sitzt auf seiner Schulter und wirft Farbkleckse – die Pfützen machen dich langsam. Max wirft Bananenschalen.</span></div></div>
-      <div class="bxPh p2"><canvas class="bxCv" width="160" height="160" data-bx="p2"></canvas><div><b>Phase 2 · MEGA-MAX</b><span class="small">Bei halber Kraft verwandelt sich Max. Manu setzt die Maske auf und schießt schnelle Kleckse. Max stürmt los, packt dich – und wirft dich durch den Raum!</span></div></div>
+      <div class="bxPh"><canvas class="bxCv" width="160" height="160" data-bx="p1"></canvas><div><b>Phase 1 · Max & Manu</b><span class="small">Max packt und quetscht dich. Manu sitzt auf seiner Schulter und wirft Farbkleckse – die Pfützen machen dich langsam. Max wirft Bananenschalen und reißt Pfeiler aus dem Boden, um damit zuzuschlagen oder sie rollen zu lassen. Manchmal klatscht Manu dir Farbe auf den Bildschirm!</span></div></div>
+      <div class="bxPh p2"><canvas class="bxCv" width="160" height="160" data-bx="p2"></canvas><div><b>Phase 2 · MEGA-MAX</b><span class="small">Bei halber Kraft verwandelt sich Max. Manu setzt die Maske auf und schießt schnelle Kleckse. Max stürmt los, packt dich – und wirft dich durch den Raum! Seine Pfeiler-Walzen prallen jetzt einmal von der Wand ab.</span></div></div>
     </div>
-    <div class="bxTips"><span>{star} Locke Max über seine eigenen Schalen – er rutscht aus.</span><span>{star} Gepackt? Stick schnell hin und her rütteln!</span><span>{star} Hebt Max die Arme: seitlich ausweichen.</span></div>
+    <div class="bxTips"><span>{star} Locke Max über seine eigenen Schalen – er rutscht aus.</span><span>{star} Gepackt? Stick schnell hin und her rütteln!</span><span>{star} Hebt Max die Arme: seitlich ausweichen.</span><span>{star} Stell dich hinter einen Pfeiler – springt Max, knallt er dagegen.</span><span>{star} Triff Manu, während er Farbe sammelt – dann verschluckt er sich.</span></div>
     <div class="sec">{crown} Belohnung pro Sieg</div>
     <div class="dbRw bxPills"><span class="pill">{gold} ${fmt(rw.gold)}</span><span class="pill">{gem} ${rw.gems}</span><span class="pill">{rune} ${rw.runes}</span><span class="pill">{parts} ${rw.parts}</span>${rw.coins ? `<span class="pill">{lcoin} ${rw.coins}</span>` : ''}${rw.chest >= 0 ? `<span class="pill">{chest} ${CHESTS[rw.chest].name}</span>` : ''}</div>
     <div class="sec">{trophy} Meilensteine</div>
