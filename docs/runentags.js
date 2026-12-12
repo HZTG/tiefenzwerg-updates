@@ -2,7 +2,7 @@
 /* ================= v3.9: Runen auf einen Blick erkennbar – Farbe + Symbol + Kurzwort ================= */
 const RT_CAT = { wurf: ['Würfe', '#5fb0ff'], elem: ['Element', '#ff8a3a'], stat: ['Werte', '#7ad06a'], life: ['Leben', '#ff5a6a'], help: ['Helfer', '#c28aff'], fus: ['Fusion', '#ffd84a'] };
 const RT = {
-  multi: ['wurf', '{sk_multi}', 'Extra-Salve'], front: ['wurf', '{sk_front}', '+1 Wurf nach vorn'], diag: ['wurf', '{sk_diag}', 'Schräge Würfe'],
+  multi: ['wurf', '{sk_multi}', 'Extra-Salve'], front: ['wurf', '{sk_front}', '+1 Wurf vorn'], diag: ['wurf', '{sk_diag}', 'Schräge Würfe'],
   side: ['wurf', '{sk_side}', 'Würfe zur Seite'], rear: ['wurf', '{sk_rear}', 'Wurf nach hinten'], pierce: ['wurf', '{sk_pierce}', 'Durchbohren'],
   bounce: ['wurf', '{sk_bounce}', 'Prallt von Wänden'], ricochet: ['wurf', '{sk_ricochet}', 'Springt zu Gegnern'], giant: ['wurf', '{sk_giant}', 'Größere Würfe'], mirror: ['wurf', '{sk_mirror}', 'Doppelte Salven'],
   fire: ['elem', '{fire}', 'Feuer'], ice: ['elem', '{ice}', 'Verlangsamt'], bolt: ['elem', '{bolt}', 'Kettenblitz'], boom: ['elem', '{sk_boom}', 'Explosion'],

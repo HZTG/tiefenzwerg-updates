@@ -1154,3 +1154,29 @@ textarea,input{-webkit-user-select:text;user-select:text}
 .tgStreak .tgBar i{flex:1;height:7px;border-radius:4px;background:#3e2a1a;border:1px solid #1a0e06}
 .tgStreak .tgBar i.on{background:linear-gradient(90deg,#ffb02a,#ff5a1a);box-shadow:0 0 6px rgba(255,120,40,.6)}
 .tgStreak .small{font-size:.56rem;color:#c9a87a}
+/* 4.3: Runenkarten bleiben im Rahmen – Spalten dürfen schrumpfen, Kurzwort bricht um statt die Karte zu sprengen */
+.runeGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.runeCard{min-width:0;overflow:hidden}
+.runeCard b{max-width:100%;overflow-wrap:anywhere;hyphens:auto}
+.runeCard .rtag{white-space:normal;text-align:center;justify-content:center;line-height:1.15;max-width:100%;box-sizing:border-box}
+.card.rcard{min-width:0}
+.card.rcard>span{min-width:0}
+.card.rcard .rtag.big{white-space:normal;max-width:100%}
+.skillList span.rtag{white-space:normal}
+.runeCard .rtag{font-size:.52rem;padding:.06rem .3rem;gap:.15rem;overflow-wrap:anywhere}
+.runeCard .rtag img,.runeCard .rtag canvas{width:.8rem!important;height:.8rem!important;flex:none}
+/* 4.3: Leiste unten – quadratische, abgerundete Knöpfe, Symbole etwas größer, nichts ragt heraus */
+.navbar{align-items:center;padding:.35rem .2rem .4rem}
+.navbar button{aspect-ratio:1/1;min-width:0;justify-content:center;gap:.12rem;padding:0;margin:0 .1rem;border-radius:.85rem;overflow:hidden;line-height:1}
+.navbar button span{line-height:1}
+.navbar button span img.ii{height:1.6rem;filter:drop-shadow(0 .1rem .1rem rgba(0,0,0,.55))}
+.navbar button.on{transform:translateY(-.15rem)}
+.navbar button.on span img.ii{filter:drop-shadow(0 0 .3rem rgba(255,200,90,.75))}
+.navbar button.mid{aspect-ratio:1/1;margin:-.85rem .05rem 0;padding:0;border-radius:1.05rem;overflow:visible}
+.navbar button.mid::before{border-radius:1.3rem}
+.navbar button.mid span img.ii{height:2.25rem}
+body.themed .navbar button.on::after{bottom:.2rem;left:34%;right:34%;height:2px}
+.navbar .dot{top:.12rem;right:.12rem;z-index:2}
+.navbar button{border-radius:.42rem}
+.navbar button.mid{border-radius:.55rem}
+.navbar button.mid::before{border-radius:.75rem}
