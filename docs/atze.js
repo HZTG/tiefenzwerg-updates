@@ -38,6 +38,11 @@ function ttGlowNow() { return ttGlowV * Math.exp(-(time - ttGlowT) * 1.8); }
 /* ---------- Zeichnung ---------- */
 function ttNote(g, x, y, s, col, a, rot, dbl) {
   if (a <= 0) return;
+  if (TT_RB >= 0) { s *= 1.22; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= a; // v6.0 Supercharge: Noten glühen und ziehen Funken
+    const h = (x * 7 + TT_RB * 140) % 360, gr = g.createRadialGradient(x + s, y - s * 2, 0, x + s, y - s * 2, s * 6); gr.addColorStop(0, `hsla(${h},100%,75%,.45)`); gr.addColorStop(1, `hsla(${h},100%,70%,0)`);
+    g.fillStyle = gr; g.beginPath(); g.arc(x + s, y - s * 2, s * 6, 0, TAU); g.fill();
+    for (let k = 1; k <= 3; k++) { const yy = y + k * 2.2 * s, xx = x + Math.sin(TT_RB * 5 + k + x) * 1.2; g.fillStyle = `hsla(${h + k * 40},100%,80%,${0.6 - k * 0.17})`; g.save(); g.translate(xx, yy); g.rotate(TT_RB * 4 + k); g.fillRect(-0.45 * s, -0.45 * s, 0.9 * s, 0.9 * s); g.restore(); }
+    g.restore(); }
   g.save(); g.globalAlpha *= a; g.translate(x, y); g.rotate(rot || 0); g.scale(s, s);
   g.fillStyle = col; g.strokeStyle = col; g.lineWidth = 0.9;
   g.beginPath(); g.ellipse(0, 0, 1.6, 1.15, -0.4, 0, TAU); g.fill();
@@ -175,8 +180,8 @@ function drawAtze(g, x, y, face, sc, st, V) {
       const gr = g.createRadialGradient(0, -8, 2, 0, -8, L); gr.addColorStop(0, `hsla(${(i * 30 + t * 90) % 360},100%,70%,.38)`); gr.addColorStop(1, `hsla(${(i * 30 + t * 90) % 360},100%,70%,0)`);
       g.beginPath(); g.moveTo(0, -8); g.lineTo(Math.cos(a - 0.05) * L, -8 + Math.sin(a - 0.05) * L); g.lineTo(Math.cos(a + 0.05) * L, -8 + Math.sin(a + 0.05) * L); g.closePath(); g.fillStyle = gr; g.fill(); }
     if (typeof glowSpr === 'function') { g.globalAlpha = 0.4; g.drawImage(glowSpr('#ffffff'), -30, -42, 60, 60); g.globalAlpha = 1; }
-    if (bt < 0.7) { const k = 1 - bt / 0.7; g.fillStyle = `rgba(255,255,255,${k * 0.85})`; g.beginPath(); g.arc(0, -8, 8 + bt * 60, 0, TAU); g.fill(); }
-    g.restore(); }
+    g.restore();
+    if (typeof bifWings === 'function') { bifWings(g, t, -8, 1.15); bifPillar(g, bt, -8); } }
   ttStaff(g, t, false, glow, !fx_on);
   const bob = mv ? -Math.abs(walk) * 1.2 : jam ? -kick * 0.9 : Math.sin(t * 2.5) * 0.4;
   const kick2 = ttKick(t - 0.07), nod = jam ? kick2 * 0.2 - 0.03 : Math.sin(t * 1.3) * 0.015; // dezentes Headbangen im Takt
@@ -256,6 +261,7 @@ function drawAtze(g, x, y, face, sc, st, V) {
   else { g.strokeStyle = OL; g.lineWidth = 3.4; ln(g, 5.6, -9.4, -8, 9); g.strokeStyle = '#6a4228'; g.lineWidth = 2.5; ln(g, 5.6, -9.4, -8, 9);
     g.strokeStyle = 'rgba(255,220,160,.6)'; g.lineWidth = 0.32; g.setLineDash([0.8, 0.8]); ln(g, 5.2, -8.4, -7.6, 8.2); g.setLineDash([]); }
   g.restore(); g.lineWidth = 1.3;
+  if (BIF) ttArmor(g, t, kick);
 
   // ---------- Kopf (nickt im Takt) – frontal, nach Foto ----------
   g.save(); g.translate(0.4, -7 + (jam ? kick2 * 0.7 : 0)); g.rotate(nod); g.translate(-0.4, 7);
@@ -312,7 +318,7 @@ function drawAtze(g, x, y, face, sc, st, V) {
     // [Wurzel x,y, Spitze x,y, Breite, Biegung x,y, Windstärke]
     const spikes = [[-3.4, -22.6, -9, -27, 2.3, -1.2, -0.8, 1], [-0.4, -23.8, -2.6, -29, 2.3, -1, -0.4, 1.1], [2.8, -23.8, 4.4, -29.2, 2.2, 0.9, -0.6, 1.1], [5.8, -22.6, 9.6, -26.4, 2.1, 1, -0.6, 1], [-6.4, -20.2, -11.8, -21.6, 2, -0.6, -1, 0.9], [-8, -16, -11.6, -13, 1.7, -1, 0, 0.7]];
     const fringe = [[-2.6, -21.6, 3.4, -17.2, 2.6, 0.8, -1.2, 0.6], [0.2, -22.6, 7, -17, 2.9, 1.4, -1.6, 0.7], [2.8, -23, 9.8, -17.6, 2.7, 1.2, -1.2, 0.8], [5.4, -22, 11.8, -16, 2.3, 0.8, -0.8, 0.9], [8, -20, 11.6, -13, 1.6, 0.6, 0, 0.7]];
-    spikes.forEach((q, i) => { if (fur ? q[1] > -20 : (!under || q[3] > -24)) parts.push(() => { const w = wind(i, q[7]); strand(q[0], q[1], q[2] + w, q[3] - Math.abs(w) * 0.25, q[4], q[5] + w * 0.5, q[6]); }); if (i < 4 && !fur) hl.push([q, i]); });
+    spikes.forEach((q, i) => { if (fur ? q[1] > -20 : (!under || q[3] > -24)) parts.push(() => { const w = wind(i, q[7]); strand(q[0], q[1], q[2] + w * (BIF ? 0.6 : 1) + (BIF ? Math.sign(q[2] - q[0]) * 0.8 : 0), q[3] - Math.abs(w) * 0.25 - (BIF ? 2.4 + Math.sin(t * 7 + i * 1.3) * 0.7 : 0), q[4] * (BIF ? 1.08 : 1), q[5] + w * 0.5, q[6]); }); if (i < 4 && !fur) hl.push([q, i]); });
     fringe.forEach((q, i) => parts.push(() => { const w = wind(i + 7, q[7]); strand(q[0], q[1], q[2] + w, q[3] + wind(i + 11, q[7] * 0.5) + (jam ? Math.abs(w) * 0.3 : 0), q[4], q[5] + w * 0.5, q[6]); }));
     g.strokeStyle = OL; g.lineWidth = 2.1; for (const p of parts) { g.beginPath(); p(); g.stroke(); }
     g.fillStyle = DARK ? lin(0, -27, 3, -14, HD, HL) : lin(0, -28, 4, -14, HL, HM); for (const p of parts) { g.beginPath(); p(); g.fill(); }
@@ -324,7 +330,9 @@ function drawAtze(g, x, y, face, sc, st, V) {
     g.strokeStyle = 'rgba(255,255,240,.7)'; g.lineWidth = 0.75;
     for (const [q, i] of hl) { const o = wind(i, q[7]); g.beginPath(); g.moveTo(q[0] * 0.7, q[1] + 1.4); g.quadraticCurveTo((q[0] + q[2]) / 2, (q[1] + q[3]) / 2 + 0.6, q[2] * 0.8 + o * 0.7, q[3] + 1.8); g.stroke(); }
     g.beginPath(); g.moveTo(-3, -23.2); g.quadraticCurveTo(1.4, -24.8, 5.6, -23); g.stroke();
+    if (BIF && typeof bifSheen === 'function') bifSheen(g, t, -13, -32, 13, -13);
     g.restore();
+    if (BIF && typeof bifHairWisps === 'function' && !fur) bifHairWisps(g, t, [[-9, -29], [-2.6, -31.4], [4.4, -31.6], [9.6, -28.4], [-11.8, -23]]);
     // lose Härchen
     g.strokeStyle = HM; g.globalAlpha = 0.7; g.lineWidth = 0.35;
     if (!fur) for (let i = 0; i < 2; i++) { const f = Math.sin(t * 2.6 + i * 2) * 1; g.beginPath(); g.moveTo(-1 + i * 5, -26); g.quadraticCurveTo(-1.6 + i * 5 + f, -28, 0.4 + i * 5.4 + f, -28.6); g.stroke(); }
@@ -388,18 +396,60 @@ function drawAtze(g, x, y, face, sc, st, V) {
   }
   g.translate(0, -bob);
   ttStaff(g, t, true, glow, !fx_on);
+  if (BIF && typeof bifSparks === 'function') bifSparks(g, t, 10, 16, -32);
   g.restore();
+}
+// v6.0 Bifröst-Supercharge: Prismenrüstung – Kristall-Schulterstücke, Brustplatte mit Bass-Rune, Regenbogenkanten
+function ttArmor(g, t, kick) {
+  const H = k => `hsl(${(k + t * 120) % 360},100%,68%)`, steel = (y0, y1) => { const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, '#f6f9fd'); gr.addColorStop(0.55, '#b8c4d6'); gr.addColorStop(1, '#6a7890'); return gr; };
+  // Brustplatte
+  g.beginPath(); g.moveTo(-6.6, -7.6); g.quadraticCurveTo(1, -9.4, 8.2, -7.6); g.lineTo(7.4, 2.6); g.quadraticCurveTo(1, 6.4, -5.6, 2.6); g.closePath();
+  g.lineWidth = 1.1; g.fillStyle = steel(-9, 3); g.fill(); g.strokeStyle = OL; g.stroke();
+  g.save(); g.clip(); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.moveTo(-4.6, -7.6); g.lineTo(-1.4, -7.6); g.lineTo(-3.8, 1); g.lineTo(-5.6, 0); g.closePath(); g.fill();
+  if (typeof bifSheen === 'function') bifSheen(g, t, -8, -10, 9, 4); g.restore();
+  g.strokeStyle = H(0); g.lineWidth = 0.7; g.beginPath(); g.moveTo(-5.4, 2.2); g.quadraticCurveTo(1, 5.6, 6.4, 2.2); g.stroke();
+  // Kristall in der Mitte (pulsiert im Beat) mit Bass-Schlüssel-Rune
+  g.save(); g.translate(1, 0.4); const R = 2.2 + kick * 0.5;
+  g.save(); g.globalCompositeOperation = 'lighter'; const gl = g.createRadialGradient(0, 0, 0, 0, 0, R * 3.2); gl.addColorStop(0, `hsla(${(t * 120) % 360},100%,72%,${0.55 + kick * 0.35})`); gl.addColorStop(1, 'hsla(0,0%,100%,0)'); g.fillStyle = gl; g.beginPath(); g.arc(0, 0, R * 3.2, 0, TAU); g.fill(); g.restore();
+  g.beginPath(); g.moveTo(0, -R * 1.3); g.lineTo(R, 0); g.lineTo(0, R * 1.3); g.lineTo(-R, 0); g.closePath();
+  const cg = g.createLinearGradient(-R, -R, R, R); for (let i = 0; i <= 4; i++) cg.addColorStop(i / 4, H(i * 90)); g.fillStyle = cg; g.fill(); g.lineWidth = 0.6; g.strokeStyle = OL; g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 0.35; g.beginPath(); g.moveTo(-0.5, -0.9); g.quadraticCurveTo(0.6, -1.1, 0.5, -0.1); g.quadraticCurveTo(0.3, 0.8, -0.6, 1.1); g.stroke(); g.fillStyle = '#fff'; circ(g, 0.9, -0.6, 0.22); circ(g, 0.9, 0.2, 0.22);
+  g.restore();
+  // Schulterstücke: drei gestaffelte Platten + Kristallzacken
+  for (const [sx, sd] of [[-7.4, -1], [8.4, 1]]) { g.save(); g.translate(sx, -6.6); g.scale(sd, 1);
+    for (let k = 2; k >= 0; k--) { g.beginPath(); g.ellipse(1 + k * 0.9, k * 1.6, 4.6 - k * 0.6, 3 - k * 0.3, 0.25, Math.PI * 1.02, Math.PI * 2.08); g.closePath(); g.lineWidth = 0.9; g.fillStyle = steel(-3, 3 + k); g.fill(); g.strokeStyle = OL; g.stroke();
+      g.strokeStyle = H(k * 60 + sd * 40); g.lineWidth = 0.45; g.beginPath(); g.ellipse(1 + k * 0.9, k * 1.6, 3.6 - k * 0.6, 2.1 - k * 0.3, 0.25, Math.PI * 1.15, Math.PI * 1.9); g.stroke(); }
+    for (let k = 0; k < 3; k++) { const a = -2.1 + k * 0.45, L = 3.6 + (k === 1 ? 1.6 : 0) + Math.sin(t * 5 + k) * 0.3; g.save(); g.translate(1.6 + Math.cos(a) * 3, -0.4 + Math.sin(a) * 2.2); g.rotate(a + Math.PI / 2);
+      g.beginPath(); g.moveTo(-0.9, 0); g.lineTo(0, -L); g.lineTo(0.9, 0); g.closePath(); g.fillStyle = H(k * 70 + sd * 90); g.fill(); g.lineWidth = 0.45; g.strokeStyle = OL; g.stroke();
+      g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.moveTo(-0.35, -0.3); g.lineTo(0, -L * 0.8); g.lineTo(0.05, -0.3); g.closePath(); g.fill(); g.restore(); }
+    g.fillStyle = '#ffe08a'; circ(g, 1.4, 0.8, 0.5); g.restore(); }
+  g.lineWidth = 1.3;
 }
 
 /* ---------- Jam im Lager: ab und zu holt Atze den Bass raus und spielt ein Riff ---------- */
 const TT_CYC = 45, TT_JAMLEN = 8 * TT_P * 2; // alle 45 s ein Riff über 16 Schläge (≈ 9 s)
-function ttJamOn() { const c = ((time % TT_CYC) + TT_CYC) % TT_CYC; return c > 2 && c < 2 + TT_JAMLEN; }
+let ttOff = 0; // v6.0: per Knopf verschiebbarer Jam-Zyklus
+const ttCyc = () => (((time - ttOff) % TT_CYC) + TT_CYC) % TT_CYC;
+function ttJamOn() { const c = ttCyc(); return c > 2 && c < 2 + TT_JAMLEN; }
 let ttJamIdx = -1;
 function ttJamAudio() {
   if (!ttActive(outfitObj()) || !ttJamOn()) return;
-  const idx = Math.floor(time / TT_CYC); if (idx === ttJamIdx) return; ttJamIdx = idx;
+  const idx = Math.floor((time - ttOff) / TT_CYC); if (idx === ttJamIdx) return; ttJamIdx = idx;
   if (!save.sound || typeof actx === 'undefined' || !actx || document.hidden || state !== 'menu' || curTab !== 'home') return;
-  try { if (actx.state === 'suspended') actx.resume(); ttRiff(TT_P - (((time % TT_P) + TT_P) % TT_P)); } catch (e) { }
+  try { if (actx.state === 'suspended') actx.resume(); ttPlayRandom(TT_P - (((time % TT_P) + TT_P) % TT_P)); } catch (e) { }
+}
+// zufällig eines der beiden Riffs (nie zweimal hintereinander dasselbe ist langweilig → 65 % Wechsel)
+let ttLastRiff = -1;
+function ttPlayRandom(delay) { const k = ttLastRiff < 0 ? (Math.random() < 0.5 ? 0 : 1) : (Math.random() < 0.65 ? 1 - ttLastRiff : ttLastRiff); ttLastRiff = k; if (k) ttFunk(delay); else ttRiff(delay); }
+// Jam per Knopfdruck
+function ttJamNow() {
+  if (!ttActive(outfitObj())) return;
+  if (ttJamOn()) { toastMenu('Atze spielt doch schon! 🎸'); return; }
+  try { initAudio(); } catch (e) { }
+  ttOff = time - 2.02; // Zyklus beginnt jetzt → nächstes Auto-Riff erst in 45 s
+  ttJamIdx = Math.floor((time - ttOff) / TT_CYC);
+  if (!save.sound) { toastMenu('Ton ist aus – Atze spielt stumm 🤫'); return; }
+  try { if (actx && actx.state === 'suspended') actx.resume(); if (actx) ttPlayRandom(0.05); } catch (e) { }
 }
 // eigenes Fuzz-Bassriff: treibende Sechzehntel, verzerrt (Rock-Stil), 4 Takte = 16 Schläge
 let ttFuzzCurve = null;
@@ -431,6 +481,37 @@ function ttRiff(delay) {
     o.start(t); o2.start(t); sub.start(t); o.stop(t + step); o2.stop(t + step); sub.stop(t + step);
   });
 }
+// v6.0 zweites, eigenes Riff: Slap-Funk in D-Dorisch – trocken, Oktav-Pops, Ghost-Notes (x) und Pausen (-)
+function ttFunk(delay) {
+  const N = { D2: 73.42, F2: 87.31, G2: 98, A2: 110, Bb2: 116.54, C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196, A3: 220 };
+  const bar = s => s.split(' ');
+  const seq = [].concat(
+    bar('D2 - x D3 - D2 x - F2 - G2 x A2 - C3 x'),
+    bar('D2 - x D3 - D2 x - A2 - G2 - F2 x D2 -'),
+    bar('G2 - x G3 - G2 x - Bb2 - C3 x D3 - F3 x'),
+    bar('A2 - x A3 - A2 - C3 x D3 - x E3 - C3 A2'));
+  const step = TT_P / 4, t0 = actx.currentTime + Math.max(0.03, delay || 0);
+  const out = actx.createGain(); out.gain.value = 0.11; out.connect(actx.destination);
+  const comp = actx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 4; comp.connect(out);
+  const mid = actx.createBiquadFilter(); mid.type = 'peaking'; mid.frequency.value = 900; mid.gain.value = 5; mid.Q.value = 0.9; mid.connect(comp); // Handylautsprecher
+  let noise = null;
+  seq.forEach((k, i) => { if (k === '-') return;
+    const t = t0 + i * step;
+    if (k === 'x') { // Ghost-Note: gedämpfter Klick
+      if (!noise) { noise = actx.createBuffer(1, Math.floor(actx.sampleRate * 0.05), actx.sampleRate); const d = noise.getChannelData(0); for (let j = 0; j < d.length; j++) d[j] = (Math.random() * 2 - 1) * Math.exp(-j / (d.length * 0.18)); }
+      const src = actx.createBufferSource(), bp = actx.createBiquadFilter(), g = actx.createGain(); src.buffer = noise; bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = 1.4; g.gain.value = 0.55;
+      src.connect(bp); bp.connect(g); g.connect(mid); src.start(t); return; }
+    const f = N[k], pop = f >= 146, acc = i % 4 === 0 ? 1 : 0.85, len = step * (pop ? 0.7 : 1.4);
+    const o = actx.createOscillator(), o2 = actx.createOscillator(), lp = actx.createBiquadFilter(), g = actx.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o2.type = 'square'; o2.frequency.setValueAtTime(f * 1.003, t);
+    lp.type = 'lowpass'; lp.Q.value = pop ? 6 : 3; lp.frequency.setValueAtTime(pop ? 4200 : 2600, t); lp.frequency.exponentialRampToValueAtTime(pop ? 900 : 380, t + len * 0.7); // Slap-Zupf: Filter klappt schnell zu
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime((pop ? 0.42 : 0.5) * acc, t + 0.004); g.gain.exponentialRampToValueAtTime(0.12 * acc, t + len * 0.45); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(mid);
+    const sub = actx.createOscillator(), sg = actx.createGain(); sub.type = 'sine'; sub.frequency.setValueAtTime(pop ? f / 2 : f, t);
+    sg.gain.setValueAtTime(0.0001, t); sg.gain.exponentialRampToValueAtTime(0.5 * acc, t + 0.005); sg.gain.exponentialRampToValueAtTime(0.0001, t + len); sub.connect(sg); sg.connect(comp);
+    o.start(t); o2.start(t); sub.start(t); o.stop(t + len + 0.02); o2.stop(t + len + 0.02); sub.stop(t + len + 0.02);
+  });
+}
 // Ton schon beim ersten Antippen im Menü freischalten (vorher erst beim Start eines Laufs)
 document.addEventListener('pointerdown', () => { try { initAudio(); } catch (e) { } }, { capture: true, passive: true });
 
@@ -454,6 +535,21 @@ document.addEventListener('pointerdown', () => { try { initAudio(); } catch (e) 
   const _ke = killEnemy;
   killEnemy = function () { const r = _ke.apply(this, arguments); ttGlowV = Math.min(1.6, ttGlowNow() + 0.45); ttGlowT = time; return r; };
 }
+
+/* ---------- v6.0 Jam-Knopf im Lager (nur mit Atze-Skin) ---------- */
+UI.bassjam = g => { g.save(); g.rotate(-0.5);
+  g.beginPath(); g.ellipse(0, 7, 7, 8, 0, 0, TAU); g.lineWidth = 2; fs(g, '#c04a8a', OL); g.fillStyle = '#2a1020'; circ(g, 0, 6, 2.2);
+  g.fillStyle = '#5a3a22'; g.fillRect(-1.6, -16, 3.2, 18); g.strokeStyle = OL; g.lineWidth = 1.5; g.strokeRect(-1.6, -16, 3.2, 18);
+  rr(g, -3, -21, 6, 6, 1.5); fs(g, '#2a2a30', OL); g.restore();
+  g.fillStyle = '#ffd86a'; g.strokeStyle = OL; g.lineWidth = 1.4; g.beginPath(); g.ellipse(11, 8, 3.2, 2.4, -0.4, 0, TAU); g.fill(); g.stroke(); g.lineWidth = 2; ln(g, 13.8, 7, 13.8, -6); ln(g, 13.8, -6, 17, -3); };
+function ttJamBtn() {
+  const rail = document.querySelector('#home .rail'); if (!rail) return;
+  let b = $('btnJam');
+  if (!b) { b = document.createElement('button'); b.id = 'btnJam'; b.className = 'railBtn'; b.innerHTML = rich('<span class="ri">{bassjam}</span><small>Jam</small>'); b.onclick = () => { sfx('click'); ttJamNow(); }; rail.appendChild(b); }
+  b.style.display = ttActive(outfitObj()) ? '' : 'none';
+}
+{ const _um = updateMenu; updateMenu = function () { const r = _um.apply(this, arguments); try { ttJamBtn(); } catch (e) { } return r; }; }
+{ const _st = setTab; setTab = function (t) { const r = _st.apply(this, arguments); try { if (t === 'home') ttJamBtn(); } catch (e) { } return r; }; }
 
 /* ---------- Garderobe: Karte + Anpassen ---------- */
 function ttPaint(root) {

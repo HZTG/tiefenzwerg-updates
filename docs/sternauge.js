@@ -9,11 +9,13 @@ const SV_OPTS = [
   ['jw', 'Herz-Juwel', ['Rosa', 'Gold', 'Smaragd', 'Saphir', 'Keins']],
   ['aura', 'Aura', ['Sterne', 'Herzen']],
   ['bif', 'Bifröst-Gewand', ['Nur im Bifröst', 'Immer tragen']],
+  ['hs', 'Frisur', ['Glatt + Pony', 'Glatt', 'Lang + Pony', 'Wolfcut']],
+  ['zopf', 'Zöpfchen', ['Zwei Zöpfchen', 'Offen']],
 ];
 function svVar() { const v = save.svVar || (save.svVar = {}); for (const [k, , o] of SV_OPTS) if (!(v[k] >= 0 && v[k] < o.length)) v[k] = 0; return v; }
 function svCode(v) { return SV_ID + '_' + SV_OPTS.map(([k]) => (v[k] | 0)).join(''); }
-function svDecode(sx) { const m = /^sternauge_(\d{5})$/.exec(sx || ''); if (!m) return null; const v = {}; SV_OPTS.forEach(([k, , o], i) => { v[k] = Math.min(o.length - 1, +m[1][i]); }); return v; }
-function svIsCode(o) { return o === SV_ID || /^sternauge_\d{5}$/.test(o || ''); }
+function svDecode(sx) { const m = /^sternauge_(\d{5}|\d{7})$/.exec(sx || ''); if (!m) return null; const v = {}; SV_OPTS.forEach(([k, , o], i) => { v[k] = Math.min(o.length - 1, +(m[1][i] || 0)); }); return v; }
+function svIsCode(o) { return o === SV_ID || /^sternauge_(\d{5}|\d{7})$/.test(o || ''); }
 let SV_FORCE_V = null;
 function svOwn() { return typeof rlFree === 'function' && rlFree(); }
 function svActive(o) {
@@ -22,6 +24,53 @@ function svActive(o) {
 }
 
 /* ---------- Zeichnung ---------- */
+/* ---------- v6.0: Bifröst-Supercharge (gemeinsam für Kuku & Atze) ---------- */
+const bifHsl = (h, l, a) => `hsla(${((h % 360) + 360) % 360},100%,${l}%,${a})`;
+function bifPillar(g, bt, cy) { // Verwandlung: Regenbogensäule fährt vom Himmel herab, Schockringe, Prismensplitter
+  if (bt >= 1.5) return;
+  g.save(); g.globalCompositeOperation = 'lighter';
+  const k = clamp(bt / 1.5, 0, 1), down = clamp(bt / 0.35, 0, 1), w = (1 - k) * 16 + 3;
+  for (let i = 0; i < 6; i++) { g.fillStyle = bifHsl(i * 60 + bt * 400, 65, 0.55 * (1 - k)); g.fillRect(-w + i * w / 3, cy - 160, w / 3 + 0.4, 160 * down + 26); }
+  g.fillStyle = `rgba(255,255,255,${0.8 * (1 - k)})`; g.fillRect(-w * 0.3, cy - 160, w * 0.6, 160 * down + 26);
+  for (let r = 0; r < 3; r++) { const kk = clamp((bt - r * 0.18) / 0.9, 0, 1); if (kk <= 0 || kk >= 1) continue; g.strokeStyle = bifHsl(r * 120 + bt * 300, 70, 1 - kk); g.lineWidth = 2.4 * (1 - kk) + 0.5; g.beginPath(); g.ellipse(0, 16, 6 + kk * 34, 2 + kk * 11, 0, 0, TAU); g.stroke(); }
+  if (bt > 0.3) for (let i = 0; i < 10; i++) { const kk = clamp((bt - 0.3) / 1.1, 0, 1), a = i * TAU / 10 + 0.3, r = 6 + kk * 30; g.save(); g.translate(Math.cos(a) * r, cy + Math.sin(a) * r * 0.7 - Math.sin(kk * Math.PI) * 8); g.rotate(a + kk * 6); g.fillStyle = bifHsl(i * 36, 70, 1 - kk); g.beginPath(); g.moveTo(0, -2.6); g.lineTo(1.2, 0); g.lineTo(0, 2.6); g.lineTo(-1.2, 0); g.fill(); g.restore(); }
+  if (bt < 0.5) { g.fillStyle = `rgba(255,255,255,${(1 - bt / 0.5) * 0.9})`; g.beginPath(); g.arc(0, cy, 6 + bt * 70, 0, TAU); g.fill(); }
+  g.restore();
+}
+function bifWings(g, t, cy, s) { // durchscheinende Prismaflügel aus Licht
+  g.save(); g.globalCompositeOperation = 'lighter';
+  for (const side of [-1, 1]) for (let k = 0; k < 3; k++) {
+    g.save(); g.translate(side * 3, cy); g.rotate(side * (0.75 + k * 0.42 + Math.sin(t * 2.2 + k) * 0.07)); g.scale(s, s);
+    const L = 22 - k * 3, gr = g.createLinearGradient(0, 0, 0, -L); gr.addColorStop(0, bifHsl(k * 70 + t * 90, 70, 0.05)); gr.addColorStop(0.5, bifHsl(k * 70 + t * 90 + 60, 65, 0.42)); gr.addColorStop(1, bifHsl(k * 70 + t * 90 + 120, 80, 0.75));
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(side * 3.4, -L * 0.7); g.lineTo(0, -L); g.lineTo(-side * 2.4, -L * 0.62); g.closePath(); g.fillStyle = gr; g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 0.5; ln(g, 0, -2, 0, -L + 1); g.restore();
+  }
+  g.restore();
+}
+function bifSparks(g, t, n, w, top) { // aufsteigende Regenbogenfunken + gelegentliches Knistern
+  if (typeof GFX !== 'undefined' && GFX.particles === 0) return;
+  g.save(); g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < n; i++) { const ph = (t * 0.8 + i / n) % 1, x = Math.sin(i * 2.4 + t) * w, y = 14 - ph * (14 - top); g.fillStyle = bifHsl(i * 47 + t * 120, 72, Math.sin(ph * Math.PI) * 0.9); g.save(); g.translate(x, y); g.rotate(t * 3 + i); g.fillRect(-0.7, -0.7, 1.4, 1.4); g.restore(); }
+  const zt = (t * 1.7) % 1; if (zt < 0.12) { const a = Math.floor(t * 1.7) * 2.39, x0 = Math.cos(a) * 12, y0 = -6 + Math.sin(a) * 12; g.strokeStyle = bifHsl(t * 200, 85, 0.9 - zt * 6); g.lineWidth = 0.6; g.beginPath(); g.moveTo(x0, y0);
+    for (let k = 1; k <= 4; k++) g.lineTo(x0 * (1 - k * 0.12) + Math.sin(a * k * 7) * 2.4, y0 * (1 - k * 0.12) + Math.cos(a * k * 5) * 2.4); g.stroke(); }
+  g.restore();
+}
+function bifSheen(g, t, x0, y0, x1, y1) { // wanderndes Regenbogen-Glänzen (vorher clippen!)
+  g.save(); g.globalCompositeOperation = 'source-atop';
+  const off = ((t * 18) % 40) - 20, gr = g.createLinearGradient(x0 + off, y0, x1 + off, y1);
+  for (let i = 0; i <= 6; i++) gr.addColorStop(i / 6, bifHsl(i * 60 + t * 100, 62, 0.42));
+  g.fillStyle = gr; g.fillRect(x0 - 4, y0 - 4, x1 - x0 + 8, y1 - y0 + 8);
+  g.globalCompositeOperation = 'lighter'; g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 0.6; const sx = x0 + ((t * 22) % (x1 - x0 + 20)) - 10; ln(g, sx, y0, sx - 5, y1);
+  g.restore();
+}
+function bifHairWisps(g, t, pts) { // Haar lädt sich auf: leuchtende Energie-Strähnen steigen hoch
+  g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+  pts.forEach(([x, y], i) => { const ph = (t * 1.3 + i * 0.27) % 1, h = 3 + ph * 7, sw = Math.sin(t * 6 + i) * 1.4;
+    g.strokeStyle = bifHsl(i * 55 + t * 140, 72, (1 - ph) * 0.85); g.lineWidth = 1.1 * (1 - ph) + 0.3;
+    g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + sw, y - h * 0.5, x + sw * 0.4, y - h); g.stroke(); });
+  g.restore();
+}
+
 function drawSvea(g, x, y, face, sc, st, V) {
   st = st || {}; V = V || SV_FORCE_V || svVar();
   const t = st.t || 0, mv = !!st.moving, walk = mv ? Math.sin(t * 14) : 0;
@@ -50,9 +99,9 @@ function drawSvea(g, x, y, face, sc, st, V) {
       g.beginPath(); g.moveTo(0, -6); g.lineTo(Math.cos(a - 0.055) * L, -6 + Math.sin(a - 0.055) * L); g.lineTo(Math.cos(a + 0.055) * L, -6 + Math.sin(a + 0.055) * L); g.closePath();
       g.fillStyle = gr; g.fill(); }
     if (typeof glowSpr === 'function') { g.globalAlpha = 0.45; g.drawImage(glowSpr('#ffffff'), -30, -40, 60, 60); g.globalAlpha = 1; }
-    if (bt < 0.7) { const k = 1 - bt / 0.7; g.fillStyle = `rgba(255,255,255,${k * 0.85})`; g.beginPath(); g.arc(0, -6, 8 + bt * 60, 0, TAU); g.fill(); }
   }
   g.restore();
+  if (BAT) { bifWings(g, t, -6, 1); bifPillar(g, bt, -6); }
   const bob = mv ? -Math.abs(walk) * 1.3 : Math.sin(t * 2.5) * 0.5, sway = mv ? walk * 1.2 : Math.sin(t * 1.6) * 0.4;
 
   // v4.3: natürlicher Wolfcut aus einzelnen Strähnen (hinten, hinter dem Körper). Erst ein gemeinsamer Umriss, dann Füllung → saubere Silhouette, weiche Stufen
@@ -69,8 +118,22 @@ function drawSvea(g, x, y, face, sc, st, V) {
     g.lineWidth = 1.3;
   };
   const wob = (i, a) => Math.sin(t * 2.4 + i * 1.9) * a + sway * 0.55 * a * 2; // Wind je Strähne
+  const HS = V.hs | 0, WOLF = HS === 3;
   g.save(); g.translate(0, bob); g.translate(1, 0); g.scale(0.88, 1); g.translate(-1, 0);
-  {
+  if (HS === 2) { // v6.0 lange, offene Haare fallen hinter dem Rücken bis zur Taille
+    const P = () => { g.moveTo(-12.4, -16.6); g.bezierCurveTo(-17.4, -10, -16.6, -2, -15.8 - wob(0, 0.6), 4);
+      g.quadraticCurveTo(-15.2, 7.6, -16.4 - wob(1, 0.9), 10.6); g.quadraticCurveTo(-13.4, 9.4, -12.6, 10.4); g.quadraticCurveTo(-11, 12.8, -9.6 - wob(2, 0.6), 13.4);
+      g.quadraticCurveTo(-8.6, 10.6, -6, 10); g.lineTo(7, 10); g.quadraticCurveTo(9.6, 10.6, 10.6 + wob(3, 0.6), 13.4); g.quadraticCurveTo(12, 12.8, 13.6, 10.4);
+      g.quadraticCurveTo(14.4, 9.4, 17.4 + wob(4, 0.9), 10.6); g.quadraticCurveTo(16.2, 7.6, 16.8 + wob(5, 0.6), 4); g.bezierCurveTo(17.6, -2, 18.4, -10, 12.6, -18.4);
+      g.quadraticCurveTo(1, -26.4, -12.4, -16.6); g.closePath(); };
+    g.beginPath(); P(); g.lineJoin = 'round'; fs(g, lin(0, -24, 0, 13, HB, HD), OL);
+    g.save(); g.beginPath(); P(); g.clip(); if (BAT) bifSheen(g, t, -18, -26, 19, 13);
+    g.strokeStyle = 'rgba(20,10,4,.35)'; g.lineWidth = 0.6; g.lineCap = 'round';
+    for (const s of [-1, 1]) for (const [a, b] of [[13, 0.6], [10.4, 1]]) { g.beginPath(); g.moveTo(HC + s * a, -14); g.bezierCurveTo(HC + s * (a + 2.4), -6, HC + s * (a + 1), 2, HC + s * (a + 0.6 * b) + s * wob(a, 0.5), 10); g.stroke(); }
+    g.strokeStyle = 'rgba(214,150,96,.35)'; g.lineWidth = 1.1; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(HC + s * 14.6, -8); g.quadraticCurveTo(HC + s * 15.6, -2, HC + s * 15, 4); g.stroke(); }
+    g.restore(); g.lineWidth = 1.3;
+  }
+  if (WOLF) {
     const back = [], lines = [];
     back.push(() => { g.ellipse(HC, -13.4, 13.7, 12, 0, 0, TAU); });          // Grundvolumen am Oberkopf
     for (const s of [-1, 1]) {
@@ -85,7 +148,7 @@ function drawSvea(g, x, y, face, sc, st, V) {
     }
     hairGroup(back, lin(0, -28, 0, 3, HL, HD), 2.5);
     g.save(); g.beginPath(); g.ellipse(HC, -13.4, 13.7, 13.1, 0, 0, TAU); g.clip(); // Licht oben, Schatten unten
-    g.fillStyle = 'rgba(20,10,4,.25)'; ell(g, HC, -2, 12, 6); g.restore();
+    g.fillStyle = 'rgba(20,10,4,.25)'; ell(g, HC, -2, 12, 6); if (BAT) bifSheen(g, t, -14, -28, 15, 4); g.restore();
     g.strokeStyle = 'rgba(34,19,11,.6)'; g.lineWidth = 0.55; g.lineCap = 'round';
     for (const [x1, y1, x2, y2, bx, by] of lines) { g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo((x1 + x2) / 2 + bx, (y1 + y2) / 2 + by, x2, y2); g.stroke(); }
     g.save(); g.strokeStyle = 'rgba(214,150,96,.5)'; g.lineWidth = 0.9;
@@ -173,7 +236,22 @@ function drawSvea(g, x, y, face, sc, st, V) {
     g.beginPath(); g.moveTo(x1 - 1, y1 + 1.8); g.lineTo(x1 - 1.3, y1 + 3.6); g.lineTo(x1, y1 + 2.6); g.lineTo(x1 + 1.3, y1 + 3.6); g.lineTo(x1 + 1, y1 + 1.8); g.closePath(); fs(g, HB, OL);
     g.lineWidth = 1.3;
   };
-  braid(-6.6, -4.2, -4.8, 3.6); braid(8, -4.2, 6.6, 3.8);
+  if (!WOLF) { // v6.0 flache, fließende Haare (wie Kukus erster Skin), Spitzen wehen leicht
+    const P = () => { g.moveTo(-12, -17);
+      g.quadraticCurveTo(-16.6, -12, -15.4, -7.4); g.quadraticCurveTo(-16.2, -5.6, -17 - wob(0, 0.7), -4.2); g.quadraticCurveTo(-15, -4.6, -13.6, -5.4);
+      g.quadraticCurveTo(-14.2, -3.4, -14.4 - wob(1, 0.5), -1.6); g.quadraticCurveTo(-12.4, -2.6, -11.2, -4); g.quadraticCurveTo(-11.2, -2.2, -10.6 - wob(2, 0.4), -0.6); g.quadraticCurveTo(-9, -2.4, -8, -4.2);
+      g.lineTo(8.6, -4); g.quadraticCurveTo(10.2, -2, 11.4 + wob(3, 0.4), -0.4); g.quadraticCurveTo(11.6, -2, 12, -3.8); g.quadraticCurveTo(13.8, -2.2, 15.4 + wob(4, 0.5), -1.4);
+      g.quadraticCurveTo(14.8, -3.4, 14.6, -5); g.quadraticCurveTo(16, -4.2, 17.4 + wob(5, 0.7), -4); g.quadraticCurveTo(16.2, -5.6, 15.6, -7.6);
+      g.quadraticCurveTo(17.2, -14.4, 11.6, -20); g.quadraticCurveTo(1, -26.6, -12, -17); g.closePath(); };
+    g.beginPath(); P(); g.lineJoin = 'round'; fs(g, lin(0, -25, 0, 0, HB, HD), OL);
+    g.save(); g.beginPath(); P(); g.clip(); if (BAT) bifSheen(g, t, -18, -27, 18, 0); g.restore();
+    g.strokeStyle = HD; g.lineWidth = 0.6; g.lineCap = 'round';
+    for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(sx * 12, -15); g.quadraticCurveTo(sx * 15, -10, sx * 14 + sx * wob(sx > 0 ? 4 : 1, 0.3), -4.5); g.stroke();
+      g.beginPath(); g.moveTo(sx * 9.5, -10); g.quadraticCurveTo(sx * 12, -6, sx * 11.2, -2); g.stroke(); }
+    g.strokeStyle = 'rgba(214,150,96,.4)'; g.lineWidth = 0.9; for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(sx * 13.6, -13.4); g.quadraticCurveTo(sx * 15.4, -10.4, sx * 15, -7.4); g.stroke(); }
+    g.lineWidth = 1.3;
+  }
+  if (!V.zopf) { braid(-6.6, -4.2, -4.8, 3.6); braid(8, -4.2, 6.6, 3.8); }
 
   // Kopf
   g.beginPath(); g.arc(0, -10, 10, 0, TAU); fs(g, SKIN, OL);
@@ -213,7 +291,27 @@ function drawSvea(g, x, y, face, sc, st, V) {
   g.beginPath(); g.moveTo(-0.3, -5.1); g.quadraticCurveTo(0.6, -3.9, 1.6, -4.8); g.quadraticCurveTo(2.6, -3.9, 3.5, -5.1); g.stroke();
   g.lineWidth = 1.3;
 
-  // v4.0 vordere Haare nach Kukus Skizze: Pony, dessen Unterkante oben wie ein Herz geschwungen ist
+  const heartJewel = (c, X) => {
+    // v4.5: Herz-Juwel im Pony – glüht bei Kills auf, im Bifröst leuchtet es im Regenbogen
+    { const hb = () => { g.beginPath(); g.moveTo(c, -19); g.bezierCurveTo(X(1, 1.4), -19.9, X(1, 3), -20.9, X(1, 2.5), -22.2); g.bezierCurveTo(X(1, 2), -23.2, X(1, 0.6), -23.1, c, -22.1);
+        g.bezierCurveTo(X(-1, 0.6), -23.1, X(-1, 2), -23.2, X(-1, 2.5), -22.2); g.bezierCurveTo(X(-1, 3), -20.9, X(-1, 1.4), -19.9, c, -19); g.closePath(); };
+      const JW = [['#ff9ac0', '#ff5a8a', '#8a0a34', '255,90,140'], ['#fff0a0', '#ffc83a', '#8a5a0a', '255,200,80'], ['#a0ffc0', '#2ad07a', '#0a5a2a', '80,230,140'], ['#a0d0ff', '#3a7aff', '#0a2a7a', '90,150,255']][V.jw | 0];
+      if (V.jw === 4 && !BAT) { } else {
+      const gl = Math.min(1.6, (st.glow || 0)) + (BAT ? 0.8 : 0), pulse = 0.5 + Math.sin(t * 3) * 0.5;
+      g.save(); g.globalCompositeOperation = 'lighter'; // Leuchten
+      const R0 = 3 + gl * 3 + pulse * 0.6, grd = g.createRadialGradient(c, -21, 0.5, c, -21, R0);
+      grd.addColorStop(0, BAT ? `hsla(${(t * 160) % 360},100%,70%,${0.55 + pulse * 0.2})` : `rgba(${JW[3]},${0.18 + gl * 0.4})`); grd.addColorStop(1, `rgba(${JW[3]},0)`);
+      g.fillStyle = grd; g.beginPath(); g.arc(c, -21, R0, 0, TAU); g.fill(); g.restore();
+      hb(); if (BAT) { const gr = g.createLinearGradient(c - 3, -23, c + 3, -19); for (let i = 0; i <= 6; i++) gr.addColorStop(i / 6, `hsl(${(i * 60 + t * 160) % 360},100%,62%)`); g.fillStyle = gr; }
+      else { const gr = g.createLinearGradient(c, -23.2, c, -19); gr.addColorStop(0, gl > 0.2 ? JW[0] : JW[1]); gr.addColorStop(1, JW[2]); g.fillStyle = gr; }
+      g.fill(); g.strokeStyle = OL; g.lineWidth = 0.6; g.stroke();
+      g.save(); hb(); g.clip(); g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 0.3; // Facetten
+      g.beginPath(); g.moveTo(c, -22.1); g.lineTo(c, -19); g.moveTo(X(-1, 2.6), -21.6); g.lineTo(c, -20.6); g.lineTo(X(1, 2.6), -21.6); g.stroke();
+      g.fillStyle = `rgba(255,255,255,${0.6 + gl * 0.2})`; ell(g, X(-1, 1.3), -22, 0.6, 0.4); g.restore();
+      if (gl > 0.3 || BAT) { g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = BAT ? `hsla(${(t * 200) % 360},100%,80%,.8)` : `rgba(255,200,220,${Math.min(0.8, gl * 0.5)})`; g.lineWidth = 0.35; // Funkeln
+        const f = 1.4 + Math.sin(t * 9) * 0.5; ln(g, c - f * 1.6, -21, c + f * 1.6, -21); ln(g, c, -21 - f * 1.6, c, -21 + f * 1.6); g.restore(); } } }
+  };
+  if (WOLF) // v4.0 vordere Haare nach Kukus Skizze: Pony, dessen Unterkante oben wie ein Herz geschwungen ist
   // v4.3 vordere Haare: fransige Seitensträhnen + weicher Vorhang-Pony, Stirn oben herzförmig
   {
     const c = HC, X = (s, v) => c + s * v, puff = Math.sin(t * 2.2) * 0.15;
@@ -251,6 +349,7 @@ function drawSvea(g, x, y, face, sc, st, V) {
     hairGroup(fr, lin(0, -27, 0, -12, '#5c3a24', HB), 1.7);
     // Tiefe 2: dunkler zum Rand & zum Ansatz hin, im Vorhang geclippt
     for (const s of [-1, 1]) { g.save(); g.beginPath(); curtain(s, s > 0 ? fw(6, 0.45) : fw(0, 0.45)); g.clip();
+      if (BAT) bifSheen(g, t + s, -14, -27, 15, -12);
       g.strokeStyle = 'rgba(20,10,4,.22)'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(X(s, 11.4), -13.9);
       g.bezierCurveTo(X(s, 10.2), -15.6, X(s, 8.2), -18.8, X(s, 4.6), -19.5); g.bezierCurveTo(X(s, 3), -19.8, X(s, 1.6), -20.2, X(s, 0.8), -19.7); g.stroke();
       g.fillStyle = 'rgba(20,10,4,.22)'; ell(g, X(s, 0.6), -24, 1.8, 2.6); g.restore(); }
@@ -261,24 +360,7 @@ function drawSvea(g, x, y, face, sc, st, V) {
         g.strokeStyle = `rgba(34,19,11,${al})`; g.lineWidth = 0.5;
         g.beginPath(); g.moveTo(X(s, x1), y1); g.bezierCurveTo(X(s, c1x), c1y, X(s, c2x), c2y, X(s, x2), y2); g.stroke(); } }
     g.strokeStyle = 'rgba(34,19,11,.35)'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(c, -24); g.lineTo(c, -23.1); g.stroke(); // feiner Scheitel
-    // v4.5: Herz-Juwel im Pony – glüht bei Kills auf, im Bifröst leuchtet es im Regenbogen
-    { const hb = () => { g.beginPath(); g.moveTo(c, -19); g.bezierCurveTo(X(1, 1.4), -19.9, X(1, 3), -20.9, X(1, 2.5), -22.2); g.bezierCurveTo(X(1, 2), -23.2, X(1, 0.6), -23.1, c, -22.1);
-        g.bezierCurveTo(X(-1, 0.6), -23.1, X(-1, 2), -23.2, X(-1, 2.5), -22.2); g.bezierCurveTo(X(-1, 3), -20.9, X(-1, 1.4), -19.9, c, -19); g.closePath(); };
-      const JW = [['#ff9ac0', '#ff5a8a', '#8a0a34', '255,90,140'], ['#fff0a0', '#ffc83a', '#8a5a0a', '255,200,80'], ['#a0ffc0', '#2ad07a', '#0a5a2a', '80,230,140'], ['#a0d0ff', '#3a7aff', '#0a2a7a', '90,150,255']][V.jw | 0];
-      if (V.jw === 4 && !BAT) { } else {
-      const gl = Math.min(1.6, (st.glow || 0)) + (BAT ? 0.8 : 0), pulse = 0.5 + Math.sin(t * 3) * 0.5;
-      g.save(); g.globalCompositeOperation = 'lighter'; // Leuchten
-      const R0 = 3 + gl * 3 + pulse * 0.6, grd = g.createRadialGradient(c, -21, 0.5, c, -21, R0);
-      grd.addColorStop(0, BAT ? `hsla(${(t * 160) % 360},100%,70%,${0.55 + pulse * 0.2})` : `rgba(${JW[3]},${0.18 + gl * 0.4})`); grd.addColorStop(1, `rgba(${JW[3]},0)`);
-      g.fillStyle = grd; g.beginPath(); g.arc(c, -21, R0, 0, TAU); g.fill(); g.restore();
-      hb(); if (BAT) { const gr = g.createLinearGradient(c - 3, -23, c + 3, -19); for (let i = 0; i <= 6; i++) gr.addColorStop(i / 6, `hsl(${(i * 60 + t * 160) % 360},100%,62%)`); g.fillStyle = gr; }
-      else { const gr = g.createLinearGradient(c, -23.2, c, -19); gr.addColorStop(0, gl > 0.2 ? JW[0] : JW[1]); gr.addColorStop(1, JW[2]); g.fillStyle = gr; }
-      g.fill(); g.strokeStyle = OL; g.lineWidth = 0.6; g.stroke();
-      g.save(); hb(); g.clip(); g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 0.3; // Facetten
-      g.beginPath(); g.moveTo(c, -22.1); g.lineTo(c, -19); g.moveTo(X(-1, 2.6), -21.6); g.lineTo(c, -20.6); g.lineTo(X(1, 2.6), -21.6); g.stroke();
-      g.fillStyle = `rgba(255,255,255,${0.6 + gl * 0.2})`; ell(g, X(-1, 1.3), -22, 0.6, 0.4); g.restore();
-      if (gl > 0.3 || BAT) { g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = BAT ? `hsla(${(t * 200) % 360},100%,80%,.8)` : `rgba(255,200,220,${Math.min(0.8, gl * 0.5)})`; g.lineWidth = 0.35; // Funkeln
-        const f = 1.4 + Math.sin(t * 9) * 0.5; ln(g, c - f * 1.6, -21, c + f * 1.6, -21); ln(g, c, -21 - f * 1.6, c, -21 + f * 1.6); g.restore(); } } }
+    heartJewel(c, X);
     g.restore();
     for (const [x1, y1, x2, y2, bx] of sl) { g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo((x1 + x2) / 2 + bx, (y1 + y2) / 2, x2, y2); g.stroke(); }
     g.save(); g.translate(c, PY); g.scale(PW, 1); g.translate(-c, 0);
@@ -297,6 +379,50 @@ function drawSvea(g, x, y, face, sc, st, V) {
     g.strokeStyle = 'rgba(214,150,96,.4)'; g.lineWidth = 0.7; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(X(s, 10.6), -14); g.quadraticCurveTo(X(s, 11.8), -10.4, X(s, 11.6), -7.6); g.stroke(); }
     g.restore(); g.lineWidth = 1.3;
   }
+  else { // v6.0 flache Vorhänge mit Locken an den Wangen + dezenter Pony, Herz-Juwel bleibt
+    const c = HC, fw = (i, a) => Math.sin(t * 2.7 + i * 1.6) * a + sway * 0.4 * a * 2;
+    const curtain = (s) => { const X = v => c + s * v, o = fw(s > 0 ? 5 : 0, 0.6);
+      g.moveTo(c, -20.6);
+      g.bezierCurveTo(X(1.6), -23.4, X(5.4), -24.6, X(8.4), -22.6);
+      g.bezierCurveTo(X(12.2), -20.2, X(13.4), -15.4, X(12.4), -11.4);
+      g.bezierCurveTo(X(11.6), -8.2, X(13), -6.2, X(17) + s * o, -10.4 - o * 0.4);
+      g.bezierCurveTo(X(14.6), -6.6, X(12.2), -4.6, X(10.2), -7.2);
+      g.bezierCurveTo(X(8.8), -9.6, X(8.6), -14.2, X(4.4), -16.8);
+      g.quadraticCurveTo(X(2), -18, c, -19.6); g.closePath(); };
+    for (const s of [-1, 1]) { const X = v => c + s * v, o = fw(s > 0 ? 5 : 0, 0.6);
+      g.beginPath(); curtain(s); g.lineJoin = 'round'; fs(g, lin(0, -24, 0, -6, HL, HB), OL);
+      g.save(); g.beginPath(); curtain(s); g.clip(); if (BAT) bifSheen(g, t + s, -18, -27, 18, -5);
+      g.fillStyle = 'rgba(20,10,4,.16)'; ell(g, X(12.6), -9, 2.6, 3.4); g.restore();
+      g.strokeStyle = HD; g.lineWidth = 0.6; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(X(2.4), -21.4); g.bezierCurveTo(X(7), -23, X(11.2), -18.6, X(11), -12); g.bezierCurveTo(X(10.8), -9, X(12.4), -7.2, X(15.2) + s * o * 0.8, -9.6); g.stroke();
+      g.beginPath(); g.moveTo(X(4.6), -19.4); g.bezierCurveTo(X(8.4), -18.6, X(9.8), -14.6, X(9.6), -11); g.stroke();
+      g.save(); g.strokeStyle = 'rgba(214,150,96,.75)'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(X(12.2), -7.4); g.quadraticCurveTo(X(14), -7.2, X(15.6) + s * o * 0.8, -9.4); g.stroke();
+      g.strokeStyle = 'rgba(214,150,96,.8)'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(X(2.6), -22.4); g.quadraticCurveTo(X(5.2), -24, X(8), -22.4); g.stroke(); g.restore(); }
+    if (HS !== 1) { // dezenter Pony: zwei weiche, flache Strähnenbögen vom Scheitel, gleiche Farbe wie die Vorhänge, feine Kontur
+      const pony = (s) => { const X = v => c + s * v, o = fw(s > 0 ? 9 : 3, 0.35);
+        g.moveTo(c, -22.4);
+        g.bezierCurveTo(X(2.6), -23.4, X(6.2), -22.8, X(8.2), -20);
+        g.quadraticCurveTo(X(9.4), -18.2, X(9.8) + s * o, -15.6);
+        g.quadraticCurveTo(X(8.2), -17.4, X(6.8), -18);
+        g.quadraticCurveTo(X(6.3), -16.9, X(5.2) + s * o * 0.6, -16.3);
+        g.quadraticCurveTo(X(4.4), -18.8, X(2.6), -19.6);
+        g.quadraticCurveTo(X(1.2), -20, c, -19.8); g.closePath(); };
+      g.save(); g.beginPath(); g.arc(0, -10, 9.4, 0, TAU); g.clip(); // weicher Schatten auf der Stirn
+      const sh = g.createLinearGradient(0, -20, 0, -15.6); sh.addColorStop(0, 'rgba(120,58,36,.22)'); sh.addColorStop(1, 'rgba(120,58,36,0)');
+      g.fillStyle = sh; g.fillRect(-12, -20, 26, 4.4); g.restore();
+      for (const s of [-1, 1]) { const X = v => c + s * v;
+        g.beginPath(); pony(s); g.lineJoin = 'round'; g.strokeStyle = 'rgba(34,19,11,.85)'; g.lineWidth = 1; g.fillStyle = lin(0, -23, 0, -16, HL, HB); g.fill(); g.stroke();
+        g.save(); g.beginPath(); pony(s); g.clip(); if (BAT) bifSheen(g, t + s * 2, -12, -24, 12, -15);
+        g.strokeStyle = 'rgba(34,19,11,.4)'; g.lineWidth = 0.5; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(X(1.4), -21.6); g.bezierCurveTo(X(4.4), -22, X(7), -20.2, X(8.4), -17.4); g.stroke();
+        g.beginPath(); g.moveTo(X(1.2), -20.6); g.bezierCurveTo(X(3.2), -20.6, X(4.8), -19.4, X(5.6), -17.6); g.stroke();
+        g.strokeStyle = 'rgba(214,150,96,.55)'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(X(2.2), -22.5); g.quadraticCurveTo(X(4.6), -23, X(6.6), -21.6); g.stroke(); g.restore(); }
+    }
+    g.save(); g.translate(0, HS === 1 ? 0.6 : -0.2); heartJewel(c, (s, v) => c + s * v); g.restore();
+    g.strokeStyle = 'rgba(34,19,11,.35)'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(c, -23.6); g.lineTo(c, -22.8); g.stroke();
+    g.lineWidth = 1.3;
+  }
+  if (BAT) { svTiara(g, t); bifHairWisps(g, t, WOLF ? [[HC - 9, -24], [HC - 4, -27], [HC + 3, -27.4], [HC + 9, -24.6], [HC + 12.4, -18]] : [[HC - 8, -22.4], [HC - 4, -24.8], [HC + 5, -24.8], [HC + 9.4, -22], [HC + 13.4, -12], [HC - 12.4, -12]]); }
   // Augenbrauen 🤨: über dem Sternauge hochgezogen, die andere gesenkt
   g.strokeStyle = HD; g.lineWidth = 1.15;
   g.beginPath(); g.moveTo(SX - 2.2, -14.2); g.quadraticCurveTo(SX + 0.2, -16.4, SX + 2.4, -14.6); g.stroke();
@@ -321,6 +447,16 @@ function drawSvea(g, x, y, face, sc, st, V) {
     star(Math.cos(a) * 19, -8 + Math.sin(a) * 7, 2.4 + Math.sin(t * 4 + i) * 0.5, t * 2 + i, BAT ? `hsl(${(i * 60 + t * 120) % 360},100%,65%)` : i % 2 ? '#ffd86a' : '#ff6a9a', 0.9); }
   if (sfx_on) for (let i = 0; i < 3; i++) { const ph = (t * 0.6 + i / 3) % 1; star(-12 + i * 12 + Math.sin(t + i) * 3, 10 - ph * 34, 1.3, ph * 6, '#fff0f6', Math.sin(ph * Math.PI) * 0.8); }
   g.restore();
+  if (BAT) bifSparks(g, t, 9, 15, -30);
+  g.restore();
+}
+function svTiara(g, t) { // Regenbogen-Kristalldiadem
+  const c = 0.6; g.save(); g.lineJoin = 'round';
+  for (const [x, h, r] of [[-7, 4, -0.5], [-3.6, 6, -0.22], [0, 8.4, 0], [3.6, 6, 0.22], [7, 4, 0.5]]) { g.save(); g.translate(c + x, -24.6 + Math.abs(x) * 0.28); g.rotate(r);
+    g.beginPath(); g.moveTo(-1.5, 0); g.lineTo(0, -h); g.lineTo(1.5, 0); g.closePath(); g.lineWidth = 0.6; fs(g, bifHsl(x * 20 + t * 140, 72, 0.95), OL); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(-0.4, -h * 0.8, 0.5, h * 0.5); g.restore(); }
+  g.strokeStyle = OL; g.lineWidth = 1.4; g.beginPath(); g.moveTo(c - 8.4, -23.2); g.quadraticCurveTo(c, -25.8, c + 8.4, -23.2); g.stroke();
+  g.strokeStyle = '#f4f8ff'; g.lineWidth = 0.8; g.stroke();
+  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 + Math.sin(t * 5) * 0.3; if (typeof glowSpr === 'function') g.drawImage(glowSpr('#ffffff'), c - 6, -38, 12, 12); g.restore();
   g.restore();
 }
 

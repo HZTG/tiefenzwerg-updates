@@ -1,15 +1,17 @@
 {
-  "versionCode": 69,
-  "versionName": "5.7",
+  "versionCode": 70,
+  "versionName": "6.0",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5116389,
+  "size": 5165918,
   "date": "2026-12-12",
   "notes": [
-    "Schachtsprung: neue Finger-Steuerung – der Zwerg folgt deinem Finger und neigt sich dabei, kurz tippen wirft die Spitzhacke",
-    "Runen: Fähigkeits-Symbol deutlich größer",
-    "Svea Sternauge: jetzt anpassbar (Haarfarbe, Kleid, Herz-Juwel, Sterne oder Herzen) und tanzt ab und zu im Lager",
-    "Svea & Atze: Bifröst-Look kann nach dem ersten Bifröst dauerhaft getragen werden",
-    "Tiefton-Atze: neuer Regenbogen-Bifröst-Look, spielt sein Riff seltener"
+    "Die Riesenreiche: 4 neue Kapitel (17–20) mit Riesen-Bossen Gríðr, Þjazi, Hrungnir & Utgarða-Loki",
+    "Neue Gegner: Eisenhexe, Sturmfalke, Jötunn-Krieger, Trugriese – detailliert gezeichnet",
+    "4 Boss-Relikte mit eigener Kraft + 4 Boss-Rüstungen + neue Kapitelwaffen",
+    "Langsamere Progression: späte Kapitel härter, weniger Gold, Talente & Waffenstufen teurer",
+    "Bifröst-Supercharge: Atze & Kuku bekommen Prisma-Rüstung, Lichtflügel & geladene Haare",
+    "Kuku: neue Frisur (glatt + dezenter Pony), wählbar: Glatt, Lang, Wolfcut, Zöpfchen an/aus",
+    "Atze: Jam-Knopf im Lager + neues zweites Funk-Riff (zufällig)"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",

@@ -1340,7 +1340,7 @@ body.themed .navbar button.on::after{bottom:.2rem;left:34%;right:34%;height:2px}
 .ttPrev{display:flex;justify-content:center;gap:.6rem;margin-bottom:.4rem}
 .ttPrev>div{display:flex;flex-direction:column;align-items:center;background:radial-gradient(circle at 50% 60%,rgba(170,110,255,.25),rgba(0,0,0,.3));border-radius:.8rem;padding:.2rem .4rem}
 .ttPrev canvas{width:96px;height:96px}
-.ttRows{max-height:38vh;overflow:auto;padding-right:.2rem}
+.ttRows{max-height:50vh;overflow:auto;padding-right:.2rem;overscroll-behavior:contain}
 .ttRow{margin:.35rem 0}.ttRow>b{display:block;font-size:.78rem;color:#ffd86a;margin-bottom:.2rem}
 .ttChips{display:flex;flex-wrap:wrap;gap:.25rem}
 .ttChip{font:inherit;font-size:.72rem;font-weight:700;color:#f0e0ff;background:rgba(60,30,90,.6);border:1px solid #6a4a9a;border-radius:.6rem;padding:.3rem .5rem;cursor:pointer}
@@ -1397,3 +1397,8 @@ body.themed .sec{display:flex;align-items:center;gap:.4rem;border-bottom:none}
     linear-gradient(var(--fc),var(--fc)) 100% 100%/13px 2px no-repeat,linear-gradient(var(--fc),var(--fc)) 100% 100%/2px 13px no-repeat;
   opacity:.85}
 .runeCard.locked::after{opacity:.35}
+/* 6.0 Boss-Relikte */
+.rzRelic{margin:.6rem 0;padding:.6rem .7rem;border-radius:12px;border:1px solid var(--rc);background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(0,0,0,.35));box-shadow:0 0 14px color-mix(in srgb,var(--rc) 35%,transparent)}
+.rzRelT{font-weight:700;color:var(--rc);margin-bottom:.25rem}
+.rzRelP{font-size:.92rem;margin-bottom:.3rem}
+.rzRelS{font-size:.8rem;font-style:italic;opacity:.8}

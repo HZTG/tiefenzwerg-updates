@@ -202,7 +202,7 @@ const UPG = {
   xp:      { name: 'Mimirs Weisheit',   desc: '+4 % Erfahrung',                     max: 20, base: 120, tier: 6 },
 };
 Object.keys(UPG).forEach(k => UPG[k].ic = `{t_${k}}`);
-const upgCost = (k, l) => Math.floor(UPG[k].base * Math.pow(1.4, l));
+const upgCost = (k, l) => Math.floor(UPG[k].base * 1.3 * Math.pow(1.4, l)); // v6.0: Talente 30 % teurer (langsamere Progression)
 
 const WEAPONS = [ // Veredelung (gilt für jede Waffe)
   { name: 'Grundschliff',     pct: 0,    cost: 0 },
@@ -972,7 +972,7 @@ function explode(x, y, r, d, col = '255,160,60', except = null, crit = false) {
 function rarCap(ch) { return ch >= 10 ? 4 : ch >= 5 ? 3 : 2; }
 function rollWeapon(minRar = 0, luck = 0, types = null, chOv = 0) {
   const type = pick(types || Object.keys(WTYPES)), r = Math.random(), ch = chOv || (run ? run.ch : Math.max(1, save.unlocked));
-  const M = ch >= 10 ? 0.0015 + luck * 0.012 + (ch - 10) * 0.001 : 0, L = ch >= 5 ? 0.008 + luck * 0.05 + (ch - 5) * 0.003 : 0, E = 0.07 + luck * 0.35, Rr = 0.3 + luck * 0.8;
+  const M = ch >= 10 ? 0.0015 + luck * 0.012 + (ch - 10) * 0.0006 : 0, L = ch >= 5 ? 0.007 + luck * 0.045 + (ch - 5) * 0.002 : 0, E = 0.07 + luck * 0.35, Rr = 0.3 + luck * 0.8;
   let rar = r < M ? 4 : r < M + L ? 3 : r < M + L + E ? 2 : r < M + L + E + Rr ? 1 : 0;
   rar = Math.min(Math.max(rar, minRar), rarCap(ch));
   const it = { uid: save.nextUid++, type, rar, lvl: 1 };
@@ -1027,7 +1027,7 @@ const CHESTS = [
 ];
 const LOOT_W = { gold: [30, 20, 12, 8], gems: [18, 20, 16, 12], parts: [30, 30, 24, 18], runes: [0, 8, 16, 18], weapon: [6, 14, 18, 22] };
 const CUR = { gold: { ic: '{gold}', name: 'Gold', r: 0 }, gems: { ic: '{gem}', name: 'Juwelen', r: 1 }, parts: { ic: '{parts}', name: 'Waffenteile', r: 1 }, runes: { ic: '{rune}', name: 'Runensteine', r: 2 } };
-function validChest(id) { if (typeof id !== 'number') return false; const b = id % 1000; return (b >= 0 && b <= 3) || (b >= 11 && b <= 10 + CHAPTERS.length); }
+function validChest(id) { if (typeof id !== 'number') return false; const b = id % 1000; return (b >= 0 && b <= 3) || (b >= 11 && b <= 10 + Math.max(CHAPTERS.length, 20)); }
 function chestDef(id) {
   const lc = Math.floor(id / 1000); id = id % 1000;
   const cur = run ? run.ch : Math.max(1, save.unlocked);
