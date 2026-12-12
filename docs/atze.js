@@ -252,7 +252,7 @@ function drawAtze(g, x, y, face, sc, st, V) {
   const CXF = 0.4; // Gesichtsmitte
   // Dreiviertel-Ansicht: Gesichtsachse leicht zur Blickrichtung gedreht
   const FX = CXF + 1.6;
-  g.save(); g.translate(CXF, 0); g.scale(0.9, 1); g.translate(-CXF, 0); // schmaleres Gesicht
+  g.save(); g.translate(CXF, -3); g.scale(0.9, 0.9); g.translate(-CXF, 3); // schmaleres, kürzeres Gesicht
   // nahes Ohr (hinten links) – das ferne verschwindet hinter dem Kopf
   if (V.hat !== 3) { const ex = CXF - 8.3; g.beginPath(); g.ellipse(ex, -12.2, 1.7, 2.6, -0.12, 0, TAU); g.lineWidth = 0.9; fs(g, SKIN2, OL); g.strokeStyle = SKIN3; g.lineWidth = 0.45; g.beginPath(); g.arc(ex - 0.1, -12.2, 0.9, 1.6, 4.6); g.stroke(); }
   if (V.hat !== 3 && V.hat !== 1) { g.beginPath(); g.arc(CXF - 8.3, -11.8, 1.05, 0, TAU); g.lineWidth = 0.5; fs(g, '#f6f6f8', '#8a8a94'); g.lineWidth = 1.3; } // Ohrstöpsel
@@ -317,12 +317,12 @@ function drawAtze(g, x, y, face, sc, st, V) {
   const wind = (i, a) => (Math.sin(t * 2.1 + i * 1.7) * 1.15 + Math.sin(t * 3.4 + i * 0.9) * 0.55) * a + (mv ? walk * 0.8 * a : 0) + (jam ? (ttKick(t - 0.12 - i * 0.012) * 2.4 - 0.6) * a : 0);
   {
     const under = V.hat === 2, fur = V.hat === 1, parts = [], hl = [];
-    parts.push(() => { g.moveTo(CXF + 9, -22.6); g.ellipse(CXF + 0.3, -22.6, 8.7, 2.9, 0, 0, TAU); }); // füllt Lücken zwischen den Strähnen oben
-    parts.push(() => { g.moveTo(CXF - 9, -11.4); g.bezierCurveTo(CXF - 10, -20, CXF - 6, -25, CXF + 0.4, -25); g.bezierCurveTo(CXF + 6.8, -25, CXF + 10.2, -20, CXF + 9.2, -11.4);
+    parts.push(() => { g.moveTo(CXF + 9, -22.4); g.ellipse(CXF + 0.3, -22.4, 8.7, 2.4, 0, 0, TAU); }); // füllt Lücken zwischen den Strähnen oben
+    parts.push(() => { g.moveTo(CXF - 9, -11.4); g.bezierCurveTo(CXF - 10, -20, CXF - 6, -24.6, CXF + 0.4, -24.6); g.bezierCurveTo(CXF + 6.8, -24.6, CXF + 10.2, -20, CXF + 9.2, -11.4);
       g.quadraticCurveTo(CXF + 8.4, -15, CXF + 6.4, -17.4); g.quadraticCurveTo(CXF, -19.6, CXF - 6.4, -17.4); g.quadraticCurveTo(CXF - 8.4, -15, CXF - 9, -11.4); g.closePath(); });
     // [Wurzel x,y, Spitze x,y, Breite, Biegung x,y, Wind]
     // [Wurzel x,y, Spitze x,y, Breite, Biegung x,y, Wind]
-    const top = [[-1, -24.6, -7.6, -25.2, 2.3, -0.4, -1.5, 1], [1.6, -24.6, 7.8, -25, 2.3, 0.4, -1.5, 1], [-3.4, -24.2, -9.2, -23.4, 1.7, -0.5, -1.2, 1.1], [4.2, -24.2, 9.8, -23.2, 1.7, 0.5, -1.2, 1.1], [-0.2, -24.9, -4.6, -26, 1.5, -0.4, -0.9, 1.2], [2.6, -24.8, 6.2, -25.8, 1.4, 0.4, -0.9, 1.2],
+    const top = [[-1, -24.2, -7.8, -24, 2.2, -0.4, -1, 1], [1.6, -24.2, 8, -23.8, 2.2, 0.4, -1, 1], [-3.4, -23.9, -9.4, -22.4, 1.7, -0.5, -0.8, 1.1], [4.2, -23.9, 10, -22.2, 1.7, 0.5, -0.8, 1.1], [-0.2, -24.4, -4.8, -24.8, 1.4, -0.4, -0.6, 1.2], [2.6, -24.3, 6.4, -24.6, 1.3, 0.4, -0.6, 1.2],
       [-6.6, -22.6, -10.2, -21.2, 1.9, -1, -1, 0.9], [7, -22.6, 10.4, -21.2, 1.9, 1, -1, 0.9], [-7.8, -19.4, -10.4, -15.4, 1.7, -1.1, -0.4, 0.7], [8.2, -19.4, 10.6, -15.4, 1.7, 1.1, -0.4, 0.7], [-8.4, -16, -9.6, -12, 1.4, -0.6, 0, 0.6], [8.6, -16, 9.8, -12, 1.4, 0.6, 0, 0.6], [-7.2, -21, -11, -18.4, 1.3, -1, -0.8, 1], [7.6, -21, 11.2, -18.2, 1.3, 1, -0.8, 1]];
     // Stirnsträhnen: von rechts oben schräg nach links unten gekämmt, eine lange fällt bis zur Braue
     const fr = [[6, -23, -1.4, -17.2, 2, -0.8, -1.4, 0.7], [3.4, -23.6, -4.6, -17.4, 2, -1, -1.4, 0.8], [0.4, -23.4, -7.6, -16.6, 1.9, -1, -1, 0.9], [8, -21.4, 3, -17.2, 1.8, -0.4, -1, 0.6], [2, -22, -2.6, -15.2, 1.1, -0.8, -0.6, 1.2], [-3.6, -22.6, -8.6, -14.6, 1.6, -0.8, -0.4, 0.8], [5, -22.6, 0.4, -15.8, 1.2, -0.6, -0.8, 1.1], [-1.4, -23, -5.6, -15.6, 1.1, -0.7, -0.5, 1]];
@@ -344,7 +344,7 @@ function drawAtze(g, x, y, face, sc, st, V) {
     g.restore();
     // abstehende, feine Härchen
     g.strokeStyle = HC === 9 ? HAIR[0] : HAIR[1]; g.lineWidth = 0.3; g.globalAlpha = 0.6;
-    for (let i = 0; i < 3; i++) { const f = Math.sin(t * 2.6 + i * 2) * 1.1, rx = CXF - 4 + i * 4, ry = -25.4 + Math.abs(i - 1) * 0.6;
+    for (let i = 0; i < 3; i++) { const f = Math.sin(t * 2.6 + i * 2) * 1.1, rx = CXF - 4 + i * 4, ry = -24.8 + Math.abs(i - 1) * 0.6;
       g.beginPath(); g.moveTo(rx, ry); g.quadraticCurveTo(rx + (i - 1) * 1.2 + f * 0.6, ry - 1.4, rx + (i - 1) * 2.2 + f, ry - 1.2 - (i % 2) * 0.5); g.stroke(); }
     g.beginPath(); g.moveTo(CXF - 7.8, -14); g.quadraticCurveTo(CXF - 5.6 + wind(20, 1), -12.6, CXF - 4.4 + wind(20, 1.2), -12.8); g.stroke(); // einzelne Strähne über der Brille
     g.globalAlpha = 1; g.lineWidth = 1.3;

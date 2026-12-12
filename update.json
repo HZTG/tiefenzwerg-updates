@@ -1,11 +1,11 @@
 {
-  "versionCode": 64,
-  "versionName": "5.3",
+  "versionCode": 65,
+  "versionName": "5.4",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5113502,
+  "size": 5113493,
   "date": "2026-12-12",
   "notes": [
-    "Tiefton-Atze: strähnigere Haare mit Licht- und Schattenlinien, keine schwarzen Lücken mehr"
+    "Tiefton-Atze: flachere Haare und kürzeres Gesicht – wirkt nicht mehr so lang"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
