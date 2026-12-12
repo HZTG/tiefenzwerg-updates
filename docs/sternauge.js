@@ -1,7 +1,7 @@
 'use strict';
 /* ================= v3.8: Persönlicher Skin „Svea Sternauge“ – nur für den Zwerg kuku ================= */
 const SV_ID = 'sternauge';
-const SV = { name: 'Svea Sternauge', rar: 4, desc: 'Persönlicher Skin – Zwergin vom Mittelaltermarkt mit Sternmal, Wolfcut, Herz-Pony und Herz-Antenne. Ersetzt dein Aussehen.' };
+const SV = { name: 'Svea Sternauge', rar: 4, desc: 'Persönlicher Skin – Zwergin vom Mittelaltermarkt mit Sternmal, Mittelscheitel und Herz im Pony. Ersetzt dein Aussehen.' };
 function svOwn() { return typeof rlFree === 'function' && rlFree(); }
 function svActive(o) {
   if (typeof COSM_FORCE !== 'undefined' && COSM_FORCE !== undefined) return COSM_FORCE === SV_ID;
@@ -29,22 +29,15 @@ function drawSvea(g, x, y, face, sc, st) {
   g.restore();
   const bob = mv ? -Math.abs(walk) * 1.3 : Math.sin(t * 2.5) * 0.5, sway = mv ? walk * 1.2 : Math.sin(t * 1.6) * 0.4;
 
-  // v4.0.1: Wolfcut-Mähne nach Kukus Skizze (hinter dem Körper) + Herz-Antenne
+  // v4.1: Frisur nach Kukus Bild – ruhig, mittellang, sanfte Schwünge (hinter dem Körper)
   g.save(); g.translate(0, bob); g.translate(1, 0); g.scale(0.88, 1); g.translate(-1, 0);
   { const sw = sway * 0.5;
-    g.save(); g.translate(0.8, -25.6); g.rotate(Math.sin(t * 3.1) * 0.14 + (mv ? walk * 0.08 : 0)); // Herz-Antenne
-    g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(-0.5, -1.4, 0.3, -2.6); g.lineWidth = 1.6; g.strokeStyle = OL; g.stroke(); g.lineWidth = 0.9; g.strokeStyle = HB; g.stroke();
-    const hx = 0.4, hy = -4.4; g.beginPath(); g.moveTo(hx, hy + 2.3);
-    g.bezierCurveTo(hx - 3.4, hy + 0.2, hx - 2.4, hy - 3.2, hx, hy - 1.2); g.bezierCurveTo(hx + 2.4, hy - 3.2, hx + 3.4, hy + 0.2, hx, hy + 2.3); g.closePath();
-    g.lineWidth = 1.1; fs(g, lin(0, hy - 3, 0, hy + 2.3, HL, HB), OL);
-    g.fillStyle = 'rgba(214,150,96,.7)'; ell(g, hx - 1.1, hy - 1.3, 0.7, 0.45);
-    g.restore(); g.lineWidth = 1.3;
     // Wolfcut: oben viel Volumen, ringsum gestufte, zottelige Spitzen – leicht im Wind
     const C = 0.6, tip = (i) => Math.sin(t * 2.6 + i * 1.7) * 0.55 + sw * 0.9;
-    const half = [[0, -25.2], [3.2, -28.6, 9, -25.8], [13.8, -24.4, 14.6, -19.6], // oben leicht herzförmig
-      [16.2, -17.8, 17.2, -15.8, 1], [15.6, -15.2, 15.3, -14.4], [16.6, -12.8, 17.6, -10.8, 2], [15.8, -10.4, 15.3, -9.6],
-      [16.4, -7.8, 17.2, -5.6, 3], [15.4, -5.4, 14.9, -4.8], [15.8, -2.6, 16, -0.8, 4], [14.4, -1.6, 13.6, -2.2],
-      [13.6, 0, 12.8, 1.2, 5], [12, -0.8, 11.2, -2], [10.8, 0, 10, 0.8, 6], [9.8, -1.2, 9.2, -3.4]]; // feine, geschwungene Stufen
+    const half = [[0, -25.6], [5.6, -27.6, 10.6, -25.2], [14.6, -23.2, 15, -19.6],
+      [15.8, -17.6, 17.2, -16.8, 1], [15.4, -15.8, 15, -14.4],          // sanfter Schwung an der Schläfe
+      [16.2, -9, 15.6, -4.6], [15.8, -1.6, 17, -0.4, 2], [15, -0.4, 13.6, -1.2], // unten leicht nach außen
+      [12.8, 0.4, 11.8, 0.8, 3], [10.6, -0.6, 9.4, -3]];
     const side = (sx) => half.map((q, k) => { const o = q[4] ? tip(q[4] + (sx > 0 ? 7 : 0)) * 0.8 : 0, P = q.length === 2 ? [C + sx * q[0], q[1]] : [C + sx * q[0], q[1], C + sx * q[2] + o, q[3] - Math.abs(o) * 0.3]; return P; });
     const L = side(-1), R = side(1);
     g.beginPath(); g.moveTo(L[0][0], L[0][1]);
@@ -53,13 +46,22 @@ function drawSvea(g, x, y, face, sc, st) {
     for (let k = R.length - 1; k >= 1; k--) { const prev = k === 1 ? R[0] : [R[k - 1][2], R[k - 1][3]]; g.quadraticCurveTo(R[k][0], R[k][1], prev[0], prev[1]); }
     g.closePath();
     fs(g, lin(0, -28, 0, 2, HL, HD), OL);
-    g.strokeStyle = HD; g.lineWidth = 0.6; // Stufen-Strähnen
-    for (const sx of [-1, 1]) { const X = v => C + sx * v, o = tip(sx > 0 ? 5 : 2);
-      g.beginPath(); g.moveTo(X(13), -18.6); g.quadraticCurveTo(X(15.6), -14.6, X(16.6) + o, -11.4); g.stroke();
-      g.beginPath(); g.moveTo(X(12.8), -12.6); g.quadraticCurveTo(X(15), -8.4, X(16.2) + o, -6); g.stroke();
-      g.beginPath(); g.moveTo(X(12.2), -7); g.quadraticCurveTo(X(14.2), -3.4, X(15.2) + o, -1.4); g.stroke();
-      g.beginPath(); g.moveTo(X(5.6), -25.8); g.quadraticCurveTo(X(11.4), -24.6, X(13.6), -20.4); g.stroke(); }
-    g.save(); g.strokeStyle = 'rgba(214,150,96,.55)'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(-8, -24.6); g.quadraticCurveTo(-4.2, -27.6, -0.6, -25.6); g.stroke(); g.restore();
+    g.save(); g.clip(); // Tiefe: dunkler nach unten/innen, Licht oben
+    g.fillStyle = 'rgba(20,10,4,.28)'; for (const sx of [-1, 1]) ell(g, C + sx * 11.6, -4, 3.6, 6);
+    g.fillStyle = 'rgba(255,215,170,.09)'; ell(g, C, -24, 11, 3.4); g.restore();
+    g.lineCap = 'round';
+    for (const sx of [-1, 1]) { const X = v => C + sx * v, o = tip(sx > 0 ? 8 : 1) * 0.8, o2 = tip(sx > 0 ? 9 : 2) * 0.8;
+      g.strokeStyle = HD; g.lineWidth = 0.6;
+      g.beginPath(); g.moveTo(X(6), -25.8); g.quadraticCurveTo(X(12.6), -24.4, X(14.2), -19.4); g.stroke();
+      g.beginPath(); g.moveTo(X(13.6), -19); g.quadraticCurveTo(X(15), -17.4, X(16.4) + o, -16.9); g.stroke();
+      g.beginPath(); g.moveTo(X(13.4), -13.6); g.bezierCurveTo(X(15.2), -9.6, X(14.4), -4.4, X(16.2) + o2, -0.8); g.stroke();
+      g.strokeStyle = 'rgba(34,19,11,.45)'; g.lineWidth = 0.45;
+      g.beginPath(); g.moveTo(X(12), -12); g.bezierCurveTo(X(13.4), -8, X(12.6), -4, X(13.4), -1.6); g.stroke();
+      g.beginPath(); g.moveTo(X(9.6), -25); g.quadraticCurveTo(X(13.4), -22.8, X(14.4), -17.8); g.stroke();
+      g.save(); g.strokeStyle = 'rgba(214,150,96,.45)'; g.lineWidth = 0.7; // Glanzsträhne an der Seite
+      g.beginPath(); g.moveTo(X(14.6), -11.6); g.quadraticCurveTo(X(15.4), -8.4, X(14.9), -5.4); g.stroke(); g.restore(); }
+    g.save(); g.strokeStyle = 'rgba(214,150,96,.55)'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(-8, -24.6); g.quadraticCurveTo(-4.2, -27.4, -0.6, -25.8); g.stroke();
+    g.beginPath(); g.moveTo(1.8, -25.8); g.quadraticCurveTo(5.4, -27.4, 9.2, -24.6); g.stroke(); g.restore();
     g.lineWidth = 1.3; }
   g.restore();
 
@@ -173,41 +175,47 @@ function drawSvea(g, x, y, face, sc, st) {
   g.lineWidth = 1.3;
 
   // v4.0 vordere Haare nach Kukus Skizze: Pony, dessen Unterkante oben wie ein Herz geschwungen ist
-  const lock = (s) => { // zottelige Seitensträhne (Wolfcut), rahmt das Gesicht, Spitzen wehen leicht
-    const X = v => 0.6 + s * v, o1 = Math.sin(t * 2.9 + (s > 0 ? 1 : 0)) * 0.6 + sway * 0.5, o2 = Math.sin(t * 2.3 + (s > 0 ? 2.4 : 0.8)) * 0.45 + sway * 0.4;
-    g.beginPath(); g.moveTo(X(8.2), -16.6);
-    g.bezierCurveTo(X(12.2), -14, X(12.8), -9.4, X(12.2), -6.6);
-    g.quadraticCurveTo(X(12.6), -4.4, X(14.8) + o1, -3.4);                       // äußere Spitze nach außen
-    g.quadraticCurveTo(X(12.4), -2.8, X(11.4), -4.2);
-    g.quadraticCurveTo(X(11.2), -1.8, X(10.6) + o2, -0.6);                       // innere Spitze nach unten
-    g.quadraticCurveTo(X(9.6), -2.6, X(9.4), -5);
-    g.bezierCurveTo(X(9), -8, X(9.4), -11.6, X(6.8), -15); g.closePath();
+  const lock = (s) => { // Seitensträhne wie im Bild: glatt an der Wange hinab, unten sanft nach außen
+    const X = v => 0.6 + s * v, o1 = Math.sin(t * 2.6 + (s > 0 ? 1 : 0)) * 0.45 + sway * 0.4;
+    g.beginPath(); g.moveTo(X(8.4), -16.6);
+    g.bezierCurveTo(X(12), -14, X(12.4), -8.6, X(12), -4.6);
+    g.quadraticCurveTo(X(12.2), -2.4, X(13.8) + o1, -1.8);                       // Spitze sanft nach außen
+    g.quadraticCurveTo(X(11.4), -1, X(10), -2.8);
+    g.bezierCurveTo(X(9.2), -6, X(9.6), -11.4, X(7), -15); g.closePath();
     fs(g, lin(0, -17, 0, 0, HL, HB), OL);
-    g.strokeStyle = HD; g.lineWidth = 0.55; g.beginPath(); g.moveTo(X(9.2), -13.8); g.bezierCurveTo(X(11), -10, X(10.8), -7, X(11.8) + o1 * 0.5, -4.6); g.stroke();
-    g.save(); g.strokeStyle = 'rgba(214,150,96,.7)'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(X(10.8), -12); g.quadraticCurveTo(X(11.6), -9.4, X(11.4), -7.4); g.stroke(); g.restore();
+    g.strokeStyle = 'rgba(34,19,11,.6)'; g.lineWidth = 0.5;
+    g.beginPath(); g.moveTo(X(9.4), -13.8); g.bezierCurveTo(X(11.2), -10, X(10.8), -6, X(12.4) + o1 * 0.5, -2.4); g.stroke();
+    g.beginPath(); g.moveTo(X(8.4), -12.6); g.bezierCurveTo(X(10), -9, X(9.8), -5.6, X(10.6), -3.4); g.stroke();
+    g.save(); g.strokeStyle = 'rgba(214,150,96,.7)'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(X(11), -12.2); g.quadraticCurveTo(X(11.8), -9.4, X(11.6), -7); g.stroke(); g.restore();
     g.lineWidth = 1.3;
   };
   lock(-1); lock(1);
   const fo = Math.sin(t * 2.7) * 0.5 + sway * 0.4, fo2 = Math.sin(t * 2.7 + 1.3) * 0.5 + sway * 0.4, puff = Math.sin(t * 2.2) * 0.18; // Pony wippt leicht
-  g.beginPath(); g.moveTo(0.6, -22.6 - puff);                                   // Herz-Mitte oben am Scheitel
-  g.bezierCurveTo(2.2, -25.8, 7.6, -26.8, 10.8, -23.8 - puff); g.bezierCurveTo(13, -21.8, 13.8, -19, 13.4, -16.4); // rechter Herzbogen oben                        // voluminöser, bauschiger Pony
-  g.quadraticCurveTo(13.2, -14, 14.2 + fo * 0.6, -13.4);                        // rechte Spitze, sanft eingerollt
-  g.quadraticCurveTo(12.6, -12.4, 10.6, -13.8);
-  g.bezierCurveTo(9.2, -18.2, 4, -19.4, 1.5, -17.8);                            // rechter Herzbogen, weich & rund
-  g.quadraticCurveTo(0.6, -17.2, -0.3, -17.8);                                  // runde Herzmitte statt Spitze
-  g.bezierCurveTo(-2.8, -19.4, -8, -18.2, -9.4, -13.8);                         // linker Herzbogen
-  g.quadraticCurveTo(-11.4, -12.4, -13 - fo2 * 0.6, -13.4);                     // linke Spitze, sanft eingerollt
-  g.quadraticCurveTo(-12, -14, -11.8, -16.4);
-  g.bezierCurveTo(-12.6, -19, -11.8, -21.8, -9.6, -23.8 - puff); g.bezierCurveTo(-6.4, -26.8, -1, -25.8, 0.6, -22.6 - puff); g.closePath(); // linker Herzbogen oben
-  fs(g, lin(0, -25, 0, -12, HL, HB), OL);
-  g.save(); g.clip(); g.fillStyle = 'rgba(255,220,180,.10)'; ell(g, -4.4, -23, 4.6, 2.4); ell(g, 5.6, -23, 4.6, 2.4); g.restore(); // weiches Volumen-Licht
-  g.strokeStyle = 'rgba(34,19,11,.55)'; g.lineWidth = 0.5; // zarte Strähnen in die Herzbögen
-  for (const [x1, y1, cx, cy, x2, y2] of [[3, -24, 5.4, -22, 5.6, -19.4], [5.6, -24.6, 10.2, -21.8, 10.8, -15.6], [-1.8, -24, -4.2, -22, -4.4, -19.4], [-4.4, -24.6, -9, -21.8, -9.6, -15.6]]) {
-    g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo(cx, cy, x2, y2); g.stroke(); }
-  g.save(); g.strokeStyle = 'rgba(214,150,96,.8)'; g.lineWidth = 0.9; // Glanzring
-  g.beginPath(); g.moveTo(-8.2, -22.2); g.quadraticCurveTo(-4.6, -25.4, -0.8, -23.2); g.stroke();
-  g.beginPath(); g.moveTo(2, -23.2); g.quadraticCurveTo(5.8, -25.4, 9.4, -22.2); g.stroke(); g.restore();
-  g.lineWidth = 1.3;
+  // v4.1: Pony nach Kukus Bild – Mittelscheitel, weiche Strähnen, dazwischen ein Herz aus Stirn
+  const bang = (sd, o) => {
+    const X = v => 0.6 + sd * v;
+    g.beginPath(); g.moveTo(X(0), -24.6 - puff);
+    g.bezierCurveTo(X(1.8), -25.9, X(7), -26.8, X(10.2), -24.2 - puff);
+    g.bezierCurveTo(X(12.6), -22.2, X(13.8), -19.6, X(13.6), -17.2);
+    g.quadraticCurveTo(X(14), -15.4, X(15) + sd * o * 0.6, -14.8);                 // Schläfen-Schwung nach außen
+    g.quadraticCurveTo(X(13.4), -14.2, X(12), -14.8);
+    g.quadraticCurveTo(X(11.4), -13.8, X(10.4) + sd * o * 0.4, -12.9);           // Zacke
+    g.quadraticCurveTo(X(9.8), -14.2, X(8.8), -15);
+    g.quadraticCurveTo(X(8), -14.4, X(7.2) + sd * o * 0.3, -13.9);               // Zacke
+    g.quadraticCurveTo(X(6.4), -14.8, X(5.4), -15.4);
+    g.quadraticCurveTo(X(3), -15.2, X(0), -16);                                // Strähnen treffen sich an der Herzspitze
+    g.bezierCurveTo(X(1.6), -17.2, X(3.9), -18.9, X(2.9), -20.9);                // Herzbogen
+    g.bezierCurveTo(X(2.1), -22.1, X(0.7), -21.9, X(0), -20.3);                    // Herzkuhle am Scheitel
+    g.closePath();
+    fs(g, lin(0, -25, 0, -12, HL, HB), OL);
+    g.strokeStyle = 'rgba(34,19,11,.55)'; g.lineWidth = 0.5; // Strähnen in die Zacken
+    for (const [x1, y1, cx, cy, x2, y2] of [[1.6, -24.2, 4.6, -21.6, 4.4, -16.2], [2.4, -24.6, 7.4, -22.4, 7.4, -14.6], [3.8, -25, 9.4, -22.6, 9, -14.6], [5, -25.2, 11, -22.6, 10.6, -13.6], [7.8, -25, 13, -21.6, 14, -15.4]]) {
+      g.beginPath(); g.moveTo(X(x1), y1); g.quadraticCurveTo(X(cx), cy, X(x2), y2); g.stroke(); }
+    g.save(); g.strokeStyle = 'rgba(214,150,96,.8)'; g.lineWidth = 0.9; // Glanz
+    g.beginPath(); g.moveTo(X(1.6), -23.6); g.quadraticCurveTo(X(5.4), -25.4, X(9.4), -22.8); g.stroke(); g.restore();
+    g.lineWidth = 1.3;
+  };
+  bang(-1, fo2); bang(1, fo);
   // Augenbrauen 🤨: über dem Sternauge hochgezogen, die andere gesenkt
   g.strokeStyle = HD; g.lineWidth = 1.15;
   g.beginPath(); g.moveTo(SX - 2.2, -14.2); g.quadraticCurveTo(SX + 0.2, -16.4, SX + 2.4, -14.6); g.stroke();
