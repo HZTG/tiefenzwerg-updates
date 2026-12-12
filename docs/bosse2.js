@@ -1,4 +1,4 @@
-/* ===== Tiefenzwerg v2.3 – eigene Endbosse für Kapitel 13–16 (eigene Figuren + eigene Angriffe) ===== */
+/* ===== Tiefenzwerg v2.3 – eigene Endbosse für Level 13–16 (eigene Figuren + eigene Angriffe) ===== */
 
 LORDS[13] = { look: 'bloom', root: true, pats: ['pollen', 'vines', 'bloom', 'teleport', 'pollen', 'summon'], hz: '255,214,90', champ: ['valkyrie', 'Wanen-Schildmaid Eydis'] };
 LORDS[14] = { look: 'sun', pats: ['sunburst', 'lightorbs', 'starfall', 'teleport', 'sunburst', 'spiral'], hz: '255,246,190', rainbow: false, champ: ['crystal', 'Lichtwächter Glóri'] };

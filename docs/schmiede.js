@@ -45,7 +45,7 @@ function renderForge() {
   const casts = FORGE_CASTS.map(F => {
     const lock = F.ch && save.unlocked < F.ch;
     return `<div class="fgCast"><div class="grow"><b>${F.name}</b><br><span class="small">${F.txt}</span><div class="costs">${costHtml(F.cost)}</div></div>
-      ${lock ? `<b class="small">{lock} ab Kapitel ${F.ch}</b>` : `<button class="btn gold" data-cast="${F.id}" ${canPay(F.cost) ? '' : 'disabled'}>{forge} Gießen</button>`}</div>`;
+      ${lock ? `<b class="small">{lock} ab Level ${F.ch}</b>` : `<button class="btn gold" data-cast="${F.id}" ${canPay(F.cost) ? '' : 'disabled'}>{forge} Gießen</button>`}</div>`;
   }).join('');
   const reCost = { parts: 150, runes: 20 };
   const reforge = eq.rar >= 3 ? `<div class="fgCast"><div class="grow"><b>${weaponName(eq)}</b><br><span class="small">Element: ${eq.elem ? ELEM[eq.elem].name : '–'}</span><div class="costs">${costHtml(reCost)}</div></div>

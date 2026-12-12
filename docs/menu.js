@@ -7,7 +7,7 @@ function setHomeMode(m) {
 $('modeCh').onclick = () => setHomeMode('ch');
 $('modeEnd').onclick = () => setHomeMode('end');
 
-/* Kapitel-Punkte: Fortschritt auf einen Blick, antippbar */
+/* Level-Punkte: Fortschritt auf einen Blick, antippbar */
 function chPipsHtml() {
   let h = '';
   for (let i = 1; i <= CHAPTERS.length; i++) {
@@ -30,7 +30,7 @@ updateMenu = function () {
   $('chPips').querySelectorAll('[data-ch]').forEach(el => el.onclick = () => { selCh = +el.dataset.ch; save.chapter = selCh; updateMenu(); });
   $('endInfo').innerHTML = ok
     ? `Endlose Tiefe – alle 5 Räume ein Boss, die Welt wechselt mit der Tiefe.<br><span class="boss">{trophy} Rekord: ${best ? 'Tiefe ' + best : 'noch keiner'}</span>`
-    : `{lock} Schließe <b>Kapitel ${ENDLESS_REQ}</b> ab, um Yggdrasils Tiefe freizuschalten.<br><span class="small">Fortschritt: ${Math.min(ENDLESS_REQ, Object.keys(save.cleared).filter(k => save.cleared[k]).length)} / ${ENDLESS_REQ} Kapitel</span>`;
+    : `{lock} Schließe <b>Level ${ENDLESS_REQ}</b> ab, um Yggdrasils Tiefe freizuschalten.<br><span class="small">Fortschritt: ${Math.min(ENDLESS_REQ, Object.keys(save.cleared).filter(k => save.cleared[k]).length)} / ${ENDLESS_REQ} Level</span>`;
   const bp = $('btnPlay');
   if (end) { bp.disabled = !ok; bp.textContent = ok ? '{tree} In die Tiefe!' : '{lock} Gesperrt'; bp.classList.toggle('endPlay', true); }
   else bp.classList.remove('endPlay');

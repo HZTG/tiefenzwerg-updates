@@ -1,5 +1,5 @@
 /* =====================================================================
-   Tiefenzwerg v3.0 – Lager-Kulissen: jedes Kapitel hat seinen eigenen,
+   Tiefenzwerg v3.0 – Lager-Kulissen: jedes Level hat seinen eigenen,
    animierten Hintergrund (statische Ebene wird zwischengespeichert).
    ===================================================================== */
 const KS_CACHE = {};

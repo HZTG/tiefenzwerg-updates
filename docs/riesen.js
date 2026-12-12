@@ -1,9 +1,9 @@
 'use strict';
-/* ===== Tiefenzwerg 6.0 – Die Riesenreiche: Kapitel 17–20 =====
+/* ===== Tiefenzwerg 6.0 – Die Riesenreiche: Level 17–20 =====
    Eisenwald (Gríðr), Þrymheim (Þjazi), Steinfeld (Hrungnir), Utgard (Utgarða-Loki).
    Neue Gegner, eigene Endbosse, Boss-Relikte mit Spezialkraft + Animation, passende Rüstungssets, Kulissen, Saga. */
 
-/* ---------------- Kapitel ---------------- */
+/* ---------------- Level ---------------- */
 CHAPTERS.push(
   { name: 'Járnviðr – der Eisenwald', short: 'Eisenwald', desc: 'Schwarze Eisenbäume, rostiges Laub und Wolfsaugen im Dunkeln. Hier haust die Riesin Gríðr.',
     floor: '#2e2824', wall: '#0e0b09', rock: '#5a5048', pit: 'abyss', accent: '#ff9a4a', slime: '#8a6a4a',
@@ -36,10 +36,10 @@ CHEST_STYLE[28] = { body: '#dfe8f2', body2: '#8a9ab0', band: '#7a5a3a', trim: '#
 CHEST_STYLE[29] = { body: '#7a6e60', body2: '#3a3028', band: '#4a4038', trim: '#ffe0b0', lock: '#ffb050', glow: '255,200,120', emblem: 3, spikes: '#8a7e70' };
 CHEST_STYLE[30] = { body: '#4a2a4a', body2: '#160a18', band: '#ff7ad8', trim: '#ffe0f8', lock: '#ff7ad8', glow: '255,122,216', emblem: 5, rainbow: true };
 
-/* Alte Spielstände: Kapitel 16 geschafft → 17 freischalten */
+/* Alte Spielstände: Level 16 geschafft → 17 freischalten */
 try { if (save && save.cleared && save.cleared[16] && save.unlocked < 17) { save.unlocked = 17; persist(); } } catch (e) { }
 
-/* ---------------- Kapitel-Waffen (je eine, dafür eigenständig) ---------------- */
+/* ---------------- Level-Waffen (je eine, dafür eigenständig) ---------------- */
 [
   ['eisendorn', 17, 'spear', 'Eisendornspeer', 'Durchbohrt alles – zersplittert beim Kill', '#ff9a4a', { pierce: true, shatter: true }, 'Rostzahn', 'Járnviðrs Zorn'],
   ['sturmfeder', 18, 'dagger', 'Sturmfedern', '3 zielsuchende Sturmfedern pro Wurf', '#dff0ff', { count: 3, homing: true, atk: 0.42, col: '#dff0ff' }, 'Windreiter', 'Hræsvelgs Schwinge'],
@@ -854,7 +854,7 @@ const RZ_POWER = {
   const _det = detonate;
   detonate = function (s) { _det(s); if (s && s.kind === 'hrungnirstein') try { RZ_POWER.hrungnirstein(s, s); } catch (err) { } };
 }
-/* Relikt- & Kapitelwaffen sehen eigen aus (v6.0: detaillierter gezeichnet) */
+/* Relikt- & Levelwaffen sehen eigen aus (v6.0: detaillierter gezeichnet) */
 {
   const _dws = drawWeaponShape;
   const G = (g, x0, y0, x1, y1, ...cs) => { const gr = g.createLinearGradient(x0, y0, x1, y1); cs.forEach((c, i) => gr.addColorStop(i / (cs.length - 1), c)); return gr; };
@@ -863,7 +863,7 @@ const RZ_POWER = {
   const wrap = (g, x, y, w, h, col) => { rr(g, x - w / 2, y, w, h, 0.8); g.lineWidth = 0.8; fs(g, col, OL); g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 0.6; for (let k = 1.4; k < h; k += 1.8) ln(g, x - w / 2, y + k, x + w / 2, y + k - 1); };
   const ring = (g, x, y, w, col) => { rr(g, x - w / 2, y - 1.1, w, 2.2, 0.8); g.lineWidth = 0.8; fs(g, G(g, 0, y - 1, 0, y + 1, '#ffffff', col, wShade(col, -60)), OL); };
   const ART = {
-    // ---------- Kapitelwaffen (Farbe der Klinge folgt der Seltenheit) ----------
+    // ---------- Levelwaffen (Farbe der Klinge folgt der Seltenheit) ----------
     eisendorn(g, m) {
       shaft(g, 28, -8, 3.2, '#5a4a40', '#2a2420');
       wrap(g, 0, 16, 4.6, 8, '#4a3020'); ring(g, 0, 26.5, 5.2, '#8a8a96'); ring(g, 0, 2, 5, '#8a8a96');

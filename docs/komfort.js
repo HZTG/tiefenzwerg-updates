@@ -36,7 +36,7 @@ document.addEventListener('click', e => {
   };
 }
 
-/* ---------- Nach einem geschafften Kapitel zeigt das Lager gleich das nächste ---------- */
+/* ---------- Nach einem geschafften Level zeigt das Lager gleich das nächste ---------- */
 {
   const _er = endRun;
   endRun = function (win) {
@@ -55,7 +55,7 @@ let cdTimer = null;
 function cdLabel() {
   if (homeMode === 'day') { const D = dbState(); return `{skull} Tagesboss: ${CHAPTERS[D.boss - 1].boss}`; }
   if (homeMode === 'end') return '{tree} Endlose Tiefe';
-  const C = CHAPTERS[selCh - 1]; return `{map} Kapitel ${selCh}: ${C.name}`;
+  const C = CHAPTERS[selCh - 1]; return `{map} Level ${selCh}: ${C.name}`;
 }
 function startCountdown(go) {
   if (cdTimer) return;

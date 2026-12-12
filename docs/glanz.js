@@ -18,7 +18,7 @@ function wiSprite(type, rar, elem) {
   const sh = b.createLinearGradient(S * 0.15, S * 0.1, S * 0.85, S * 0.9);
   sh.addColorStop(0.28, 'rgba(255,255,255,0)'); sh.addColorStop(0.4, 'rgba(255,255,255,.38)'); sh.addColorStop(0.46, 'rgba(255,255,255,0)');
   b.fillStyle = sh; b.fillRect(0, 0, S, S);
-  if (rar >= 3 || wt.tint) { // Runen-Schimmer in Seltenheits- bzw. Kapitel-Farbe von unten
+  if (rar >= 3 || wt.tint) { // Runen-Schimmer in Seltenheits- bzw. Level-Farbe von unten
     const tg = b.createLinearGradient(0, S, 0, S * 0.35); tg.addColorStop(0, (wt.tint || R_.col) + '66'); tg.addColorStop(1, 'rgba(0,0,0,0)');
     b.fillStyle = tg; b.fillRect(0, 0, S, S);
   }
@@ -27,7 +27,7 @@ function wiSprite(type, rar, elem) {
   const shd = document.createElement('canvas'); shd.width = shd.height = S; const sx = shd.getContext('2d');
   sx.drawImage(base, 0, 0); sx.globalCompositeOperation = 'source-in'; sx.fillStyle = '#000'; sx.fillRect(0, 0, S, S);
   g.save(); g.globalAlpha = 0.5; g.filter = 'blur(5px)'; g.drawImage(shd, 5, 9); g.restore();
-  // Leuchtkante (ab Episch, Kapitel-/Glückswaffen in ihrer Farbe)
+  // Leuchtkante (ab Episch, Level-/Glückswaffen in ihrer Farbe)
   if (rar >= 2 || wt.tint) {
     const col = rar >= 3 ? R_.col : (wt.tint || R_.col);
     g.save(); g.shadowColor = col; g.shadowBlur = rar >= 3 ? 22 : 14;
@@ -249,7 +249,7 @@ slotResult = function (R_) {
 };
 /* Walzen-Anfangszustand nach dem Neuzeichnen = letztes Ergebnis */
 
-/* ---------- 4) Truhen: Premium unter die normalen, Kapitel-Truhen nicht kaufbar ---------- */
+/* ---------- 4) Truhen: Premium unter die normalen, Level-Truhen nicht kaufbar ---------- */
 const _gz_renderChests = renderChests;
 renderChests = function () {
   _gz_renderChests();
@@ -258,14 +258,14 @@ renderChests = function () {
   const shopSec = secs.find(s => /Truhen-Händler/.test(s.textContent));
   const shopGrid = shopSec && shopSec.nextElementSibling;
   if (premSec && premGrid && shopGrid) { shopGrid.after(premSec); premSec.after(premGrid); }
-  // Kapitel-Truhen: nur aus Bosskämpfen
+  // Level-Truhen: nur aus Bosskämpfen
   PB.querySelectorAll('[data-buy]').forEach(b => {
     const id = +b.dataset.buy; if (id < 11) return;
     const tag = document.createElement('div'); tag.className = 'chDrop'; tag.textContent = '{skull} Nur von Bossen';
     b.replaceWith(tag);
   });
-  const chSec = secs.find(s => /Kapitel-Truhen/.test(s.textContent));
-  if (chSec && chSec.nextElementSibling && chSec.nextElementSibling.classList.contains('hint')) chSec.nextElementSibling.textContent = 'Kapitel-Truhen kann man nicht kaufen – Champions und Endbosse des jeweiligen Kapitels lassen sie fallen.';
+  const chSec = secs.find(s => /Level-Truhen/.test(s.textContent));
+  if (chSec && chSec.nextElementSibling && chSec.nextElementSibling.classList.contains('hint')) chSec.nextElementSibling.textContent = 'Level-Truhen kann man nicht kaufen – Champions und Endbosse des jeweiligen Levels lassen sie fallen.';
 };
 
 /* ---------- 5) Waffenlager: Seltenheits-Rauten auf den Kacheln ---------- */

@@ -126,7 +126,7 @@ renderWardrobe = function () {
   $('pageBody').querySelectorAll('.dq').forEach(d => { if (/Großen Tagestruhen/.test(d.textContent)) d.textContent = '{quest} Große Tagestruhe (Aufgaben & Tagesboss)'; });
 };
 
-/* Kapitel-Erstabschluss: späte Kapitel belohnen mehr Juwelen */
+/* Level-Erstabschluss: späte Level belohnen mehr Juwelen */
 const _lg_endRun = endRun;
 endRun = function (win) {
   const first = win && run && !run.endless && !run.daily && !save.cleared[run.ch], ch = run && run.ch;

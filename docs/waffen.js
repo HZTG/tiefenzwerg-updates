@@ -1,6 +1,6 @@
-/* ===== Tiefenzwerg v2.2 – Kapitel-Waffen, neue Kapitel, weniger Duplikate, neues Waffenlager ===== */
+/* ===== Tiefenzwerg v2.2 – Level-Waffen, neue Level, weniger Duplikate, neues Waffenlager ===== */
 
-/* ---------- Neue Kapitel 13–16 ---------- */
+/* ---------- Neue Level 13–16 ---------- */
 CHAPTERS.push(
   { name: 'Vanaheim', desc: 'Die blühenden Gärten der Wanen – wunderschön, aber voller Dornen und Fallen.',
     floor: '#2e3f2c', wall: '#101a0e', rock: '#5a6e48', pit: 'water', accent: '#ffd86a', slime: '#9ad84a',
@@ -44,10 +44,10 @@ drawLord = function (e, fl) {
   else _w_drawLord(e, fl);
 };
 
-/* ---------- Kapitel-Waffen ---------- */
+/* ---------- Level-Waffen ---------- */
 const BASE_TYPES = Object.keys(WTYPES);
 function bk(k) { const w = WTYPES[k]; return (w && w.base) || k; }
-// [key, Kapitel, Basis, Name, Beschreibung, Farbe, Änderungen, Legendär-Name, Mythisch-Name]
+// [key, Level, Basis, Name, Beschreibung, Farbe, Änderungen, Legendär-Name, Mythisch-Name]
 const CHW = [
   ['kupferhacke', 1, 'pick', 'Kupferhacke', 'Flinke Kupferhacke: schneller und +5 % Krit', '#e08a4a', { crit: 0.05, aspd: 1.1 }, 'Kupferkönigin', 'Brokks Erbstück'],
   ['grubenlunte', 1, 'bomb', 'Grubenlunte', 'Kleinere, aber schnellere Sprengladungen', '#d8b060', { aspd: 0.68, atk: 1.35, aoe: { r: 62, mul: 0.85 } }, 'Stollensprenger', 'Funke der Urmine'],
@@ -86,7 +86,7 @@ const CH_WEAPONS = {};
 for (const [k, ch, base, name, desc, tint, mods, L, M] of CHW) {
   const w = Object.assign({}, WTYPES[base], mods, { name, desc, ic: `{w_${k}}`, base, tint, ch });
   for (const m in mods) if (mods[m] === null) delete w[m];
-  w.atk = +(w.atk * (1 + ch * 0.015)).toFixed(3); // spätere Kapitel etwas stärker
+  w.atk = +(w.atk * (1 + ch * 0.015)).toFixed(3); // spätere Level etwas stärker
   WTYPES[k] = w; LEGEND_NAMES[k] = L; MYTHIC_NAMES[k] = M;
   (CH_WEAPONS[ch] = CH_WEAPONS[ch] || []).push(k);
 }
@@ -118,13 +118,13 @@ drawWeaponShape = function (g, type, metal, elemCol) {
   g.drawImage(c, -40, -40, 80, 80);
 };
 
-/* ---------- Beute: Kapitel-Waffen & weniger Duplikate ---------- */
+/* ---------- Beute: Level-Waffen & weniger Duplikate ---------- */
 const _w_rollWeapon = rollWeapon;
 rollWeapon = function (minRar = 0, luck = 0, types = null, chOv = 0) {
   let pool = types;
   if (!pool || !pool.length) {
     pool = BASE_TYPES;
-    // seltene Chance auf die Waffen des aktuellen Kapitels auch außerhalb von Truhen
+    // seltene Chance auf die Waffen des aktuellen Levels auch außerhalb von Truhen
     if (run && state !== 'menu' && !run.endless && CH_WEAPONS[run.ch] && Math.random() < 0.1) pool = CH_WEAPONS[run.ch];
   }
   const owned = new Set(save.inv.map(i => i.type));
@@ -164,7 +164,7 @@ lootCard = function (l, i) {
   if (l.k === 'weapon' && l.item.dup) {
     const tag = l.item.dup === 'lvl' ? `<span class="dupTag">{up} Verschmolzen · Lv ${l.item.dupLvl}</span>` : `<span class="dupTag">{parts} +${l.item.dupParts} Teile</span>`;
     h = h.replace(/<button class="btn green mini" data-eqw="\d+">Ausrüsten<\/button>/, tag);
-  } else if (l.k === 'weapon' && WTYPES[l.item.type].ch) h = h.replace('<span class="small">', `<span class="chTag">Kapitel ${WTYPES[l.item.type].ch}</span><span class="small">`);
+  } else if (l.k === 'weapon' && WTYPES[l.item.type].ch) h = h.replace('<span class="small">', `<span class="chTag">Level ${WTYPES[l.item.type].ch}</span><span class="small">`);
   return h;
 };
 /* vorhandene Duplikate auf einmal verschmelzen */
@@ -192,7 +192,7 @@ function mergeAllDuplicates() {
 
 /* ---------- Neues Waffenlager ---------- */
 let armView = 'inv', armFilter = 'all', armSort = 'rar';
-const ARM_FILTERS = [['all', 'Alle'], ['Wurfwaffe', 'Wurf'], ['Fernkampf', 'Fern'], ['Magie', 'Magie'], ['ch', 'Kapitel']];
+const ARM_FILTERS = [['all', 'Alle'], ['Wurfwaffe', 'Wurf'], ['Fernkampf', 'Fern'], ['Magie', 'Magie'], ['ch', 'Level']];
 const ARM_SORTS = { rar: 'Seltenheit', lvl: 'Stufe', new: 'Neueste' };
 function armTile(g) {
   const it = g[0], wt = WTYPES[it.type], eq = it.uid === save.equip, nw = g.some(i => i.isNew);
@@ -209,7 +209,7 @@ function armHero() {
   return `<div class="armHero r${it.rar}">
     <div class="ahL">${weaponCanvas(it, 96)}</div>
     <div class="ahR">
-      <div class="ahTag">AUSGERÜSTET${wt.ch ? ` · Kapitel ${wt.ch}` : ''}</div>
+      <div class="ahTag">AUSGERÜSTET${wt.ch ? ` · Level ${wt.ch}` : ''}</div>
       <div class="ahName" style="color:${RARITY[it.rar].col}">${weaponName(it)}</div>
       <div class="small">${RARITY[it.rar].name} · ${wt.cls} · ${wt.desc}</div>
       ${lvBar(it)}
@@ -229,7 +229,7 @@ function armCollection() {
   html += `<div class="collSec"><div class="collT">Grundwaffen <span class="small">– überall zu finden</span></div><div class="collGrid">${BASE_TYPES.map(cell).join('')}</div></div>`;
   CHAPTERS.forEach((C, i) => {
     const ch = i + 1, ks = CH_WEAPONS[ch] || [], lock = ch > save.unlocked;
-    html += `<div class="collSec ch" style="--ac:${C.accent}"><div class="collT">${chestCanvas(10 + ch, 46, 36)}<span><b>Kapitel ${ch} · ${C.short || C.name}</b><br><span class="small">${lock ? '{lock} noch gesperrt' : C.chest.name + ' · Endboss'}</span></span></div>
+    html += `<div class="collSec ch" style="--ac:${C.accent}"><div class="collT">${chestCanvas(10 + ch, 46, 36)}<span><b>Level ${ch} · ${C.short || C.name}</b><br><span class="small">${lock ? '{lock} noch gesperrt' : C.chest.name + ' · Endboss'}</span></span></div>
       <div class="collGrid two">${ks.map(cell).join('')}</div></div>`;
   });
   return html;
@@ -285,13 +285,13 @@ renderArmory = function () {
     save.parts += pp; save.gold += gg; persist(); sfx('loot'); toastMenu(`+${pp} Teile  +${gg} Gold`); renderPage();
   });
 };
-/* Detailansicht: Kapitel-Herkunft anzeigen */
+/* Detailansicht: Level-Herkunft anzeigen */
 const _w_renderWeaponDetail = renderWeaponDetail;
 renderWeaponDetail = function (uid) {
   _w_renderWeaponDetail(uid);
   const it = save.inv.find(i => i.uid === uid), wt = it && WTYPES[it.type];
   if (wt && wt.ch) {
     const d = $('pageBody').querySelector('.wdetail .desc');
-    if (d) d.insertAdjacentHTML('afterend', `<div class="chOrigin" style="--ac:${CHAPTERS[wt.ch - 1].accent}">Kapitel-Waffe aus <b>${CHAPTERS[wt.ch - 1].name}</b> · ${CHAPTERS[wt.ch - 1].chest.name}</div>`);
+    if (d) d.insertAdjacentHTML('afterend', `<div class="chOrigin" style="--ac:${CHAPTERS[wt.ch - 1].accent}">Level-Waffe aus <b>${CHAPTERS[wt.ch - 1].name}</b> · ${CHAPTERS[wt.ch - 1].chest.name}</div>`);
   }
 };

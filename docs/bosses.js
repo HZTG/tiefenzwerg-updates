@@ -1,5 +1,5 @@
 'use strict';
-/* ================= Endbosse ab Kapitel 4, Champions & Gefahrenzonen ================= */
+/* ================= Endbosse ab Level 4, Champions & Gefahrenzonen ================= */
 let hazards = [];
 const LORDS = {
   4:  { look: 'smith', pats: ['slam', 'fan', 'meteor', 'summon', 'ring', 'charge'], hz: '255,190,80', champ: ['draugr', 'Draugr-Fürst Skeggi'] },

@@ -1899,7 +1899,7 @@ function drawPickup(k) {
     ctx.save(); ctx.translate(k.x, k.y + b - 4); ctx.rotate(Math.sin(time * 2) * 0.25); drawWeaponShape(ctx, it.type, RARITY[it.rar].metal, it.elem ? ELEM[it.elem].col : null); ctx.restore();
   }
 }
-/* Maulwurf-Varianten der ersten drei Kapitel */
+/* Maulwurf-Varianten der ersten drei Level */
 const MOLE_FX = {};
 const MOLE_PAL = {
   1: { name: 'Grabmaul der Wühler', b1: '#7a5a42', b2: '#3e2a1e', belly: '#8a6a52', helm: '#d8b23a', helm2: '#b8922a', lamp: '#fff6b0', bullet: 'rock', dirt: '#7a5a3a', dk: '#8a6a4a' },
@@ -2353,8 +2353,8 @@ function drawHUD() {
   const it = equippedItem();
   hudText('{chest} ' + run.chests.length, bx + 158, 78, '800 15px system-ui, sans-serif', '#ffcf6b');
   hudText(`${WTYPES[it.type].ic} Lv ${wLvl(it)}`, bx + 208, 78, '800 13px system-ui, sans-serif', RARITY[it.rar].col);
-  // Kapitel & Raum-Pips (rechts unter den Knöpfen)
-  hudText(run.daily ? `{skull} Tagesboss · Stufe ${run.daily.lvl}` : run.endless ? `{tree} Tiefe ${run.room} · ${CH.short || CH.name}` : `Kap. ${run.ch} · ${CH.short || CH.name}`, W - 14, 74, '800 12px system-ui, sans-serif', run.daily ? '#ffb08a' : run.endless ? '#9be070' : '#e9d2ad', 'right');
+  // Level & Raum-Pips (rechts unter den Knöpfen)
+  hudText(run.daily ? `{skull} Tagesboss · Stufe ${run.daily.lvl}` : run.endless ? `{tree} Tiefe ${run.room} · ${CH.short || CH.name}` : `Lvl ${run.ch} · ${CH.short || CH.name}`, W - 14, 74, '800 12px system-ui, sans-serif', run.daily ? '#ffb08a' : run.endless ? '#9be070' : '#e9d2ad', 'right');
   const NP = run.daily ? 4 : ROOMS;
   for (let i = 1; i <= NP; i++) {
     const x = W - 14 - (NP - i) * 17 - 6, y = 90, boss = run.daily ? i >= 3 : i === 5 || i === ROOMS;
@@ -2626,7 +2626,7 @@ function winRun() { state = 'win'; endRun(true); showResult(true); }
 function showResult(win) {
   state = win ? 'win' : 'dead';
   const r = lastReward;
-  const html = `<div class="reward">${run.endless ? `{tree} Tiefe ${r.room} erreicht${r.best ? ' – <span style="color:#9be070">Neuer Rekord!</span>' : ` (Rekord ${save.stats.bestEndless})`}` : win ? `Kapitel ${run.ch} geschafft!` : `Bis Raum ${r.room}/${ROOMS} gekommen`}</div>
+  const html = `<div class="reward">${run.endless ? `{tree} Tiefe ${r.room} erreicht${r.best ? ' – <span style="color:#9be070">Neuer Rekord!</span>' : ` (Rekord ${save.stats.bestEndless})`}` : win ? `Level ${run.ch} geschafft!` : `Bis Raum ${r.room}/${ROOMS} gekommen`}</div>
     <div class="row"><span class="grow">Besiegte Gegner</span><b>${r.kills}</b></div>
     <div class="row"><span class="grow">Gefundene Waffen</span><b>{blade} ${r.weapons.length}</b></div>
     ${r.weapons.length ? `<div class="wfound">${r.weapons.map(w => `<span class="r${w.rar}">${weaponCanvas(w, 56)}</span>`).join('')}</div>` : ''}
@@ -2636,7 +2636,7 @@ function showResult(win) {
     <div class="row"><span class="grow">Juwelen erhalten</span><b>{gem} ${r.gems}</b></div>
     <div class="row"><span class="grow">Minen-Erfahrung</span><b>+${r.mine.xp} EP</b></div>
     ${r.mine.ups.length ? `<div class="center" style="margin-top:.3rem;color:#ffd34d">{up} Minenstufe ${save.mineLv} erreicht! (+Juwelen & Runensteine)</div>${r.mine.unlocks.length ? `<div class="center small" style="color:#9be070">Neu freigeschaltet: ${r.mine.unlocks.join(', ')}</div>` : ''}` : ''}
-    ${win && r.first && run.ch < CHAPTERS.length ? `<div class="center" style="margin-top:.4rem;color:#9be070">Neues Kapitel freigeschaltet: ${CHAPTERS[run.ch].name}!</div>` : ''}`;
+    ${win && r.first && run.ch < CHAPTERS.length ? `<div class="center" style="margin-top:.4rem;color:#9be070">Neues Level freigeschaltet: ${CHAPTERS[run.ch].name}!</div>` : ''}`;
   const btns = [];
   if (save.pending.length) btns.push({ label: `{chest} ${save.pending.length} Truhen öffnen`, cls: 'gold', fn: () => openPending(() => { showMenu(); }) });
   btns.push({ label: '{camp} Zum Lager', cls: save.pending.length ? '' : 'green', fn: showMenu });
@@ -2658,7 +2658,7 @@ function updateMenu() {
   if (save.pending.length) { if (!dot) { dot = document.createElement('i'); dot.className = 'dot'; nb.appendChild(dot); } dot.textContent = save.pending.length; } else if (dot) dot.remove();
   selCh = clamp(selCh, 1, CHAPTERS.length);
   const C = CHAPTERS[selCh - 1], locked = selCh > save.unlocked;
-  $('chName').textContent = `${locked ? '{lock} ' : ''}Kapitel ${selCh}: ${C.name}`;
+  $('chName').textContent = `${locked ? '{lock} ' : ''}Level ${selCh}: ${C.name}`;
   $('chInfo').innerHTML = `${C.desc}<br>Boss: ${C.boss}${save.cleared[selCh] ? ' · <span style="color:#9be070">{check} geschafft</span>' : ''}`;
   $('btnPlay').disabled = locked;
   $('btnPlay').textContent = locked ? '{lock} Gesperrt' : '{w_pick} Abtauchen!';
@@ -2770,13 +2770,13 @@ function renderChests() {
       <div class="btnrow"><button class="btn gold" id="pOne">{chest} Einzeln öffnen</button>${pend.length > 1 ? `<button class="btn blue" id="pAll">{bolt} Alle ${pend.length} öffnen</button>` : ''}</div></div>` : '';
   const chapterIds = CHAPTERS.map((_, i) => 11 + i).filter(id => id - 10 <= save.unlocked);
   pageSet('{chest} Truhen', `${pendHtml}
-    <div class="hint center">{star} Legendäre Waffen gibt es erst ab Kapitel 5, mythische ab Kapitel 10.</div>
+    <div class="hint center">{star} Legendäre Waffen gibt es erst ab Level 5, mythische ab Level 10.</div>
     <div class="sec">Truhen-Händler</div>
     <div class="chestGrid">${[0, 1, 2, 3].map(card).join('')}</div>
-    <div class="sec">Kapitel-Truhen</div>
-    <div class="hint">Jedes freigeschaltete Kapitel hat eine eigene Truhe mit passenden Waffen. Endbosse lassen sie auch fallen.</div>
+    <div class="sec">Level-Truhen</div>
+    <div class="hint">Jedes freigeschaltete Level hat eine eigene Truhe mit passenden Waffen. Endbosse lassen sie auch fallen.</div>
     <div class="chestGrid">${chapterIds.map(card).join('')}</div>
-    ${save.unlocked < CHAPTERS.length ? `<div class="hint">{lock} Weitere Kapitel-Truhen werden mit neuen Kapiteln freigeschaltet.</div>` : ''}`);
+    ${save.unlocked < CHAPTERS.length ? `<div class="hint">{lock} Weitere Level-Truhen werden mit neuen Leveln freigeschaltet.</div>` : ''}`);
   $('pageBody').querySelectorAll('[data-buy]').forEach(b => b.onclick = () => {
     const D = chestDef(+b.dataset.buy); if (save[D.cur] < D.price) return;
     save[D.cur] -= D.price; persist(); updateMenu(); openChest(D.id);
@@ -2860,7 +2860,7 @@ function openCheat() {
   <div class="btnrow"><button class="btn gold" id="c_addGold">+10.000 Gold</button><button class="btn blue" id="c_addGems">+1.000 Juwelen</button><button class="btn" id="c_addParts">+500 {parts} +50 {rune}</button></div>
   <div class="sec">Freischalten</div>
   <div class="btnrow"><button class="btn green" id="c_all">{lock} Alles freischalten</button></div>
-  <div class="small center">Alle Kapitel (inkl. Tiefe), alle Outfits, alle Skins und jede fehlende Waffe als Mythisch.</div>
+  <div class="small center">Alle Level (inkl. Tiefe), alle Outfits, alle Skins und jede fehlende Waffe als Mythisch.</div>
   <div class="sec">Truhe öffnen</div>
   <div class="small center">${inRun ? 'Im Lauf: Truhe wird eingesackt und nach der Mission geöffnet.' : ''}</div>
   <div class="btnrow">${[0, 1, 2, 3].concat(CHAPTERS.map((_, i) => 11 + i)).map(id => `<button class="btn" data-copen="${id}" style="border-color:${chestDef(id).col}">{chest} ${chestDef(id).name}</button>`).join('')}</div>
@@ -2868,7 +2868,7 @@ function openCheat() {
   ${Object.entries(UPG).map(([k, u]) => `<div class="row"><span class="grow">${u.ic} ${u.name}</span>${num('c_up_' + k, save.up[k])}</div>`).join('')}
   <div class="row"><span class="grow">{forge} Veredelung</span><select id="c_weapon">${opt(WEAPONS, save.forge.weapon)}</select></div>
   <div class="row"><span class="grow">{shield} Rüstung</span><select id="c_armor">${opt(ARMORS, save.forge.armor)}</select></div>
-  <div class="row"><span class="grow">{map} Kapitel freigeschaltet</span><select id="c_unlock">${CHAPTERS.map((x, i) => `<option value="${i + 1}" ${i + 1 === save.unlocked ? 'selected' : ''}>${i + 1} – ${x.name}</option>`).join('')}</select></div>
+  <div class="row"><span class="grow">{map} Level freigeschaltet</span><select id="c_unlock">${CHAPTERS.map((x, i) => `<option value="${i + 1}" ${i + 1 === save.unlocked ? 'selected' : ''}>${i + 1} – ${x.name}</option>`).join('')}</select></div>
   <div class="sec">Waffe erschaffen</div>
   <div class="row"><span class="grow">{up} Stufe der ausgerüsteten Waffe (max ${WMAX[equippedItem().rar]})</span>${num('c_wlvl', wLvl(equippedItem()), 1, 1)}</div>
   <div class="row"><select id="c_wtype">${Object.entries(WTYPES).map(([k, w]) => `<option value="${k}">${w.ic} ${w.name}</option>`).join('')}</select>

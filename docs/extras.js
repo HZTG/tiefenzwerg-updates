@@ -94,16 +94,16 @@ function openStats() {
   const cleared = Object.keys(save.cleared).filter(k => save.cleared[k]).length;
   const best = Object.entries(s.killsBy).sort((a, b) => b[1] - a[1]);
   const max = best.length ? best[0][1] : 1;
-  const nameOf = t => t === 'king' || t === 'lord' ? 'Kapitel-Endbosse' : (EN[t] ? EN[t].name : t);
+  const nameOf = t => t === 'king' || t === 'lord' ? 'Level-Endbosse' : (EN[t] ? EN[t].name : t);
   const rarRow = RARITY.map((R_, i) => `<span class="statPill" style="color:${R_.col};border-color:${R_.col}">${R_.name}<b>${s.weapons[i] || 0}</b></span>`).join('');
-  const chestNames = ['Holz', 'Eisen', 'Gold', 'Runen', 'Kapitel', 'Tages'];
+  const chestNames = ['Holz', 'Eisen', 'Gold', 'Runen', 'Level', 'Tages'];
   const html = `
     <div class="sec">{star} Allgemein</div>
     ${row('{clock}', 'Spielzeit (im Kampf)', fmtTime(s.time))}
     ${row('{play}', 'Läufe gestartet', fmt(s.runs))}
-    ${row('{trophy}', 'Kapitel-Siege', fmt(s.wins))}
+    ${row('{trophy}', 'Level-Siege', fmt(s.wins))}
     ${row('{skull}', 'Niederlagen', fmt(s.deaths))}
-    ${row('{map}', 'Kapitel geschafft', `${cleared} / ${CHAPTERS.length}`)}
+    ${row('{map}', 'Level geschafft', `${cleared} / ${CHAPTERS.length}`)}
     ${row('{door}', 'Räume durchquert', fmt(s.rooms))}
     ${row('{tree}', 'Rekord Yggdrasils Tiefe', s.bestEndless ? 'Tiefe ' + s.bestEndless : '–')}
     ${row('{up}', 'Minenstufe', save.mineLv)}
@@ -664,10 +664,10 @@ updateMenu = function () {
   const b = $('btnEndless'); if (!b) return;
   const ok = endlessUnlocked(), best = ST().bestEndless;
   b.disabled = !ok;
-  b.innerHTML = ok ? `{tree} Yggdrasils Tiefe${best ? ` <small>Rekord: ${best}</small>` : ' <small>Endlos</small>'}` : `{lock} Yggdrasils Tiefe <small>ab Kapitel ${ENDLESS_REQ}</small>`;
+  b.innerHTML = ok ? `{tree} Yggdrasils Tiefe${best ? ` <small>Rekord: ${best}</small>` : ' <small>Endlos</small>'}` : `{lock} Yggdrasils Tiefe <small>ab Level ${ENDLESS_REQ}</small>`;
   questsBadge();
 };
-if ($('btnEndless')) $('btnEndless').onclick = () => { if (endlessUnlocked()) startEndless(); else toastMenu(`Schließe Kapitel ${ENDLESS_REQ} ab, um Yggdrasils Tiefe freizuschalten.`); };
+if ($('btnEndless')) $('btnEndless').onclick = () => { if (endlessUnlocked()) startEndless(); else toastMenu(`Schließe Level ${ENDLESS_REQ} ab, um Yggdrasils Tiefe freizuschalten.`); };
 $('btnStats').onclick = () => openStats();
 $('btnSave').onclick = () => openSaveIO();
 

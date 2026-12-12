@@ -1,17 +1,15 @@
 {
-  "versionCode": 75,
-  "versionName": "6.5",
+  "versionCode": 76,
+  "versionName": "6.6",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5241622,
+  "size": 5305372,
   "date": "2026-12-12",
   "notes": [
-    "Kosmetik-Slots: Skin, Aura, Rücken- und Kopfschmuck getrennt kombinierbar – 9 neue Teile (Hüte, Flügel, Umhänge, Auren)",
-    "Mehr Kleidung für die Custom-Skins (Oberteile, Hosen, Schuhe, Schmuck, Brille …)",
-    "Truhen: Massenöffnung als Truhenwand mit Highlights, Animation nur für gute Funde, Garantie-Zähler und Truhen-Meisterschaft",
-    "Sets antippen zum Anlegen, Rüstungs-Look frei wählbar",
-    "Runen-Fusionen und Runenkern mit sichtbarem Schuss-Effekt",
-    "Begleiter werden beim Erhalt richtig gezeigt",
-    "Karten feiner: Geröll statt Klötze, runde Kanten, 6 neue Layouts, Brücke nie mehr zugestellt"
+    "Kapitel 2: Level 21–40 in vier neuen Regionen mit 16 Gegnern und 20 Bossen",
+    "Neue Zonen: Perlmuschel, Spielsteine, Glühwürmchen, Sonnenuhr",
+    "Waffen-Vorschau mit Schussanimation und Tempo",
+    "5 Tagesaufgaben, Schmiede mit Reitern, Tutorial und Spielhilfe",
+    "Balancing: gleichmäßiger Anstieg über alle Level"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",

@@ -1,7 +1,7 @@
 'use strict';
 /* ================= 6.1 · Paket D: weniger, aber einzigartige Waffen · Outfit-Effekte · Rüstungssets ================= */
 
-/* ---------- 1) Waffen: pro Kapitel eine Signatur-Waffe mit eigener Mechanik ---------- */
+/* ---------- 1) Waffen: pro Level eine Signatur-Waffe mit eigener Mechanik ---------- */
 const PD_SIG = {
   grubenlunte: 'Kettensprengung: Jede Explosion wirft 2 Mini-Ladungen nach',
   kristalldolch: 'Splitterfächer: Jeder 5. Wurf wird ein Fächer aus 5 Dolchen',
@@ -20,7 +20,7 @@ const PD_SIG = {
   russbombe: 'Rußwolke: Explosionen hinterlassen eine giftige, lähmende Wolke',
   leerenrad: 'Leerensog: Das Rad zieht Gegner in seiner Nähe an',
 };
-// fast gleiche Kapitel-Varianten: bleiben spielbar, droppen aber nicht mehr
+// fast gleiche Level-Varianten: bleiben spielbar, droppen aber nicht mehr
 const PD_RETIRED = { kupferhacke: 'grubenlunte', prismastab: 'kristalldolch', magmaschleuder: 'glutbeil', runenarmbrust: 'ahnenhammer', nebelzepter: 'eisspeer',
   wurzelfoliant: 'dornenrad', seelendolche: 'totenstab', gletscherspeer: 'riesenhacke', flammenaxt: 'funkenstab', spiegelrad: 'trugklingen',
   regenbogenspeer: 'brueckenbogen', daemmerstab: 'wolfsaxt', bluetenfoliant: 'wanenbogen', lichtspeer: 'sonnenzepter', schattenhammer: 'russbombe', urfoliant: 'leerenrad' };

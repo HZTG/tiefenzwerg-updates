@@ -25,7 +25,7 @@ function dbState() {
   if (!DB_MODS[save.dboss.mod]) { save.dboss.mod = DB_MOD_IDS[dbSeed(k) % DB_MOD_IDS.length]; delete save.dboss.title; }
   return save.dboss;
 }
-/* Stufe: Kapitel-Fortschritt + Minenstufe + bisherige Tagesboss-Siege */
+/* Stufe: Level-Fortschritt + Minenstufe + bisherige Tagesboss-Siege */
 function dbLevel() {
   const D = dbState();
   return 1 + (save.unlocked - 1) * 4 + Math.floor((save.mineLv || 1) / 3) + Math.min(30, D.wins);
@@ -124,7 +124,7 @@ renderFloor = function () {
   return c;
 };
 
-/* Ergebnis: Kapitel-Fortschritt bleibt unberührt, Tagesbelohnung kommt dazu */
+/* Ergebnis: Level-Fortschritt bleibt unberührt, Tagesbelohnung kommt dazu */
 const _tb_endRun = endRun;
 endRun = function (win) {
   if (!run || !run.daily) return _tb_endRun(win);

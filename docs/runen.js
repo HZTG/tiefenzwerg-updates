@@ -284,14 +284,14 @@ function showChestInfo(id) {
   const fixed = (D.guaranteed ? 1 : 0) + (D.chapter ? 1 : 0), free = D.rolls - fixed;
   const pct = v => v <= 0 ? '–' : (v >= 0.1 ? (v * 100).toFixed(0) : v >= 0.01 ? (v * 100).toFixed(1) : (v * 100).toFixed(2)) + ' %';
   const html = `<div class="center">${chestCanvas(id, 200, 140)}</div>
-    <div class="center small">Gilt für Kapitel ${D.lootCh} · ${D.rolls} Belohnungen pro Truhe</div>
+    <div class="center small">Gilt für Level ${D.lootCh} · ${D.rolls} Belohnungen pro Truhe</div>
     ${fixed ? `<div class="sec">Garantiert</div><div class="infoList">${D.guaranteed ? `<div><span>${NAMES.weapon}</span><b>100 %</b></div>` : ''}${D.chapter ? `<div><span>${NAMES.runes} (${rng.runes})</span><b>100 %</b></div>` : ''}</div>` : ''}
     <div class="sec">${fixed ? `Weitere ${free} Belohnungen` : `${free} Belohnungen`} – Chance je Ziehung</div>
     <div class="infoList">${keys.map((k, i) => w[i] ? `<div><span>${NAMES[k]} <em>${rng[k]}</em></span><i style="width:${w[i] / sum * 100}%"></i><b>${pct(w[i] / sum)}</b></div>` : '').join('')}</div>
     <div class="sec">Seltenheit der Waffen</div>
-    <div class="infoList">${RARITY.map((r, i) => { const locked = i > rarCap(D.lootCh); return `<div class="${locked ? 'off' : ''}"><span style="color:${r.col}">${r.name}</span><i style="width:${odds[i] * 100}%;background:${r.col}"></i><b>${locked ? `{lock} ab Kap. ${i === 3 ? 5 : 10}` : pct(odds[i])}</b></div>`; }).join('')}</div>
+    <div class="infoList">${RARITY.map((r, i) => { const locked = i > rarCap(D.lootCh); return `<div class="${locked ? 'off' : ''}"><span style="color:${r.col}">${r.name}</span><i style="width:${odds[i] * 100}%;background:${r.col}"></i><b>${locked ? `{lock} ab Lvl ${i === 3 ? 5 : 10}` : pct(odds[i])}</b></div>`; }).join('')}</div>
     ${D.types ? `<div class="sec">Bevorzugte Waffen (75 %)</div><div class="center">${D.types.map(t => `${WTYPES[t].ic} ${WTYPES[t].name}`).join(' · ')}</div>` : ''}
-    <div class="hint">Mindest-Seltenheit dieser Truhe: <b style="color:${RARITY[D.minRar].col}">${RARITY[D.minRar].name}</b>. Legendär ab Kapitel 5, Mythisch ab Kapitel 10.</div>`;
+    <div class="hint">Mindest-Seltenheit dieser Truhe: <b style="color:${RARITY[D.minRar].col}">${RARITY[D.minRar].name}</b>. Legendär ab Level 5, Mythisch ab Level 10.</div>`;
   showPanel(`{scroll} ${D.name}`, html, [{ label: '{check} Verstanden', cls: 'green', fn: () => { hidePanel(); renderPage(); } }]);
   paintCanvases($('panelBody'), true);
   const c = $('panelBody').querySelector('canvas.ccv'); if (c) { const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); drawChest(g, id % 1000, c.width / 2, c.height * 0.7, c.width / 85, false, 0); }

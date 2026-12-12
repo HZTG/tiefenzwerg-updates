@@ -1,4 +1,4 @@
-/* ===== Tiefenzwerg 3.4 – Balance: späte Kapitel fordernder, Bosse zäher ===== */
+/* ===== Tiefenzwerg 3.4 – Balance: späte Level fordernder, Bosse zäher ===== */
 {
   const hpOld = c => 1 + c * 0.7 + c * c * 0.012, hpNew = c => 1 + c * 0.78 + c * c * 0.025;
   const dmOld = c => 1 + c * 0.36 + c * c * 0.004, dmNew = c => 1 + c * 0.4 + c * c * 0.01;

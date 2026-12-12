@@ -1,7 +1,7 @@
 'use strict';
 /* ================= v3.9: Cheat-Menü – „Alles freischalten & maxen“ und zwei Arten Zurücksetzen ================= */
 function cheatMaxAll() {
-  // Kapitel & Tiefe
+  // Level & Tiefe
   save.unlocked = CHAPTERS.length; save.cleared = save.cleared || {};
   CHAPTERS.forEach((_, i) => { save.cleared[i + 1] = true; });
   // Outfits & Skins (persönliche Skins bleiben persönlich)
@@ -71,7 +71,7 @@ async function cheatResetAll(btn) {
     if (all) {
       all.textContent = '{lock} Alles freischalten & maxen';
       const hint = all.closest('.btnrow') && all.closest('.btnrow').nextElementSibling;
-      if (hint && hint.classList.contains('small')) hint.textContent = 'Alle Kapitel, Outfits, Skins, jede Waffe als Mythisch auf Max-Stufe, alle Talente, Veredelung, Rüstung, Minenstufe 30, alle Runen auf Stufe 5 und viele Währungen.';
+      if (hint && hint.classList.contains('small')) hint.textContent = 'Alle Level, Outfits, Skins, jede Waffe als Mythisch auf Max-Stufe, alle Talente, Veredelung, Rüstung, Minenstufe 30, alle Runen auf Stufe 5 und viele Währungen.';
       all.onclick = () => {
         const n = cheatMaxAll(); sfx('level');
         closeCheat(); openCheat(); // Eingabefelder neu befüllen, damit „Übernehmen“ nichts zurückdreht

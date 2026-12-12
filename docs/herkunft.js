@@ -1,7 +1,7 @@
 'use strict';
 /* ===== Tiefenzwerg 3.9 – mythische Herkunfts-Animationen =====
    Jede mythische Waffe bekommt die Animation ihrer Herkunft:
-   Kapitel-Waffen → Welt des Kapitels, Götter-Waffen → ihr Gott,
+   Level-Waffen → Welt des Levels, Götter-Waffen → ihr Gott,
    Boss-Waffen → Welt des Bosses (mit Bosszorn), Lokis Walzen-Waffen → Schlangenlist.
    Grundwaffen und Ritual-Waffen behalten ihre bisherigen Animationen. Rein optisch. */
 
@@ -355,7 +355,7 @@ const HK = {
     } },
 };
 
-/* ---------- Boss-Welten: welchem Kapitel-Thema folgt der Boss? (Maulwürfe m1–m3 → Kapitel 1–3) ---------- */
+/* ---------- Boss-Welten: welchem Level-Thema folgt der Boss? (Maulwürfe m1–m3 → Level 1–3) ---------- */
 function hkBossHit(n) {
   const base = HK['c' + n];
   return function (x, y, s) {

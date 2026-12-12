@@ -1488,3 +1488,50 @@ body.themed .sec{display:flex;align-items:center;gap:.4rem;border-bottom:none}
 .setTag.pfTap { cursor: pointer; border-color: #7dff9a; color: #c8ffd4; }
 .pdArm { position: relative; }
 .pdArm .pfWorn { position: absolute; top: 4px; left: 4px; font-style: normal; font-size: 10px; font-weight: 700; background: #2c6a2a; color: #dfffd8; padding: 1px 5px; border-radius: 6px; }
+
+/* ===== 6.6 Paket G: Kapitel 1/2 ===== */
+.kapHead{display:flex;gap:6px;justify-content:center;margin:0 0 6px}
+.kapHead button{flex:1;max-width:150px;padding:5px 6px 4px;border-radius:10px;border:1.5px solid color-mix(in srgb,var(--kc) 45%,transparent);background:rgba(10,6,3,.55);color:#cdbb98;font:800 .74rem system-ui,sans-serif;line-height:1.1;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer}
+.kapHead button small{font-weight:600;font-size:.6rem;opacity:.75}
+.kapHead button.on{background:color-mix(in srgb,var(--kc) 22%,rgba(10,6,3,.7));border-color:var(--kc);color:#fff;box-shadow:0 0 10px color-mix(in srgb,var(--kc) 45%,transparent)}
+.kapHead button.lock{opacity:.5;filter:grayscale(.6)}
+.k2Reg{font-weight:900;font-size:.78em;letter-spacing:.02em}
+#chapterSel.k2{border-color:rgba(127,224,208,.5)}
+#chapterSel[data-reg=see]{box-shadow:inset 0 0 22px rgba(80,200,220,.18)}
+#chapterSel[data-reg=wiese]{box-shadow:inset 0 0 22px rgba(140,220,100,.18)}
+#chapterSel[data-reg=hain]{box-shadow:inset 0 0 22px rgba(200,255,140,.15)}
+#chapterSel[data-reg=gimle]{box-shadow:inset 0 0 22px rgba(255,220,120,.22)}
+.k2Unlock{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(127,224,208,.22),rgba(255,207,107,.18));border:1.5px solid #7fe0d0;display:flex;flex-direction:column;gap:3px;text-align:center;animation:k2Glow 1.6s ease-in-out infinite alternate}
+.k2Unlock b{color:#bff8ee;font-size:1rem}.k2Unlock span{font-size:.78rem;color:#e8dcc0}
+@keyframes k2Glow{from{box-shadow:0 0 6px rgba(127,224,208,.3)}to{box-shadow:0 0 18px rgba(127,224,208,.65)}}
+
+/* ===== 6.6 Paket H ===== */
+.whPrev{margin:8px 0 4px;padding:8px;border-radius:12px;background:rgba(10,6,3,.55);border:1.5px solid rgba(255,207,107,.25)}
+.whHead{font:800 .78rem system-ui,sans-serif;color:#ffd890;margin:0 0 5px}
+.whCv{width:100%;aspect-ratio:300/112;border-radius:8px;display:block;background:#1a120c}
+.whInfo{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;justify-content:center}
+.whInfo span{font-size:.7rem;padding:2px 7px;border-radius:8px;background:rgba(255,255,255,.06);color:#e8dcc0}
+.whInfo b{color:#fff2b0}.whInfo .up{color:#9be070}.whInfo .dn{color:#ff9a7a}
+.fgTabs{display:flex;gap:4px;margin:8px 0;position:sticky;top:0;z-index:3;padding:4px;border-radius:12px;background:rgba(20,12,6,.92);border:1px solid rgba(255,207,107,.2)}
+.fgTabs button{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;border-radius:9px;border:0;background:transparent;color:#cdbb98;font:800 .66rem system-ui,sans-serif;cursor:pointer}
+.fgTabs button .ii{width:20px;height:20px}
+.fgTabs button.on{background:linear-gradient(#6a4a22,#3a2610);color:#fff2c8;box-shadow:inset 0 0 0 1.5px #ffcf6b}
+.fgTabs .dot{position:absolute;top:1px;right:6px}
+.fgHide{display:none!important}
+.fgFold{display:none!important}
+.fgOpen .fgFold:not(.fgHide){display:flex!important}
+.fgMore{width:100%;margin:4px 0 8px}
+.tutCoach{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 21vh);transform:translateX(-50%);width:min(92vw,380px);z-index:60;pointer-events:none;
+  background:linear-gradient(rgba(30,20,10,.94),rgba(18,12,6,.94));border:1.5px solid #ffcf6b;border-radius:14px;padding:9px 12px 8px;color:#f4e8d0;font:600 .82rem/1.3 system-ui,sans-serif;
+  box-shadow:0 6px 20px rgba(0,0,0,.5),0 0 14px rgba(255,207,107,.25);display:flex;flex-direction:column;gap:3px;animation:tutIn .35s ease-out}
+.tutCoach b{font-size:.66rem;color:#ffcf6b;letter-spacing:.04em;text-transform:uppercase}
+.tutCoach button{pointer-events:auto;align-self:flex-end;background:none;border:0;color:#bfae90;font:700 .66rem system-ui,sans-serif;text-decoration:underline;padding:0}
+.tutCoach.hidden{display:none}
+@keyframes tutIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
+.tourBox{position:fixed;inset:0;z-index:80}
+.tourRing{position:fixed;border-radius:14px;box-shadow:0 0 0 2000px rgba(0,0,0,.62),0 0 0 3px #ffcf6b,0 0 18px #ffcf6b;transition:all .3s;pointer-events:none}
+.tourTip{position:fixed;left:50%;transform:translateX(-50%);width:min(88vw,340px);background:#2a1c10;border:1.5px solid #ffcf6b;border-radius:12px;padding:10px 12px;color:#f4e8d0;font:600 .82rem/1.35 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+.tourBtns{display:flex;justify-content:space-between;margin-top:8px}
+.helpList details{background:rgba(10,6,3,.5);border:1px solid rgba(255,207,107,.2);border-radius:10px;margin:0 0 6px;padding:6px 10px}
+.helpList summary{font-weight:800;color:#ffd890;cursor:pointer}
+.helpList p{margin:6px 0 2px;font-size:.8rem;line-height:1.4;color:#e8dcc0}

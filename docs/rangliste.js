@@ -12,7 +12,7 @@ UI.edit = g => {
   rr(g, -4, -15, 8, 5, 2); fs(g, '#e8786a', OL); g.restore();
 };
 const RL_CATS = [
-  { id: 'kapitel', ic: '{map}', name: 'Fortschritt', head: 'Kapitel geschafft', val: v => `Kapitel ${v}`, sub: e => `Minenstufe ${e.v2}` },
+  { id: 'kapitel', ic: '{map}', name: 'Fortschritt', head: 'Level geschafft', val: v => `Level ${v}`, sub: e => `Minenstufe ${e.v2}` },
   { id: 'gold', ic: '{gold}', name: 'Gold', head: 'Gold verdient', val: v => fmt(v), sub: () => 'Gold verdient' },
   { id: 'kills', ic: '{sword}', name: 'Kills', head: 'Besiegte Gegner', val: v => fmt(v), sub: () => 'Gegner besiegt' },
   { id: 'bosse', ic: '{crown}', name: 'Bosse', head: 'Besiegte Bosse', val: v => fmt(v), sub: () => 'Bosse besiegt' },

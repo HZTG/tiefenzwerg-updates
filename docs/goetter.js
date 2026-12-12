@@ -506,7 +506,7 @@ renderSlots = function () {
     <div class="sec">{blade} Exklusive Waffen</div><div class="swGrid">${ws}</div>
     <div class="sec">{star} Kosmetik-Skins <span class="small">(nur Aussehen, über jedes Outfit)</span></div><div class="soGrid">${cs}</div>
     <div class="sec">{lcoin} So bekommst du Glücksmünzen</div>
-    <div class="gmCoins"><span>{crown} Tagesboss besiegen</span><span>{flag} Kapitel geschafft: +1 (erstes Mal +3)</span><span>{tree} Endlos: +1 je 10 Tiefen</span><span>{chest} Mimic besiegen: 35 %</span><span>{skull} Boss besiegen: 10 %</span><span>{fire} Blutkammer: +1</span><span>{cal} Tägliche Anmeldung</span></div>`);
+    <div class="gmCoins"><span>{crown} Tagesboss besiegen</span><span>{flag} Level geschafft: +1 (erstes Mal +3)</span><span>{tree} Endlos: +1 je 10 Tiefen</span><span>{chest} Mimic besiegen: 35 %</span><span>{skull} Boss besiegen: 10 %</span><span>{fire} Blutkammer: +1</span><span>{cal} Tägliche Anmeldung</span></div>`);
   const pb = $('pageBody');
   pb.querySelectorAll('[data-spin]').forEach(b => b.onclick = () => slotSpin(b.dataset.spin));
   pb.querySelectorAll('[data-auto]').forEach(b => b.onclick = () => gmAutoStart(b.dataset.auto));

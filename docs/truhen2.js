@@ -3,7 +3,7 @@
    1) Spannung nur, wenn sich's lohnt: die große Öffnungs-Animation kommt nur bei Episch+; Plunder geht schnell.
    2) Massenöffnung: Truhen-Wand, die nacheinander aufspringt – gute Funde leuchten und gehen zuletzt auf;
       danach eine Highlight-Übersicht (nur das Beste groß), statt hunderter Einzel-Animationen.
-   3) Es lohnt sich mehr: Glücks-Garantie (Legendär spätestens alle 40 Truhen, Mythisch alle 300 ab Kapitel 10)
+   3) Es lohnt sich mehr: Glücks-Garantie (Legendär spätestens alle 40 Truhen, Mythisch alle 300 ab Level 10)
       und Truhen-Meisterschaft (+2 % Gold/Edelsteine/Teile je 50 geöffnete Truhen, bis +40 %). */
 const TR2 = { buf: [], mass: false };
 const TR2_PITY_L = 40, TR2_PITY_M = 300;

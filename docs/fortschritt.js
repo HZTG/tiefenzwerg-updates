@@ -1,7 +1,7 @@
 /* ===== Tiefenzwerg 6.0 – langsamere Progression =====
-   Simulation (Bot, 22 Läufe): ab Kapitel ~8 wuchs die Meta-Stärke schneller als die Kapitel –
-   erlittener Schaden pro Kapitel fiel von ~30× auf ~8× Leben. Deshalb:
-   · späte Kapitel ziehen bei Schaden & Leben stärker an
+   Simulation (Bot, 22 Läufe): ab Level ~8 wuchs die Meta-Stärke schneller als die Level –
+   erlittener Schaden pro Level fiel von ~30× auf ~8× Leben. Deshalb:
+   · späte Level ziehen bei Schaden & Leben stärker an
    · weniger Gold (Siegbonus, Münzen), Talente/Waffenstufen teurer, Minenstufen langsamer */
 {
   const _dm = diffMult;
@@ -18,7 +18,7 @@
   addMineXp = function (v) { return _mx(Math.round(v * 0.8)); };
   const _er = endRun;
   endRun = function (win) {
-    const ch = run && run.ch, cut = win && run && !run.endless && !run.daily ? Math.round(100 * ch) : 0; // Siegbonus 250 → 150 pro Kapitel
+    const ch = run && run.ch, cut = win && run && !run.endless && !run.daily ? Math.round(100 * ch) : 0; // Siegbonus 250 → 150 pro Level
     const r = _er.apply(this, arguments);
     if (cut) { save.gold = Math.max(0, save.gold - cut); if (lastReward) lastReward.gold = Math.max(0, lastReward.gold - cut); persist(); }
     return r;

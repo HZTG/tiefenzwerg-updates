@@ -126,7 +126,7 @@ renderChests = function () {
       <span class="small">Runenwalze mit garantierter Waffe:</span>
       <div class="pOdds">${RARITY.map((R, r) => D.odds[r] ? `<span><i style="background:${R.col}"></i>${R.name} ${(D.odds[r] * 100).toFixed(0)} %</span>` : '').join('')}</div>
       <span class="small">+ ${D.rolls - 1} weitere Belohnungen</span>
-      ${lock ? `<button class="btn" disabled>{lock} ab Kapitel ${D.unlock}</button>` : `<button class="btn ${id === 7 ? 'red' : 'gold'}" data-pbuy="${id}" ${save.gems < D.price ? 'disabled' : ''}>{gem} ${fmt(D.price)}</button>`}</div></div>`;
+      ${lock ? `<button class="btn" disabled>{lock} ab Level ${D.unlock}</button>` : `<button class="btn ${id === 7 ? 'red' : 'gold'}" data-pbuy="${id}" ${save.gems < D.price ? 'disabled' : ''}>{gem} ${fmt(D.price)}</button>`}</div></div>`;
   };
   const html = `<div class="sec">{star} Premium-Truhen</div><div class="premGrid">${card(6)}${card(7)}</div>`;
   const first = $('pageBody').querySelector('.sec');
@@ -143,7 +143,7 @@ showChestInfo = function (id) {
   const D = chestDef(id); if (!D.reel) return _t_showChestInfo(id);
   showPanel(`{scroll} ${D.name}`, `<div class="center">${chestCanvas(id, 200, 140)}</div><div class="sec">Runenwalze – Hauptgewinn</div>
     <div class="infoList">${RARITY.map((r, i) => `<div><span style="color:${r.col}">${r.name}</span><i style="width:${D.odds[i] * 100}%;background:${r.col}"></i><b>${D.odds[i] ? (D.odds[i] * 100).toFixed(0) + ' %' : '–'}</b></div>`).join('')}</div>
-    <div class="hint">Alle Waffenarten möglich – auch Kapitel-Waffen. Waffen, die du noch nicht besitzt, sind wahrscheinlicher.</div>`, [{ label: '{check} Verstanden', cls: 'green', fn: () => { hidePanel(); renderPage(); } }]);
+    <div class="hint">Alle Waffenarten möglich – auch Level-Waffen. Waffen, die du noch nicht besitzt, sind wahrscheinlicher.</div>`, [{ label: '{check} Verstanden', cls: 'green', fn: () => { hidePanel(); renderPage(); } }]);
   paintCanvases($('panelBody'));
 };
 /* Endbosse lassen selten Premium-Truhen fallen */

@@ -2,7 +2,7 @@
    Tiefenzwerg v3.0 – Neue Menü-Designs & Überarbeitung der alten
    • Grubenholz bekommt eine echte Holztextur und Messingbeschläge
    • Neue Stile: Walhalls Schildwall, Helnebel, Sternenbrücke, Zwergenstahl
-   • „Kapitelfarben“: das Menü färbt sich passend zum gewählten Kapitel
+   • „Levelfarben“: das Menü färbt sich passend zum gewählten Level
    ===================================================================== */
 THEMES.holz.desc = 'Klassisch: Eichenholz & Messing';
 THEMES.holz.v = { bg1: '#3a2818', bg2: '#1a0f07', bd: '#6b4a2b', bd2: '#c9963e', acc: '#ffcf6b', txt2: '#cdb38c', btn1: '#8a5a2b', btn2: '#5b3a1a', on1: '#7a5226', on2: '#3a2410', glow: '255,200,90', rib1: '#ffd88a', rib2: '#c88a32', ribtxt: '#2a1608' };
@@ -15,10 +15,10 @@ Object.assign(THEMES, {
     v: { bg1: '#1a1a44', bg2: '#06061a', bd: '#4a4a8a', bd2: '#c8b0ff', acc: '#fff0b0', txt2: '#c8c8f0', btn1: '#3a3a7a', btn2: '#14143a', on1: '#5a3a9a', on2: '#281a5a', glow: '200,170,255', rib1: '#fff4c8', rib2: '#b08aff', ribtxt: '#1a0a3a' } },
   stahl: { name: 'Zwergenstahl', desc: 'Gebürsteter Stahl & Nieten',
     v: { bg1: '#3a4048', bg2: '#15181c', bd: '#5a646e', bd2: '#c8d4e0', acc: '#e8f0f8', txt2: '#b8c4d0', btn1: '#58626e', btn2: '#2a3038', on1: '#3a6a8a', on2: '#1a3448', glow: '170,210,240', rib1: '#f0f6fc', rib2: '#8a9aac', ribtxt: '#141a20' } },
-  kapitel: { name: 'Kapitelfarben', desc: 'Passt sich dem gewählten Kapitel an' },
+  kapitel: { name: 'Levelfarben', desc: 'Passt sich dem gewählten Level an' },
 });
 
-/* ---------- Farben aus dem gewählten Kapitel ---------- */
+/* ---------- Farben aus dem gewählten Level ---------- */
 function dsMix(a, b, t) { const p = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)], A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
 function dsChapterVars() {
   const C = CHAPTERS[(typeof selCh === 'number' ? selCh : 1) - 1] || CHAPTERS[0], ac = C.accent, fl = C.floor, wa = C.wall;
@@ -103,7 +103,7 @@ thDeco = function (id, flip) {
   return c.toDataURL();
 };
 
-/* ---------- Stil anwenden (auch Kapitelfarben) ---------- */
+/* ---------- Stil anwenden (auch Levelfarben) ---------- */
 let dsKapKey = '';
 applyTheme = function () {
   const id = THEMES[GFX.theme] ? GFX.theme : 'holz', b = document.body;
@@ -119,7 +119,7 @@ applyTheme = function () {
 };
 const _ds_updateMenu = updateMenu;
 updateMenu = function () { _ds_updateMenu(); if (GFX.theme === 'kapitel' && dsKapKey !== 'kapitel' + selCh) applyTheme(); };
-/* Vorschaukachel für Kapitelfarben */
+/* Vorschaukachel für Levelfarben */
 const _ds_gfxPanelHtml = gfxPanelHtml;
 gfxPanelHtml = function () {
   const html = _ds_gfxPanelHtml(), v = dsChapterVars(), key = 'kapitel' + (selCh || 1);

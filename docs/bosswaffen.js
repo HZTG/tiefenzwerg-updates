@@ -1,7 +1,7 @@
 'use strict';
 /* ================= v3.3: Maulwurf-Varianten, Boss-Waffen, Sets ================= */
 
-/* ---------- Maulwurf-Varianten (Kapitel 2 & 3) ---------- */
+/* ---------- Maulwurf-Varianten (Level 2 & 3) ---------- */
 MOLE_FX[2] = function (e, part) {
   // Kristalle wachsen aus dem Rücken
   for (const [x, y, h, r] of [[-22, -16, 16, -0.7], [-10, -24, 20, -0.3], [-30, -2, 12, -1.1], [-18, 6, 10, -1.6]]) crystalSpike(ctx, x, y, '#9af0ff', h, r);
@@ -41,7 +41,7 @@ MOLE_FX[3].erupt = function (e, rage) {
 };
 
 /* ---------- Boss-Waffen ---------- */
-// [key, Boss (m1–m3 = Maulwurf, sonst Kapitel), Basis, Name, Beschreibung, Farbe, Effekt, Set-Outfit, Set-Name]
+// [key, Boss (m1–m3 = Maulwurf, sonst Level), Basis, Name, Beschreibung, Farbe, Effekt, Set-Outfit, Set-Name]
 const BW_DEF = [
   ['wuehlerklaue', 'm1', 'pick', 'Wühlerklaue', 'Grabkralle des Wühlers – reißt Erdbrocken heraus', '#c89a5a', 'quake', 'miner', 'Tiefengräber'],
   ['glimmzahn', 'm2', 'dagger', 'Glimmzahn', 'Kristallzahn, der in funkelnde Splitter zerspringt', '#8fe8ff', 'shards', 'crystal', 'Kristallherz'],
