@@ -1,16 +1,16 @@
 {
-  "versionCode": 59,
-  "versionName": "4.8",
+  "versionCode": 60,
+  "versionName": "4.9",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5071587,
+  "size": 5084485,
   "date": "2026-12-12",
   "notes": [
-    "Kammer-Szene langsamer mit Sprechblasen, Bodenluke und Impact-Frame beim Zuknallen (antippen zum Überspringen)",
-    "Max packt mit Comic-Einschlag, Nachbildern, Herzchen und Ärger-Zeichen",
-    "Neu: Max reißt Pfeiler aus dem Boden – zuschlagen oder rollen lassen",
-    "Manu ist größer und klatscht dir ab und zu Farbe auf den Bildschirm",
-    "Garderobe mit Tabs: Outfits, Skins und neuem Begleiter-Tab (Grubenkatze, Manu, Mini-Max)",
-    "Statistik: neue Bereiche für Boss, Glücksspiel, Sammlung und mehr"
+    "Neuer Tab: Minispiele (links neben Waffen)",
+    "Erstes Minispiel: Schachtsprung – hüpf aus dem Minenschacht immer höher",
+    "Jede 10. Plattform +50 Gold, jede 20. Plattform 1 Glücksmünze",
+    "Fallen: Bröckel-, Geister- und Schleimplattformen",
+    "Booster: Feder (+5) und Raketen-Lore (+12)",
+    "Weitere Minispiele folgen!"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
