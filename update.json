@@ -1,12 +1,13 @@
 {
-  "versionCode": 66,
-  "versionName": "5.5",
+  "versionCode": 67,
+  "versionName": "5.6",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5111819,
+  "size": 5112375,
   "date": "2026-12-12",
   "notes": [
-    "Tiefton-Atze: Gesicht und Haare wieder wie in Version 5.0",
-    "Haarfarben, Pelz-Zylinder, Fleece, Größe, wehende Haare und Headbangen bleiben erhalten"
+    "Tiefton-Atze: neues, eigenes Fuzz-Bassriff mit treibenden Sechzehnteln beim Jammen im Lager",
+    "Bass jetzt auch auf Handylautsprechern hörbar",
+    "Ton wird schon beim ersten Antippen im Menü aktiviert"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",

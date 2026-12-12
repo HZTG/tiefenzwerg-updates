@@ -386,23 +386,40 @@ function ttJamAudio() {
   if (!ttActive(outfitObj()) || !ttJamOn()) return;
   const idx = Math.floor(time / TT_CYC); if (idx === ttJamIdx) return; ttJamIdx = idx;
   if (!save.sound || typeof actx === 'undefined' || !actx || document.hidden || state !== 'menu' || curTab !== 'home') return;
-  try { ttRiff(TT_P - (((time % TT_P) + TT_P) % TT_P)); } catch (e) { }
+  try { if (actx.state === 'suspended') actx.resume(); ttRiff(TT_P - (((time % TT_P) + TT_P) % TT_P)); } catch (e) { }
 }
-// kleines Funk-Bassriff, synthetisch: Sägezahn durch Tiefpass, gezupfte Hüllkurve
+// eigenes Fuzz-Bassriff: treibende Sechzehntel, verzerrt (Rock-Stil), 4 Takte = 16 Schläge
+let ttFuzzCurve = null;
 function ttRiff(delay) {
-  const E2 = 82.41, G2 = 98, A2 = 110, B2 = 123.47, D3 = 146.83, E3 = 164.81;
-  const seq = [E2, 0, E2, E3, 0, E2, G2, A2, E2, 0, E2, E3, D3, B2, A2, G2, E2, 0, E2, E3, 0, E2, G2, A2, B2, 0, D3, B2, A2, G2, E2, E2];
-  const step = TT_P / 2, t0 = actx.currentTime + Math.max(0.02, delay || 0);
-  const out = actx.createGain(); out.gain.value = 0.11; out.connect(actx.destination);
+  const N = { E2: 82.41, Fs2: 92.5, G2: 98, A2: 110, B2: 123.47, C3: 130.81, D3: 146.83, E3: 164.81 };
+  const bar = s => s.split(' ').map(k => k === '-' ? 0 : N[k]);
+  const seq = [].concat(
+    bar('E2 E2 E3 E2 G2 E2 A2 E2 B2 E2 A2 E2 G2 E2 D3 B2'),
+    bar('E2 E2 E3 E2 G2 E2 A2 E2 B2 E2 A2 E2 G2 E2 D3 B2'),
+    bar('C3 C3 G2 C3 E3 C3 D3 C3 B2 B2 Fs2 B2 D3 B2 A2 G2'),
+    bar('E2 E2 E3 E2 G2 E2 A2 E2 B2 B2 A2 G2 Fs2 G2 A2 B2'));
+  const step = TT_P / 4, t0 = actx.currentTime + Math.max(0.03, delay || 0);
+  if (!ttFuzzCurve) { ttFuzzCurve = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; ttFuzzCurve[i] = Math.tanh(x * 6) * 0.9; } }
+  const out = actx.createGain(); out.gain.value = 0.16; out.connect(actx.destination);
+  const pre = actx.createGain(); pre.gain.value = 1.4;
+  const fuzz = actx.createWaveShaper(); fuzz.curve = ttFuzzCurve; fuzz.oversample = '2x';
+  const tone = actx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 2600; tone.Q.value = 1.2;
+  const mid = actx.createBiquadFilter(); mid.type = 'peaking'; mid.frequency.value = 700; mid.gain.value = 6; mid.Q.value = 1; // hörbar auf Handylautsprechern
+  pre.connect(fuzz); fuzz.connect(tone); tone.connect(mid); mid.connect(out);
   seq.forEach((f, i) => { if (!f) return;
-    const t = t0 + i * step, o = actx.createOscillator(), o2 = actx.createOscillator(), fl = actx.createBiquadFilter(), g = actx.createGain();
-    o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o2.type = 'triangle'; o2.frequency.setValueAtTime(f * 2, t);
-    fl.type = 'lowpass'; fl.Q.value = 7; fl.frequency.setValueAtTime(1400, t); fl.frequency.exponentialRampToValueAtTime(260, t + step * 0.9);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + step * 0.95);
-    o.connect(fl); o2.connect(fl); fl.connect(g); g.connect(out);
-    o.start(t); o2.start(t); o.stop(t + step); o2.stop(t + step);
+    const t = t0 + i * step, acc = i % 4 === 0 ? 1 : 0.8;
+    const o = actx.createOscillator(), o2 = actx.createOscillator(), g = actx.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o2.type = 'square'; o2.frequency.setValueAtTime(f * 2.004, t);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5 * acc, t + 0.006); g.gain.exponentialRampToValueAtTime(0.18 * acc, t + step * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + step * 0.95);
+    o.connect(g); o2.connect(g); g.connect(pre);
+    const sub = actx.createOscillator(), sg = actx.createGain(); sub.type = 'sine'; sub.frequency.setValueAtTime(f, t); // Fundament für Kopfhörer/Boxen
+    sg.gain.setValueAtTime(0.0001, t); sg.gain.exponentialRampToValueAtTime(0.55 * acc, t + 0.006); sg.gain.exponentialRampToValueAtTime(0.0001, t + step * 0.95);
+    sub.connect(sg); sg.connect(out);
+    o.start(t); o2.start(t); sub.start(t); o.stop(t + step); o2.stop(t + step); sub.stop(t + step);
   });
 }
+// Ton schon beim ersten Antippen im Menü freischalten (vorher erst beim Start eines Laufs)
+document.addEventListener('pointerdown', () => { try { initAudio(); } catch (e) { } }, { capture: true, passive: true });
 
 /* ---------- Einhängen ---------- */
 {
