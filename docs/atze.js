@@ -321,19 +321,26 @@ function drawAtze(g, x, y, face, sc, st, V) {
     parts.push(() => { g.moveTo(CXF - 9, -11.4); g.bezierCurveTo(CXF - 10, -20, CXF - 6, -25, CXF + 0.4, -25); g.bezierCurveTo(CXF + 6.8, -25, CXF + 10.2, -20, CXF + 9.2, -11.4);
       g.quadraticCurveTo(CXF + 8.4, -15, CXF + 6.4, -17.4); g.quadraticCurveTo(CXF, -19.6, CXF - 6.4, -17.4); g.quadraticCurveTo(CXF - 8.4, -15, CXF - 9, -11.4); g.closePath(); });
     // [Wurzel x,y, Spitze x,y, Breite, Biegung x,y, Wind]
-    const top = [[-1, -24.6, -7.6, -25.2, 2.5, -0.4, -1.5, 1], [1.6, -24.6, 7.8, -25, 2.5, 0.4, -1.5, 1], [-6.6, -22.6, -10.2, -21.2, 2, -1, -1, 0.9], [7, -22.6, 10.4, -21.2, 2, 1, -1, 0.9], [-7.8, -19.4, -10.4, -15.4, 1.9, -1.1, -0.4, 0.7], [8.2, -19.4, 10.6, -15.4, 1.9, 1.1, -0.4, 0.7], [-8.4, -16, -9.6, -12, 1.5, -0.6, 0, 0.6], [8.6, -16, 9.8, -12, 1.5, 0.6, 0, 0.6]];
+    // [Wurzel x,y, Spitze x,y, Breite, Biegung x,y, Wind]
+    const top = [[-1, -24.6, -7.6, -25.2, 2.3, -0.4, -1.5, 1], [1.6, -24.6, 7.8, -25, 2.3, 0.4, -1.5, 1], [-3.4, -24.2, -9.2, -23.4, 1.7, -0.5, -1.2, 1.1], [4.2, -24.2, 9.8, -23.2, 1.7, 0.5, -1.2, 1.1], [-0.2, -24.9, -4.6, -26, 1.5, -0.4, -0.9, 1.2], [2.6, -24.8, 6.2, -25.8, 1.4, 0.4, -0.9, 1.2],
+      [-6.6, -22.6, -10.2, -21.2, 1.9, -1, -1, 0.9], [7, -22.6, 10.4, -21.2, 1.9, 1, -1, 0.9], [-7.8, -19.4, -10.4, -15.4, 1.7, -1.1, -0.4, 0.7], [8.2, -19.4, 10.6, -15.4, 1.7, 1.1, -0.4, 0.7], [-8.4, -16, -9.6, -12, 1.4, -0.6, 0, 0.6], [8.6, -16, 9.8, -12, 1.4, 0.6, 0, 0.6], [-7.2, -21, -11, -18.4, 1.3, -1, -0.8, 1], [7.6, -21, 11.2, -18.2, 1.3, 1, -0.8, 1]];
     // Stirnsträhnen: von rechts oben schräg nach links unten gekämmt, eine lange fällt bis zur Braue
-    const fr = [[6, -23, -1.4, -17.2, 2.2, -0.8, -1.4, 0.7], [3.4, -23.6, -4.6, -17.4, 2.2, -1, -1.4, 0.8], [0.4, -23.4, -7.6, -16.6, 2.1, -1, -1, 0.9], [8, -21.4, 3, -17.2, 2, -0.4, -1, 0.6], [2, -22, -2.6, -15.2, 1.2, -0.8, -0.6, 1.2], [-3.6, -22.6, -8.6, -14.6, 1.7, -0.8, -0.4, 0.8]];
-    top.forEach((q, i) => { if (fur ? q[1] > -20 : (!under || q[3] > -24)) parts.push(() => { const w = wind(i, q[7]); strand(CXF + q[0], q[1], CXF + q[2] + w, q[3] - Math.abs(w) * 0.25 + (jam ? Math.abs(w) * 0.4 : 0), q[4], q[5] + w * 0.55, q[6] + Math.abs(w) * 0.2); }); if (i < 4 && i % 2 === 0) hl.push([q, i]); });
-    fr.forEach((q, i) => parts.push(() => { const w = wind(i + 9, q[7]); strand(CXF + q[0], q[1], CXF + q[2] + w, q[3] + wind(i + 13, q[7] * 0.4) + (jam ? Math.abs(w) * 0.35 : 0), q[4], q[5] + w * 0.6, q[6]); }));
-    g.strokeStyle = OL; g.lineWidth = 2; for (const p of parts) { g.beginPath(); p(); g.stroke(); }
-    g.fillStyle = DARK ? lin(0, -28, 3, -15, HAIR[2], HAIR[0]) : lin(0, -29, 4, -14, HAIR[0], HAIR[1]); for (const p of parts) { g.beginPath(); p(); g.fill(); }
+    const fr = [[6, -23, -1.4, -17.2, 2, -0.8, -1.4, 0.7], [3.4, -23.6, -4.6, -17.4, 2, -1, -1.4, 0.8], [0.4, -23.4, -7.6, -16.6, 1.9, -1, -1, 0.9], [8, -21.4, 3, -17.2, 1.8, -0.4, -1, 0.6], [2, -22, -2.6, -15.2, 1.1, -0.8, -0.6, 1.2], [-3.6, -22.6, -8.6, -14.6, 1.6, -0.8, -0.4, 0.8], [5, -22.6, 0.4, -15.8, 1.2, -0.6, -0.8, 1.1], [-1.4, -23, -5.6, -15.6, 1.1, -0.7, -0.5, 1]];
+    const G = []; // Strähnen dieses Frames: [rx, ry, tx, ty, w, bx, by]
+    top.forEach((q, i) => { if (fur ? q[1] > -20 : (!under || q[3] > -24)) { const w = wind(i, q[7]); G.push([CXF + q[0], q[1], CXF + q[2] + w, q[3] - Math.abs(w) * 0.25 + (jam ? Math.abs(w) * 0.4 : 0), q[4], q[5] + w * 0.55, q[6] + Math.abs(w) * 0.2]); } });
+    fr.forEach((q, i) => { const w = wind(i + 9, q[7]); G.push([CXF + q[0], q[1], CXF + q[2] + w, q[3] + wind(i + 13, q[7] * 0.4) + (jam ? Math.abs(w) * 0.35 : 0), q[4], q[5] + w * 0.6, q[6]]); });
+    for (const q of G) parts.push(() => strand(...q));
+    g.strokeStyle = OL; g.lineWidth = 2.2; for (const p of parts) { g.beginPath(); p(); g.stroke(); }
+    const HF = DARK ? lin(0, -28, 3, -15, HAIR[2], HAIR[0]) : lin(0, -29, 4, -14, HAIR[0], HAIR[1]);
+    g.fillStyle = HF; g.strokeStyle = HF; g.lineWidth = 0.9; // Füllung + schmaler Rand in Haarfarbe schließt schwarze Lücken zwischen den Strähnen
+    for (const p of parts) { g.beginPath(); p(); g.fill(); g.stroke(); }
     g.save(); g.beginPath(); for (const p of parts) p(); g.clip();
-        g.strokeStyle = 'rgba(120,80,30,.16)'; g.lineWidth = 0.35;
-    fr.forEach((q, i) => { g.beginPath(); g.moveTo(CXF + q[0], q[1] + 0.8); g.quadraticCurveTo(CXF + (q[0] + q[2]) / 2 + q[5], (q[1] + q[3]) / 2 + q[6] + 0.8, CXF + q[2] + 1 + wind(i + 9, q[7]) * 0.8, q[3] - 0.5); g.stroke(); });
-    g.strokeStyle = 'rgba(255,255,240,.5)'; g.lineWidth = 0.5;
-    for (const [q, i] of hl) { const o = wind(i, q[7]); g.beginPath(); g.moveTo(CXF + q[0] * 0.7, q[1] + 1.4); g.quadraticCurveTo(CXF + (q[0] + q[2]) / 2, (q[1] + q[3]) / 2 + 0.6, CXF + q[2] * 0.8 + o * 0.7, q[3] + 1.8); g.stroke(); }
-    for (const [i, q] of fr.entries()) if (i % 2 === 0) { g.beginPath(); g.moveTo(CXF + q[0] - 0.8, q[1] + 0.6); g.quadraticCurveTo(CXF + (q[0] + q[2]) / 2 + q[5], (q[1] + q[3]) / 2 + q[6], CXF + q[2] + 2 + wind(i + 9, q[7]) * 0.7, q[3] - 1.4); g.stroke(); }
+    // jede Strähne bekommt Schatten- und Lichtlinie
+    const along = (q, o, a0, a1) => { const [rx, ry, tx, ty, w, bx, by] = q, dx = tx - rx, dy = ty - ry, L = Math.hypot(dx, dy) || 1, nx = -dy / L * w * o, ny = dx / L * w * o, cx = rx + dx * 0.5 + bx, cy = ry + dy * 0.5 + by;
+      const P = u => [(1 - u) * (1 - u) * rx + 2 * (1 - u) * u * cx + u * u * tx + nx * (1 - u * 0.6), (1 - u) * (1 - u) * ry + 2 * (1 - u) * u * cy + u * u * ty + ny * (1 - u * 0.6)];
+      g.beginPath(); const p0 = P(a0); g.moveTo(p0[0], p0[1]); for (let k = 1; k <= 6; k++) { const p = P(a0 + (a1 - a0) * k / 6); g.lineTo(p[0], p[1]); } g.stroke(); };
+    g.strokeStyle = DARK ? 'rgba(40,24,10,.3)' : 'rgba(150,104,40,.3)'; g.lineWidth = 0.32; for (const q of G) along(q, 0.42, 0.08, 0.9);
+    g.strokeStyle = 'rgba(255,255,245,.42)'; g.lineWidth = 0.32; G.forEach((q, i) => { if (i % 2 === 0) along(q, -0.25, 0.15, 0.7); });
     g.restore();
     // abstehende, feine Härchen
     g.strokeStyle = HC === 9 ? HAIR[0] : HAIR[1]; g.lineWidth = 0.3; g.globalAlpha = 0.6;

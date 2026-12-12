@@ -1,12 +1,11 @@
 {
-  "versionCode": 63,
-  "versionName": "5.2",
+  "versionCode": 64,
+  "versionName": "5.3",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5113159,
+  "size": 5113502,
   "date": "2026-12-12",
   "notes": [
-    "Tiefton-Atze: natürlichere, weich fallende Haare statt eckiger Spitzen",
-    "Atze: nur noch Bärtchen unter der Lippe plus Schnurrbart"
+    "Tiefton-Atze: strähnigere Haare mit Licht- und Schattenlinien, keine schwarzen Lücken mehr"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
