@@ -1180,3 +1180,6 @@ body.themed .navbar button.on::after{bottom:.2rem;left:34%;right:34%;height:2px}
 .navbar button{border-radius:.42rem}
 .navbar button.mid{border-radius:.55rem}
 .navbar button.mid::before{border-radius:.75rem}
+.navbar button span img.navIc{height:1.85rem;width:1.85rem;filter:drop-shadow(0 .1rem .12rem rgba(0,0,0,.6))}
+.navbar button.on span img.navIc{filter:drop-shadow(0 0 .3rem rgba(255,200,90,.8))}
+.navbar button.mid span img.navIc{height:2.5rem;width:2.5rem;filter:drop-shadow(0 0 .35rem rgba(255,170,60,.9))}

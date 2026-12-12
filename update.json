@@ -1,13 +1,12 @@
 {
-  "versionCode": 53,
-  "versionName": "4.3",
+  "versionCode": 54,
+  "versionName": "4.4",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5003396,
+  "size": 5007186,
   "date": "2026-12-12",
   "notes": [
-    "Kukus Haare: natürlicher Wolfcut aus einzelnen Strähnen, Vorhang-Pony mit Schwung und Tiefe, Haare wehen leicht",
-    "Runenkarten ragen auf schmalen Handys / großer Schrift nicht mehr aus dem Rahmen",
-    "Leiste unten: quadratische Knöpfe, größere Symbole"
+    "Neue, detailreichere Icons in der Leiste unten",
+    "Kukus Pony: weniger, schmaler, sitzt tiefer, dezenter – mit kleinem Herz aus Stirn (Test)"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
