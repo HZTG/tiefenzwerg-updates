@@ -1,12 +1,12 @@
 {
-  "versionCode": 51,
-  "versionName": "4.1",
+  "versionCode": 52,
+  "versionName": "4.2",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5001762,
+  "size": 5002384,
   "date": "2026-12-12",
   "notes": [
-    "Kukus Frisur neu nach ihrem Bild: Mittelscheitel mit Herz im Pony, ruhig und mittellang",
-    "Haare detaillierter (Strähnen, Schatten, Glanz), Spitzen wehen weiter leicht, Herz-Antenne entfernt"
+    "Kukus Frisur wie auf ihrem Bild: Pony aus einem Stück mit Herz aus Stirn in der Mitte",
+    "Schwingen an den Schläfen, ruhige mittellange Mähne, braun und weiter leicht animiert"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
