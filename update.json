@@ -1,12 +1,12 @@
 {
-  "versionCode": 54,
-  "versionName": "4.4",
+  "versionCode": 55,
+  "versionName": "4.5",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5007186,
+  "size": 5009214,
   "date": "2026-12-12",
   "notes": [
-    "Neue, detailreichere Icons in der Leiste unten",
-    "Kukus Pony: weniger, schmaler, sitzt tiefer, dezenter – mit kleinem Herz aus Stirn (Test)"
+    "Kukus Herz-Juwel im Pony: glüht bei jedem Kill auf",
+    "Im Bifröst verwandelt sich Svea ins strahlende Kampfgewand – Juwel leuchtet im Regenbogen"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",

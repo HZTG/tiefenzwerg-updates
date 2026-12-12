@@ -13,7 +13,9 @@ function drawSvea(g, x, y, face, sc, st) {
   st = st || {};
   const t = st.t || 0, mv = !!st.moving, walk = mv ? Math.sin(t * 14) : 0;
   const SKIN = '#f8e2cf', SKIN2 = '#e8c4a8', HB = '#3a2216', HD = '#22130b', HL = '#6a432a';
-  const DRESS = '#8a5a32', DRESS2 = '#5e3a1e', CORSET = '#3a2214', BLOUSE = '#fbf8f1', BL2 = '#ddd6ca', BOOT = '#3a2414', WINE = '#7a1430';
+  const BAT = !!st.battle, bt = st.bt == null ? 9 : st.bt; // v4.5: Bifröst-Kampfgewand
+  const DRESS = '#8a5a32', DRESS2 = '#5e3a1e', CORSET = BAT ? '#6a7890' : '#3a2214', COR1 = BAT ? '#f2f6fa' : '#4a2c1a', BLOUSE = '#fbf8f1', BL2 = '#ddd6ca', BOOT = '#3a2414', WINE = BAT ? '#ff4a8a' : '#7a1430';
+  const RB = (o) => { const gr = g.createLinearGradient(-16, 0, 16, 0); for (let i = 0; i <= 6; i++) gr.addColorStop(i / 6, `hsl(${(i * 60 + t * 120 + (o || 0)) % 360},100%,62%)`); return gr; };
   const lin = (x0, y0, x1, y1, a, b) => { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, a); gr.addColorStop(1, b); return gr; };
   g.save(); g.translate(x, y); g.scale(face * sc, sc);
   g.lineJoin = 'round'; g.lineCap = 'round'; g.lineWidth = 1.3;
@@ -25,7 +27,15 @@ function drawSvea(g, x, y, face, sc, st) {
   if (typeof glowSpr === 'function') { g.globalAlpha = 0.35 + Math.sin(t * 2.2) * 0.08; g.drawImage(glowSpr('#ff4a7a'), -24, -34, 48, 48); g.globalAlpha = 1; }
   const NS = sfx_on ? 6 : 3;
   for (let i = 0; i < NS; i++) { const a = t * 0.9 + i * TAU / NS, back = Math.sin(a) < 0; if (!back) continue;
-    star(Math.cos(a) * 19, -8 + Math.sin(a) * 7, 2.2 + Math.sin(t * 4 + i) * 0.5, t * 2 + i, i % 2 ? '#ffd86a' : '#ff6a9a', 0.75); }
+    star(Math.cos(a) * 19, -8 + Math.sin(a) * 7, 2.2 + Math.sin(t * 4 + i) * 0.5, t * 2 + i, BAT ? `hsl(${(i * 60 + t * 120) % 360},100%,65%)` : i % 2 ? '#ffd86a' : '#ff6a9a', 0.75); }
+  if (BAT) { // strahlende Regenbogen-Strahlen hinter Svea + Verwandlungsblitz
+    for (let i = 0; i < 10; i++) { const a = t * 0.7 + i * TAU / 10, L = 30 + Math.sin(t * 3 + i) * 4;
+      const gr = g.createRadialGradient(0, -6, 2, 0, -6, L); gr.addColorStop(0, `hsla(${(i * 36 + t * 90) % 360},100%,70%,.4)`); gr.addColorStop(1, `hsla(${(i * 36 + t * 90) % 360},100%,70%,0)`);
+      g.beginPath(); g.moveTo(0, -6); g.lineTo(Math.cos(a - 0.055) * L, -6 + Math.sin(a - 0.055) * L); g.lineTo(Math.cos(a + 0.055) * L, -6 + Math.sin(a + 0.055) * L); g.closePath();
+      g.fillStyle = gr; g.fill(); }
+    if (typeof glowSpr === 'function') { g.globalAlpha = 0.45; g.drawImage(glowSpr('#ffffff'), -30, -40, 60, 60); g.globalAlpha = 1; }
+    if (bt < 0.7) { const k = 1 - bt / 0.7; g.fillStyle = `rgba(255,255,255,${k * 0.85})`; g.beginPath(); g.arc(0, -6, 8 + bt * 60, 0, TAU); g.fill(); }
+  }
   g.restore();
   const bob = mv ? -Math.abs(walk) * 1.3 : Math.sin(t * 2.5) * 0.5, sway = mv ? walk * 1.2 : Math.sin(t * 1.6) * 0.4;
 
@@ -76,6 +86,7 @@ function drawSvea(g, x, y, face, sc, st) {
     rr(g, bx, 12.4 + ly, 7.8, 5.6, 2.4); fs(g, lin(0, 12.4 + ly, 0, 18 + ly, '#5a3a22', BOOT), OL);
     g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(bx + 0.6, 16.3 + ly, 6.6, 1.3);
     g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(bx + 1.4, 14.6 + ly, 2.6, 1.1);
+    if (BAT) { rr(g, bx + 0.6, 12 + ly, 6.6, 2.8, 1); g.lineWidth = 0.9; fs(g, lin(0, 12 + ly, 0, 15 + ly, '#f2f6fa', '#7a889c'), OL); g.fillStyle = '#ffe08a'; circ(g, bx + 3.9, 13.4 + ly, 0.5); g.lineWidth = 1.3; }
   }
   g.translate(0, bob);
 
@@ -91,12 +102,20 @@ function drawSvea(g, x, y, face, sc, st) {
   g.quadraticCurveTo(-10 + sway, 13.4, -5 + sway, 12.3); g.quadraticCurveTo(0 + sway, 13.6, 5 + sway, 12.3); g.quadraticCurveTo(10 + sway, 13.4, 14.8 + sway, 12);
   g.quadraticCurveTo(14.6, 8, 11.8, 3.6); g.closePath();
   fs(g, lin(0, 4, 0, 13, DRESS, DRESS2), OL);
+  if (BAT) { // Rüstungsschöße: drei Stahlplatten hängen über dem Kleid
+    for (const [px, rot] of [[-7.4, 0.12], [0.6, 0], [8.6, -0.12]]) { g.save(); g.translate(px + sway * 0.5, 7.6); g.rotate(rot + sway * 0.03);
+      g.beginPath(); g.moveTo(-3.6, 0); g.lineTo(3.6, 0); g.lineTo(3.2, 4.6); g.quadraticCurveTo(0, 6, -3.2, 4.6); g.closePath(); g.lineWidth = 1.1; fs(g, lin(0, 0, 0, 6, '#f2f6fa', '#7a889c'), OL);
+      g.strokeStyle = RB(px * 10); g.lineWidth = 0.6; g.beginPath(); g.moveTo(-2.8, 4.1); g.quadraticCurveTo(0, 5.2, 2.8, 4.1); g.stroke();
+      g.fillStyle = '#ffe08a'; circ(g, -2.4, 1, 0.45); circ(g, 2.4, 1, 0.45); g.restore(); }
+    g.lineWidth = 1.3; }
   g.strokeStyle = 'rgba(40,20,8,.45)'; g.lineWidth = 0.8; for (const xx of [-7, 0, 7]) { g.beginPath(); g.moveTo(xx, 7.6); g.quadraticCurveTo(xx + 0.6 + sway * 0.5, 11, xx + sway, 12.6); g.stroke(); } g.lineWidth = 1.3;
 
   // hinterer Arm (Puffärmel der Bluse)
   g.beginPath(); g.ellipse(-11, 0.5 + walk * 1.5, 4.8, 5.4, 0, 0, TAU); fs(g, lin(0, -5, 0, 6, BLOUSE, BL2), OL);
   rr(g, -14, 4 + walk * 1.5, 6, 1.8, 0.8); fs(g, DRESS2, OL);
   g.beginPath(); g.arc(-12, 6.6 + walk * 1.5, 2.6, 0, TAU); fs(g, SKIN, OL);
+  if (BAT) { g.beginPath(); g.ellipse(-11, -2.6 + walk * 1.5, 5.4, 3.6, -0.15, Math.PI, TAU); g.closePath(); fs(g, lin(0, -6, 0, -2, '#f4f8fc', '#8a98ac'), OL);
+    g.strokeStyle = RB(); g.lineWidth = 0.8; g.beginPath(); g.ellipse(-11, -2.6 + walk * 1.5, 4.4, 2.6, -0.15, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); g.lineWidth = 1.3; }
 
   // Mieder des Kleides
   g.beginPath(); g.ellipse(0, 0.5, 11.2, 7.6, 0, 0, TAU); fs(g, lin(0, -7, 0, 8, DRESS, DRESS2), OL);
@@ -107,7 +126,8 @@ function drawSvea(g, x, y, face, sc, st) {
   g.lineWidth = 1.3;
   // dunkelbraunes Korsett mit Schnürung
   g.beginPath(); g.moveTo(-8.8, 2.8); g.quadraticCurveTo(1, 4.2, 10, 2.8); g.lineTo(10.6, 6.6); g.lineTo(1, 8.2); g.lineTo(-9.4, 6.6); g.closePath();
-  fs(g, lin(0, 3, 0, 8, '#4a2c1a', CORSET), OL);
+  fs(g, lin(0, 3, 0, 8, COR1, CORSET), OL);
+  if (BAT) { g.save(); g.translate(1, 5.4); g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 0.9 : 2.1; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fillStyle = RB(40); g.fill(); g.lineWidth = 0.5; g.strokeStyle = OL; g.stroke(); g.restore(); g.lineWidth = 1.3; }
   g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 0.8; ln(g, -5, 4.3, -5.4, 6.8); ln(g, 7, 4.3, 7.3, 6.8);
   g.strokeStyle = '#e8d6b0'; g.lineWidth = 0.55;
   for (let i = 0; i < 3; i++) { const yy = 4.3 + i * 1.1; ln(g, -0.2, yy, 2.2, yy + 1.1); ln(g, 2.2, yy, -0.2, yy + 1.1); }
@@ -225,10 +245,22 @@ function drawSvea(g, x, y, face, sc, st) {
         g.strokeStyle = `rgba(34,19,11,${al})`; g.lineWidth = 0.5;
         g.beginPath(); g.moveTo(X(s, x1), y1); g.bezierCurveTo(X(s, c1x), c1y, X(s, c2x), c2y, X(s, x2), y2); g.stroke(); } }
     g.strokeStyle = 'rgba(34,19,11,.35)'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(c, -24); g.lineTo(c, -23.1); g.stroke(); // feiner Scheitel
-    // kleines Herz aus Stirn im Pony (Spitze öffnet sich zur Stirn)
-    { const hb = (sd) => { g.bezierCurveTo(X(sd, 1.4), -19.9, X(sd, 3), -20.9, X(sd, 2.5), -22.2); g.bezierCurveTo(X(sd, 2), -23.2, X(sd, 0.6), -23.1, c, -22.1); };
-      g.beginPath(); g.moveTo(c, -19); hb(1); g.bezierCurveTo(X(-1, 0.6), -23.1, X(-1, 2), -23.2, X(-1, 2.5), -22.2); g.bezierCurveTo(X(-1, 3), -20.9, X(-1, 1.4), -19.9, c, -19); g.closePath();
-      g.fillStyle = SKIN; g.fill(); g.strokeStyle = OL; g.lineWidth = 0.7; g.stroke(); }
+    // v4.5: Herz-Juwel im Pony – glüht bei Kills auf, im Bifröst leuchtet es im Regenbogen
+    { const hb = () => { g.beginPath(); g.moveTo(c, -19); g.bezierCurveTo(X(1, 1.4), -19.9, X(1, 3), -20.9, X(1, 2.5), -22.2); g.bezierCurveTo(X(1, 2), -23.2, X(1, 0.6), -23.1, c, -22.1);
+        g.bezierCurveTo(X(-1, 0.6), -23.1, X(-1, 2), -23.2, X(-1, 2.5), -22.2); g.bezierCurveTo(X(-1, 3), -20.9, X(-1, 1.4), -19.9, c, -19); g.closePath(); };
+      const gl = Math.min(1.6, (st.glow || 0)) + (BAT ? 0.8 : 0), pulse = 0.5 + Math.sin(t * 3) * 0.5;
+      g.save(); g.globalCompositeOperation = 'lighter'; // Leuchten
+      const R0 = 3 + gl * 3 + pulse * 0.6, grd = g.createRadialGradient(c, -21, 0.5, c, -21, R0);
+      grd.addColorStop(0, BAT ? `hsla(${(t * 160) % 360},100%,70%,${0.55 + pulse * 0.2})` : `rgba(255,90,140,${0.18 + gl * 0.4})`); grd.addColorStop(1, 'rgba(255,90,140,0)');
+      g.fillStyle = grd; g.beginPath(); g.arc(c, -21, R0, 0, TAU); g.fill(); g.restore();
+      hb(); if (BAT) { const gr = g.createLinearGradient(c - 3, -23, c + 3, -19); for (let i = 0; i <= 6; i++) gr.addColorStop(i / 6, `hsl(${(i * 60 + t * 160) % 360},100%,62%)`); g.fillStyle = gr; }
+      else { const gr = g.createLinearGradient(c, -23.2, c, -19); gr.addColorStop(0, gl > 0.2 ? '#ff9ac0' : '#ff5a8a'); gr.addColorStop(1, '#8a0a34'); g.fillStyle = gr; }
+      g.fill(); g.strokeStyle = OL; g.lineWidth = 0.6; g.stroke();
+      g.save(); hb(); g.clip(); g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 0.3; // Facetten
+      g.beginPath(); g.moveTo(c, -22.1); g.lineTo(c, -19); g.moveTo(X(-1, 2.6), -21.6); g.lineTo(c, -20.6); g.lineTo(X(1, 2.6), -21.6); g.stroke();
+      g.fillStyle = `rgba(255,255,255,${0.6 + gl * 0.2})`; ell(g, X(-1, 1.3), -22, 0.6, 0.4); g.restore();
+      if (gl > 0.3 || BAT) { g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = BAT ? `hsla(${(t * 200) % 360},100%,80%,.8)` : `rgba(255,200,220,${Math.min(0.8, gl * 0.5)})`; g.lineWidth = 0.35; // Funkeln
+        const f = 1.4 + Math.sin(t * 9) * 0.5; ln(g, c - f * 1.6, -21, c + f * 1.6, -21); ln(g, c, -21 - f * 1.6, c, -21 + f * 1.6); g.restore(); } }
     g.restore();
     for (const [x1, y1, x2, y2, bx] of sl) { g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo((x1 + x2) / 2 + bx, (y1 + y2) / 2, x2, y2); g.stroke(); }
     g.save(); g.translate(c, PY); g.scale(PW, 1); g.translate(-c, 0);
@@ -260,13 +292,15 @@ function drawSvea(g, x, y, face, sc, st) {
   if (!(st.throwing > 0) && st.weapon) { g.save(); g.translate(7, 2); g.rotate(-0.1); g.scale(0.8, 0.8); drawWeaponShape(g, st.weapon, st.metal || '#cfd6dc', st.elem ? ELEM[st.elem].col : null); g.restore(); }
   g.beginPath(); g.ellipse(2.6, 0, 5, 4.2, 0, 0, TAU); g.lineWidth = 1.3; fs(g, lin(0, -4.6, 0, 4.6, BLOUSE, BL2), OL);
   g.strokeStyle = BL2; g.lineWidth = 0.6; ln(g, 0.5, -3.6, 0.2, 3.8); ln(g, 3, -4.4, 3, 4.4); g.lineWidth = 1.3;
+  if (BAT) { g.beginPath(); g.ellipse(2.4, -2.2, 5.6, 3.6, 0.1, Math.PI, TAU); g.closePath(); fs(g, lin(0, -6, 0, -2, '#f4f8fc', '#8a98ac'), OL);
+    g.strokeStyle = RB(90); g.lineWidth = 0.8; g.beginPath(); g.ellipse(2.4, -2.2, 4.6, 2.6, 0.1, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); g.fillStyle = '#ffe08a'; circ(g, 2.4, -4.6, 0.8); g.lineWidth = 1.3; }
   rr(g, 5.6, -2.4, 1.8, 4.8, 0.7); fs(g, DRESS2, OL);
   g.beginPath(); g.arc(7.6, 1, 2.8, 0, TAU); fs(g, SKIN, OL);
   g.restore();
   // Sternaura vorne
   g.save(); g.globalCompositeOperation = 'lighter';
   for (let i = 0; i < NS; i++) { const a = t * 0.9 + i * TAU / NS; if (Math.sin(a) < 0) continue;
-    star(Math.cos(a) * 19, -8 + Math.sin(a) * 7, 2.4 + Math.sin(t * 4 + i) * 0.5, t * 2 + i, i % 2 ? '#ffd86a' : '#ff6a9a', 0.9); }
+    star(Math.cos(a) * 19, -8 + Math.sin(a) * 7, 2.4 + Math.sin(t * 4 + i) * 0.5, t * 2 + i, BAT ? `hsl(${(i * 60 + t * 120) % 360},100%,65%)` : i % 2 ? '#ffd86a' : '#ff6a9a', 0.9); }
   if (sfx_on) for (let i = 0; i < 3; i++) { const ph = (t * 0.6 + i / 3) % 1; star(-12 + i * 12 + Math.sin(t + i) * 3, 10 - ph * 34, 1.3, ph * 6, '#fff0f6', Math.sin(ph * Math.PI) * 0.8); }
   g.restore();
   g.restore();
@@ -278,6 +312,8 @@ function drawSvea(g, x, y, face, sc, st) {
   drawDwarf = function (g, x, y, face, sc, o, st) {
     if (!svActive(o)) return _dd(g, x, y, face, sc, o, st);
     const s = Object.assign({}, st || {}); if (!s.t) s.t = time;
+    const inRun = typeof run !== 'undefined' && run && (state === 'play' || state === 'pause' || state === 'levelup');
+    if (inRun) { s.glow = svGlowNow(); if (run.buff && run.buff.bif) { s.battle = true; s.bt = time - (run.buff.bifT || 0); } }
     drawSvea(g, x, y, face, sc, s);
   };
 }
@@ -331,4 +367,22 @@ function svPush(tries = 0) {
     if (r && r.ok && !r.skip && save.rl) { save.rl.subOut = out; persist(); }
     return r;
   };
+}
+
+/* ---------- v4.5: Juwel glüht bei Kills, Bifröst verwandelt Svea ---------- */
+let svGlowV = 0, svGlowT = 0;
+function svGlowNow() { return svGlowV * Math.exp(-(time - svGlowT) * 1.6); }
+{
+  const _ke = killEnemy;
+  killEnemy = function (e) { const r = _ke.apply(this, arguments); svGlowV = Math.min(1.6, svGlowNow() + 0.4); svGlowT = time; return r; };
+  if (typeof bifrostHit === 'function') {
+    const _bh = bifrostHit;
+    bifrostHit = function () {
+      const r = _bh.apply(this, arguments);
+      if (run && run.buff) { run.buff.bif = true; run.buff.bifT = time;
+        if (svActive(outfitObj())) { toast('{star} Svea erstrahlt im Bifröst-Kampfgewand!', '#ffb0e0');
+          for (let i = 0; i < 40; i++) { const a = rand(0, TAU), v = rand(60, 220); parts.push({ x: p.x, y: p.y - 14, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.9, max: 0.9, col: pick(RAINBOW6), size: rand(2, 3.5) }); } } }
+      return r;
+    };
+  }
 }
