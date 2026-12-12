@@ -1,11 +1,14 @@
 {
-  "versionCode": 56,
-  "versionName": "4.5.1",
+  "versionCode": 57,
+  "versionName": "4.6",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5009223,
+  "size": 5016353,
   "date": "2026-12-12",
   "notes": [
-    "Bifröst: statt Kampfkleid jetzt Rüstungsteile am Kleid – Brustplatte, Schulterplatten, Rüstungsschöße, Beinschienen mit Regenbogenkanten"
+    "Glücksautomaten aufpoliert: Lichterkette, Glasglanz, Bewegungsunschärfe, leuchtende Gewinnsymbole",
+    "Münz- & Juwelenregen bei Gewinnen, JACKPOT-Banner in Regenbogenfarben",
+    "Neu: Glücksrad-Bonus alle 12 Drehs (Gold, Juwelen, Runen, Teile, Glücksmünzen, Truhe)",
+    "Neu: Verlauf der letzten Drehs & Statistik je Automat"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",

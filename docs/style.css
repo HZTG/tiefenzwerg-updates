@@ -1183,3 +1183,69 @@ body.themed .navbar button.on::after{bottom:.2rem;left:34%;right:34%;height:2px}
 .navbar button span img.navIc{height:1.85rem;width:1.85rem;filter:drop-shadow(0 .1rem .12rem rgba(0,0,0,.6))}
 .navbar button.on span img.navIc{filter:drop-shadow(0 0 .3rem rgba(255,200,90,.8))}
 .navbar button.mid span img.navIc{height:2.5rem;width:2.5rem;filter:drop-shadow(0 0 .35rem rgba(255,170,60,.9))}
+/* ===== v4.6 Glücksautomaten: Lichter, Glas, Unschärfe, Jubel, Statistik, Glücksrad ===== */
+.slotMachine .smWindow{padding:.6rem;background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--md,#1a0e06) 60%,#000),#0c0603)}
+.smLights{position:absolute;inset:.05rem;pointer-events:none;z-index:3}
+.smLights i{position:absolute;width:.42rem;height:.42rem;border-radius:50%;transform:translate(-50%,-50%);
+  background:radial-gradient(circle at 35% 35%,#fff,var(--mc,#ffd84a) 55%,color-mix(in srgb,var(--mc,#ffd84a) 50%,#000));
+  box-shadow:0 0 .3rem var(--mc,#ffd84a);opacity:.35;animation:amChase 1.6s linear infinite;animation-delay:calc(var(--d) * -0.053s)}
+@keyframes amChase{0%,100%{opacity:.3;box-shadow:0 0 .15rem var(--mc,#ffd84a)}12%{opacity:1;box-shadow:0 0 .55rem var(--mc,#ffd84a),0 0 .2rem #fff}30%{opacity:.35}}
+.slotMachine.busy .smLights i{animation-duration:.55s;animation-delay:calc(var(--d) * -0.018s)}
+.slotMachine.win .smLights i{animation:amBlink .35s steps(2) 8;opacity:1}
+@keyframes amBlink{0%{opacity:1;filter:brightness(1.4)}100%{opacity:.25;filter:none}}
+.slotMachine.jack .smLights i{animation:amRainbow 1s linear infinite;animation-delay:calc(var(--d) * -0.033s);opacity:1}
+@keyframes amRainbow{0%{background:#ff4a4a;box-shadow:0 0 .6rem #ff4a4a}20%{background:#ffd84a;box-shadow:0 0 .6rem #ffd84a}40%{background:#5aff6a;box-shadow:0 0 .6rem #5aff6a}60%{background:#4ad8ff;box-shadow:0 0 .6rem #4ad8ff}80%{background:#c84aff;box-shadow:0 0 .6rem #c84aff}100%{background:#ff4a4a;box-shadow:0 0 .6rem #ff4a4a}}
+.smGlass{position:absolute;inset:.6rem;border-radius:.45rem;pointer-events:none;z-index:2;overflow:hidden;
+  background:linear-gradient(115deg,rgba(255,255,255,.2) 0,rgba(255,255,255,.06) 18%,transparent 19%,transparent 62%,rgba(255,255,255,.07) 63%,transparent 70%)}
+.smGlass::after{content:'';position:absolute;top:0;bottom:0;width:30%;left:-40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);animation:amSheen 5s ease-in-out infinite}
+@keyframes amSheen{0%,70%{left:-40%}100%{left:120%}}
+.slotMachine .smShade{inset:.6rem}
+.reel.spin .strip{filter:blur(1.6px) brightness(1.05)}
+.reel.spin .cell img{transform:scaleY(1.25)}
+.reel .cell.hit{position:relative}
+.reel .cell.hit::before{content:'';position:absolute;inset:.25rem;border-radius:.6rem;background:radial-gradient(circle,color-mix(in srgb,var(--mc,#ffd84a) 55%,transparent),transparent 70%);animation:amHit 1s ease-in-out infinite}
+.reel .cell.hit img{position:relative;animation:amHitImg 1s ease-in-out infinite;filter:drop-shadow(0 0 .35rem var(--mc,#ffd84a)) drop-shadow(0 .15rem .1rem rgba(0,0,0,.35))}
+@keyframes amHit{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes amHitImg{0%,100%{transform:scale(1)}50%{transform:scale(1.12) rotate(-3deg)}}
+.smEmblem{position:absolute;left:50%;top:-1.55rem;transform:translateX(-50%);width:2.4rem;height:2.4rem;border-radius:50%;z-index:2;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--md,#2a1608) 70%,#666),var(--md,#2a1608));border:2.5px solid var(--mc,#c9a24a);box-shadow:0 0 .7rem color-mix(in srgb,var(--mc) 60%,transparent),0 .2rem .4rem #000}
+.smEmblem img.sym{width:1.8rem;height:1.8rem;animation:amFloat 3s ease-in-out infinite}
+@keyframes amFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-.12rem)}}
+.slotMachine{margin-top:1.4rem}
+.slotMachine.busy .smEmblem{animation:amPulse .5s ease-in-out infinite}
+@keyframes amPulse{50%{box-shadow:0 0 1.3rem var(--mc),0 .2rem .4rem #000}}
+/* Jubel */
+.amFx{position:absolute;inset:0;pointer-events:none;z-index:20;overflow:visible}
+.amCoin{position:absolute;left:50%;top:42%;width:1.7rem;height:1.7rem;margin:-.85rem;opacity:0;animation:amBurst 1.5s cubic-bezier(.2,.7,.4,1) forwards;filter:drop-shadow(0 0 .3rem rgba(255,220,100,.7))}
+@keyframes amBurst{0%{opacity:0;transform:translate(0,0) scale(.3) rotate(0)}10%{opacity:1}55%{transform:translate(var(--x),var(--y)) scale(1) rotate(calc(var(--r) * .6))}100%{opacity:0;transform:translate(calc(var(--x) * 1.15),calc(var(--y) + 260px)) scale(.8) rotate(var(--r))}}
+.amBanner{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(0);white-space:nowrap;font-weight:900;font-size:1.6rem;letter-spacing:.08rem;color:#fff3b0;
+  text-shadow:0 .15rem 0 #7a4a10,0 0 .8rem #ffb02a,0 0 1.6rem #ff7a2a;animation:amBanner 2s ease-out forwards}
+.amBanner.jack{font-size:2.3rem;background:linear-gradient(90deg,#ff4a4a,#ffd84a,#5aff6a,#4ad8ff,#c84aff,#ff4a4a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:none;filter:drop-shadow(0 .15rem 0 #2a1608) drop-shadow(0 0 .7rem rgba(255,255,255,.6));animation:amBanner 3s ease-out forwards,amRbText .8s linear infinite}
+@keyframes amBanner{0%{transform:translate(-50%,-50%) scale(0) rotate(-8deg)}15%{transform:translate(-50%,-50%) scale(1.25) rotate(3deg)}25%{transform:translate(-50%,-50%) scale(1) rotate(0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
+@keyframes amRbText{to{background-position:200% 0}}
+/* Glücksrad-Leiste */
+.amWheelBar{display:flex;align-items:center;gap:.5rem;margin:.45rem 0 .2rem;padding:.35rem .5rem;border-radius:.6rem;background:rgba(0,0,0,.35);border:1.5px solid color-mix(in srgb,var(--mc) 50%,#3a2410)}
+.amWheelBar .grow{flex:1;min-width:0;line-height:1.15}
+.amWheelBar b{color:#ffe8a8}.amWheelBar small{font-size:.62rem;opacity:.85}
+.amWheelBar .pbar{display:block;height:.45rem;margin-top:.2rem}
+.amWheelBar .pbar i{background:linear-gradient(90deg,#c84aff,#ff7ab0,#ffd84a)}
+.amWheelIc{width:2.4rem;height:2.4rem;flex:none;animation:amSlowSpin 12s linear infinite}
+.amWheelBar.ready{border-color:#ffd84a;box-shadow:0 0 .8rem rgba(255,216,74,.5);animation:breathe 1.4s ease-in-out infinite}
+.amWheelBar.ready .amWheelIc{animation-duration:2s}
+@keyframes amSlowSpin{to{transform:rotate(360deg)}}
+.amWheelMsg{margin-top:.5rem;min-height:1.6rem;font-size:.95rem}
+/* Verlauf & Statistik */
+.amPanel{margin:.6rem auto 0;padding:.45rem .55rem;border-radius:.7rem;background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.2));border:1.5px solid color-mix(in srgb,var(--mc) 40%,#3a2410)}
+.amHist small,.amStats small{display:block;font-size:.58rem;opacity:.75}
+.amHRow{display:flex;gap:.25rem;flex-wrap:wrap;margin:.2rem 0 .4rem;align-items:center}
+.amH{width:1.9rem;height:1.9rem;border-radius:.4rem;display:flex;align-items:center;justify-content:center;background:#1a0e06;border:1.5px solid #4a3420;opacity:.55}
+.amH img.sym{width:1.5rem;height:1.5rem}
+.amH.hWin{opacity:1;border-color:#9be070}
+.amH.hBig{opacity:1;border-color:#ffd84a;box-shadow:0 0 .45rem rgba(255,216,74,.6)}
+.amH:first-child{outline:2px solid color-mix(in srgb,var(--mc) 70%,transparent);outline-offset:1px}
+.amStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem;text-align:center}
+.amStats span{padding:.25rem .1rem;border-radius:.45rem;background:rgba(0,0,0,.3)}
+.amStats b{font-size:.95rem;color:#ffe8a8}
+.slotMachine .smPlaque{padding-top:.6rem}
+.slotMachine .smEmblem{top:-1.95rem}
