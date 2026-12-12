@@ -395,6 +395,7 @@ function drawWeaponShape(g, type, metal, elemCol) {
 
 /* ---------------- Zwerg ---------------- */
 function drawDwarf(g, x, y, face, sc, o, st) {
+  if (o && o.fem && typeof femDraw === 'function' && femDraw(g, x, y, face, sc, o, st)) return; // v6.3: Zwerginnen im Svea-Stil
   st = st || {};
   const t = st.t || 0, mv = !!st.moving, walk = mv ? Math.sin(t * 14) : 0;
   g.save(); g.translate(x, y); g.scale(face * sc, sc);

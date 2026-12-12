@@ -74,10 +74,10 @@ function bifHairWisps(g, t, pts) { // Haar lädt sich auf: leuchtende Energie-St
 function drawSvea(g, x, y, face, sc, st, V) {
   st = st || {}; V = V || SV_FORCE_V || svVar();
   const t = st.t || 0, mv = !!st.moving, walk = mv ? Math.sin(t * 14) : 0;
-  const SKIN = '#f8e2cf', SKIN2 = '#e8c4a8';
-  const [HB, HD, HL] = [['#3a2216', '#22130b', '#6a432a'], ['#6a2e16', '#3e180a', '#a0502a'], ['#1c1a1e', '#0a0a0c', '#3e3a44'], ['#c8964a', '#8a6028', '#ecc47a'], ['#b0501e', '#6e2a0c', '#e07a3a'], ['#d88a9a', '#9a5060', '#f4b8c4'], ['#6a3e9a', '#3a1e5e', '#9a6ad0'], ['#a8a8b4', '#6a6a78', '#e4e4ee']][V.hc | 0];
-  const BAT = !!st.battle || (V.bif === 1 && (!!save.svBifSeen || !!st.preview)), bt = st.bt == null ? 9 : st.bt; // v4.5: Bifröst-Kampfgewand
-  const [DRESS, DRESS2] = [['#8a5a32', '#5e3a1e'], ['#8a2a3a', '#5a1424'], ['#3e6a3a', '#24421e'], ['#2e3e6a', '#1a2444']][V.dress | 0], _d0 = 0, CORSET = BAT ? '#6a7890' : '#3a2214', COR1 = BAT ? '#f2f6fa' : '#4a2c1a', BLOUSE = '#fbf8f1', BL2 = '#ddd6ca', BOOT = '#3a2414', WINE = BAT ? '#ff4a8a' : '#7a1430';
+  const PL = !!V.plain, SKIN = V.skin || '#f8e2cf', SKIN2 = V.skin2 || '#e8c4a8'; // v6.3: PL = Zwergin-Outfit im Svea-Stil (ohne Sternmal/Aura)
+  const [HB, HD, HL] = V.hair || [['#3a2216', '#22130b', '#6a432a'], ['#6a2e16', '#3e180a', '#a0502a'], ['#1c1a1e', '#0a0a0c', '#3e3a44'], ['#c8964a', '#8a6028', '#ecc47a'], ['#b0501e', '#6e2a0c', '#e07a3a'], ['#d88a9a', '#9a5060', '#f4b8c4'], ['#6a3e9a', '#3a1e5e', '#9a6ad0'], ['#a8a8b4', '#6a6a78', '#e4e4ee']][V.hc | 0];
+  const BAT = !PL && !!st.battle || (!PL && V.bif === 1 && (!!save.svBifSeen || !!st.preview)), bt = st.bt == null ? 9 : st.bt; // v4.5: Bifröst-Kampfgewand
+  const [DRESS, DRESS2] = V.dressC || [['#8a5a32', '#5e3a1e'], ['#8a2a3a', '#5a1424'], ['#3e6a3a', '#24421e'], ['#2e3e6a', '#1a2444']][V.dress | 0], _d0 = 0, CORSET = BAT ? '#6a7890' : V.cor ? V.cor[1] : '#3a2214', COR1 = BAT ? '#f2f6fa' : V.cor ? V.cor[0] : '#4a2c1a', BLOUSE = V.blouse ? V.blouse[0] : '#fbf8f1', BL2 = V.blouse ? V.blouse[1] : '#ddd6ca', BOOT = V.boot || '#3a2414', WINE = BAT ? '#ff4a8a' : V.tie || '#7a1430';
   const RB = (o) => { const gr = g.createLinearGradient(-16, 0, 16, 0); for (let i = 0; i <= 6; i++) gr.addColorStop(i / 6, `hsl(${(i * 60 + t * 120 + (o || 0)) % 360},100%,62%)`); return gr; };
   const lin = (x0, y0, x1, y1, a, b) => { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, a); gr.addColorStop(1, b); return gr; };
   g.save(); g.translate(x, y); g.scale(face * sc, sc);
@@ -89,8 +89,8 @@ function drawSvea(g, x, y, face, sc, st, V) {
   const sfx_on = typeof GFX === 'undefined' || GFX.particles !== 0;
   const star = (sx, sy, r, rot, col, a) => { g.save(); g.globalAlpha *= a; g.translate(sx, sy); g.rotate(rot); g.beginPath(); if (V.aura === 1) { g.rotate(-rot * 0.85); g.moveTo(0, r * 0.9); g.bezierCurveTo(-r * 1.4, -r * 0.1, -r * 0.6, -r * 1.2, 0, -r * 0.4); g.bezierCurveTo(r * 0.6, -r * 1.2, r * 1.4, -r * 0.1, 0, r * 0.9); g.fillStyle = col; g.fill(); g.restore(); return; } for (let i = 0; i < 10; i++) { const an = -Math.PI / 2 + i * Math.PI / 5, rr2 = i % 2 ? r * 0.45 : r; g.lineTo(Math.cos(an) * rr2, Math.sin(an) * rr2); } g.closePath(); g.fillStyle = col; g.fill(); g.restore(); };
   g.save(); g.globalCompositeOperation = 'lighter';
-  if (typeof glowSpr === 'function') { g.globalAlpha = 0.35 + Math.sin(t * 2.2) * 0.08; g.drawImage(glowSpr('#ff4a7a'), -24, -34, 48, 48); g.globalAlpha = 1; }
-  const NS = sfx_on ? 6 : 3;
+  if (!PL && typeof glowSpr === 'function') { g.globalAlpha = 0.35 + Math.sin(t * 2.2) * 0.08; g.drawImage(glowSpr('#ff4a7a'), -24, -34, 48, 48); g.globalAlpha = 1; }
+  const NS = PL ? 0 : sfx_on ? 6 : 3;
   for (let i = 0; i < NS; i++) { const a = t * 0.9 + i * TAU / NS, back = Math.sin(a) < 0; if (!back) continue;
     star(Math.cos(a) * 19, -8 + Math.sin(a) * 7, 2.2 + Math.sin(t * 4 + i) * 0.5, t * 2 + i, BAT ? `hsl(${(i * 60 + t * 120) % 360},100%,65%)` : i % 2 ? '#ffd86a' : '#ff6a9a', 0.75); }
   if (BAT) { // strahlende Regenbogen-Strahlen hinter Svea + Verwandlungsblitz
@@ -103,6 +103,7 @@ function drawSvea(g, x, y, face, sc, st, V) {
   g.restore();
   if (BAT) { bifWings(g, t, -6, 1); bifPillar(g, bt, -6); }
   const bob = mv ? -Math.abs(walk) * 1.3 : Math.sin(t * 2.5) * 0.5, sway = mv ? walk * 1.2 : Math.sin(t * 1.6) * 0.4;
+  if (V.back) { g.save(); g.translate(0, bob); try { V.back(g, t, sway, walk); } catch (e) { } g.restore(); g.lineWidth = 1.3; }
 
   // v4.3: natürlicher Wolfcut aus einzelnen Strähnen (hinten, hinter dem Körper). Erst ein gemeinsamer Umriss, dann Füllung → saubere Silhouette, weiche Stufen
   const HC = 0.6; // Haarmitte (Scheitel)
@@ -120,7 +121,7 @@ function drawSvea(g, x, y, face, sc, st, V) {
   const wob = (i, a) => Math.sin(t * 2.4 + i * 1.9) * a + sway * 0.55 * a * 2; // Wind je Strähne
   const HS = V.hs | 0, WOLF = HS === 3;
   g.save(); g.translate(0, bob); g.translate(1, 0); g.scale(0.88, 1); g.translate(-1, 0);
-  if (HS === 2) { // v6.0 lange, offene Haare fallen hinter dem Rücken bis zur Taille
+  if (HS === 2 || V.longBack) { // v6.0 lange, offene Haare fallen hinter dem Rücken bis zur Taille
     const P = () => { g.moveTo(-12.4, -16.6); g.bezierCurveTo(-17.4, -10, -16.6, -2, -15.8 - wob(0, 0.6), 4);
       g.quadraticCurveTo(-15.2, 7.6, -16.4 - wob(1, 0.9), 10.6); g.quadraticCurveTo(-13.4, 9.4, -12.6, 10.4); g.quadraticCurveTo(-11, 12.8, -9.6 - wob(2, 0.6), 13.4);
       g.quadraticCurveTo(-8.6, 10.6, -6, 10); g.lineTo(7, 10); g.quadraticCurveTo(9.6, 10.6, 10.6 + wob(3, 0.6), 13.4); g.quadraticCurveTo(12, 12.8, 13.6, 10.4);
@@ -201,7 +202,7 @@ function drawSvea(g, x, y, face, sc, st, V) {
   // flauschige Bluse im Ausschnitt
   g.beginPath(); g.moveTo(-6.5, -2); g.lineTo(8, -2); g.lineTo(6.8, 2.6); g.quadraticCurveTo(0.8, 3.8, -5.4, 2.6); g.closePath(); fs(g, BLOUSE, OL);
   g.fillStyle = BLOUSE; g.strokeStyle = BL2; g.lineWidth = 0.6;
-  for (let i = 0; i < 6; i++) { const xx = -4.6 + i * 2.2; g.beginPath(); g.arc(xx, 2.9 + Math.sin(i * 1.7) * 0.25, 1.25, 0, Math.PI); g.fill(); g.stroke(); }
+  if (!V.noRuffle) for (let i = 0; i < 6; i++) { const xx = -4.6 + i * 2.2; g.beginPath(); g.arc(xx, 2.9 + Math.sin(i * 1.7) * 0.25, 1.25, 0, Math.PI); g.fill(); g.stroke(); }
   g.lineWidth = 1.3;
   // dunkelbraunes Korsett mit Schnürung
   g.beginPath(); g.moveTo(-8.8, 2.8); g.quadraticCurveTo(1, 4.2, 10, 2.8); g.lineTo(10.6, 6.6); g.lineTo(1, 8.2); g.lineTo(-9.4, 6.6); g.closePath();
@@ -209,8 +210,8 @@ function drawSvea(g, x, y, face, sc, st, V) {
   if (BAT) { g.save(); g.translate(1, 5.4); g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 0.9 : 2.1; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fillStyle = RB(40); g.fill(); g.lineWidth = 0.5; g.strokeStyle = OL; g.stroke(); g.restore(); g.lineWidth = 1.3; }
   g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 0.8; ln(g, -5, 4.3, -5.4, 6.8); ln(g, 7, 4.3, 7.3, 6.8);
   g.strokeStyle = '#e8d6b0'; g.lineWidth = 0.55;
-  for (let i = 0; i < 3; i++) { const yy = 4.3 + i * 1.1; ln(g, -0.2, yy, 2.2, yy + 1.1); ln(g, 2.2, yy, -0.2, yy + 1.1); }
-  g.fillStyle = '#c8a46a'; for (let i = 0; i < 4; i++) { circ(g, -0.4, 4.2 + i * 1.1, 0.35); circ(g, 2.4, 4.2 + i * 1.1, 0.35); }
+  if (!V.noLace) for (let i = 0; i < 3; i++) { const yy = 4.3 + i * 1.1; ln(g, -0.2, yy, 2.2, yy + 1.1); ln(g, 2.2, yy, -0.2, yy + 1.1); }
+  g.fillStyle = '#c8a46a'; if (!V.noLace) for (let i = 0; i < 4; i++) { circ(g, -0.4, 4.2 + i * 1.1, 0.35); circ(g, 2.4, 4.2 + i * 1.1, 0.35); }
   g.lineWidth = 1.3;
   // Gürtel mit Täschchen
   g.beginPath(); g.moveTo(-11.8, 6.8); g.quadraticCurveTo(0, 8.8, 12, 6.8); g.lineTo(12, 8.4); g.quadraticCurveTo(0, 10.4, -11.8, 8.4); g.closePath(); fs(g, '#24150b', OL);
@@ -221,6 +222,7 @@ function drawSvea(g, x, y, face, sc, st, V) {
   g.beginPath(); g.moveTo(-3, 0.2); g.lineTo(3, 0.2); g.lineTo(2.6, 2.6); g.quadraticCurveTo(0, 3.6, -2.6, 2.6); g.closePath(); g.lineWidth = 0.9; fs(g, '#4a2a14', OL);
   g.fillStyle = '#d8b04a'; circ(g, 0, 2.6, 0.7);
   g.restore();
+  if (V.body) { g.save(); try { V.body(g, t, sway, walk); } catch (e) { } g.restore(); g.lineWidth = 1.3; }
 
   g.restore(); g.translate(0, bob);
   g.save(); g.translate(1, 0); g.scale(0.88, 1); g.translate(-1, 0); // schmaleres Gesicht
@@ -260,23 +262,23 @@ function drawSvea(g, x, y, face, sc, st, V) {
   g.fillStyle = 'rgba(255,140,140,.28)'; ell(g, -5.2, -6.8, 2.4, 1.3); ell(g, 7.2, -6.8, 2.4, 1.3);
   // Stern-Makeup um das linke Auge (immer auf der Bildschirmseite des linken Auges der Figur)
   const mir = g.getTransform().a < 0, SX = mir ? -3 : 5, NX = mir ? 5 : -3; // Stern immer am linken Auge der Figur (rechts im Bild)
-  g.save(); g.translate(SX + 0.3, -11); g.beginPath();
+  if (!PL) { g.save(); g.translate(SX + 0.3, -11); g.beginPath();
   for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 2.05 : 4.7; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
   g.closePath(); g.fillStyle = 'rgba(122,20,48,.88)'; g.fill(); g.strokeStyle = '#4a0818'; g.lineWidth = 0.45; g.stroke();
   g.fillStyle = 'rgba(255,180,200,.35)'; g.beginPath(); g.moveTo(-0.6, -4); g.lineTo(0, -2.6); g.lineTo(-1.4, -2.2); g.closePath(); g.fill();
-  g.restore();
+  g.restore(); }
   // Sommersprossen
   g.fillStyle = 'rgba(176,104,62,.6)';
-  for (const [fx, fy] of [[-5.6, -8.2], [-4.2, -7.4], [-2.8, -8.3], [-1.4, -7.5], [0.4, -8.7], [2.6, -8.8], [3.6, -7.6], [5, -8.3], [6.4, -7.5], [7.6, -8.4]]) {
-    if (Math.abs(fx - SX) < 3.2 && fy < -8) continue;
+  if (!PL || V.freck) for (const [fx, fy] of [[-5.6, -8.2], [-4.2, -7.4], [-2.8, -8.3], [-1.4, -7.5], [0.4, -8.7], [2.6, -8.8], [3.6, -7.6], [5, -8.3], [6.4, -7.5], [7.6, -8.4]]) {
+    if (!PL && Math.abs(fx - SX) < 3.2 && fy < -8) continue;
     circ(g, fx, fy, 0.38);
   }
   g.restore();
   // Augen (braun)
-  for (const ex of [NX, SX]) {
+  if (V.eyes === 'open') femEyes(g, t, NX, SX, V, SKIN2); else for (const ex of [NX, SX]) {
     const out = ex === Math.min(NX, SX) ? -1 : 1, blink = (t % 4.3) < 0.13, lid = (xx) => blink ? -8.7 : -11.75 - out * (xx - ex) * 0.12; // Lid leicht schräg = verschmitzt
     g.fillStyle = '#fff'; ell(g, ex, -11, 1.95, 2.2);
-    g.fillStyle = '#6a3a1a'; circ(g, ex + 0.55, -10.6, 1.3);
+    g.fillStyle = V.eye || '#6a3a1a'; circ(g, ex + 0.55, -10.6, 1.3);
     g.fillStyle = '#2a1408'; circ(g, ex + 0.6, -10.5, 0.62);
     g.save(); g.beginPath(); g.ellipse(ex, -11, 2.05, 2.3, 0, 0, TAU); g.clip(); // halb geschlossenes Lid
     g.beginPath(); g.moveTo(ex - 2.4, -14); g.lineTo(ex + 2.4, -14); g.lineTo(ex + 2.4, lid(ex + 2.4)); g.lineTo(ex - 2.4, lid(ex - 2.4)); g.closePath(); g.fillStyle = SKIN2; g.fill(); g.restore();
@@ -288,7 +290,8 @@ function drawSvea(g, x, y, face, sc, st, V) {
   // Nase & Katzenmund
   g.fillStyle = '#f0bea0'; circ(g, 1.6, -8, 1.3); g.fillStyle = 'rgba(255,255,255,.5)'; circ(g, 1.2, -8.5, 0.45);
   g.strokeStyle = '#7a3428'; g.lineWidth = 0.75;
-  g.beginPath(); g.moveTo(-0.3, -5.1); g.quadraticCurveTo(0.6, -3.9, 1.6, -4.8); g.quadraticCurveTo(2.6, -3.9, 3.5, -5.1); g.stroke();
+  if (V.mouth === 'smile') { g.beginPath(); g.moveTo(-0.2, -5.2); g.quadraticCurveTo(1.6, -2.6, 3.6, -5.2); g.quadraticCurveTo(1.6, -4.3, -0.2, -5.2); g.fillStyle = '#c8505a'; g.fill(); g.lineWidth = 0.7; g.stroke(); }
+  else { g.beginPath(); g.moveTo(-0.3, -5.1); g.quadraticCurveTo(0.6, -3.9, 1.6, -4.8); g.quadraticCurveTo(2.6, -3.9, 3.5, -5.1); g.stroke(); }
   g.lineWidth = 1.3;
 
   const heartJewel = (c, X) => {
@@ -425,10 +428,12 @@ function drawSvea(g, x, y, face, sc, st, V) {
   if (BAT) { svTiara(g, t); bifHairWisps(g, t, WOLF ? [[HC - 9, -24], [HC - 4, -27], [HC + 3, -27.4], [HC + 9, -24.6], [HC + 12.4, -18]] : [[HC - 8, -22.4], [HC - 4, -24.8], [HC + 5, -24.8], [HC + 9.4, -22], [HC + 13.4, -12], [HC - 12.4, -12]]); }
   // Augenbrauen 🤨: über dem Sternauge hochgezogen, die andere gesenkt
   g.strokeStyle = HD; g.lineWidth = 1.15;
-  g.beginPath(); g.moveTo(SX - 2.2, -14.2); g.quadraticCurveTo(SX + 0.2, -16.4, SX + 2.4, -14.6); g.stroke();
+  if (PL) { g.beginPath(); g.moveTo(SX - 2.2, -14.2); g.quadraticCurveTo(SX + 0.2, -15.4, SX + 2.4, -14.5); g.stroke(); }
+  else { g.beginPath(); g.moveTo(SX - 2.2, -14.2); g.quadraticCurveTo(SX + 0.2, -16.4, SX + 2.4, -14.6); g.stroke(); }
   const inn = NX < SX ? 1 : -1;
   g.beginPath(); g.moveTo(NX - inn * 2.3, -14); g.quadraticCurveTo(NX, -15.2, NX + inn * 2.2, -14.3); g.stroke();
   g.lineWidth = 1.3;
+  if (V.acc) { g.save(); try { V.acc(g, t, HB, HD, HL); } catch (e) { } g.restore(); g.lineWidth = 1.3; }
 
   g.restore();
   // vorderer Arm + Waffe
@@ -445,9 +450,10 @@ function drawSvea(g, x, y, face, sc, st, V) {
   g.save(); g.globalCompositeOperation = 'lighter';
   for (let i = 0; i < NS; i++) { const a = t * 0.9 + i * TAU / NS; if (Math.sin(a) < 0) continue;
     star(Math.cos(a) * 19, -8 + Math.sin(a) * 7, 2.4 + Math.sin(t * 4 + i) * 0.5, t * 2 + i, BAT ? `hsl(${(i * 60 + t * 120) % 360},100%,65%)` : i % 2 ? '#ffd86a' : '#ff6a9a', 0.9); }
-  if (sfx_on) for (let i = 0; i < 3; i++) { const ph = (t * 0.6 + i / 3) % 1; star(-12 + i * 12 + Math.sin(t + i) * 3, 10 - ph * 34, 1.3, ph * 6, '#fff0f6', Math.sin(ph * Math.PI) * 0.8); }
+  if (sfx_on && !PL) for (let i = 0; i < 3; i++) { const ph = (t * 0.6 + i / 3) % 1; star(-12 + i * 12 + Math.sin(t + i) * 3, 10 - ph * 34, 1.3, ph * 6, '#fff0f6', Math.sin(ph * Math.PI) * 0.8); }
   g.restore();
   if (BAT) bifSparks(g, t, 9, 15, -30);
+  if (V.front) { try { V.front(g, t); } catch (e) { } }
   g.restore();
 }
 function svTiara(g, t) { // Regenbogen-Kristalldiadem

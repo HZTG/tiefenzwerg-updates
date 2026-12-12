@@ -1,14 +1,13 @@
 {
-  "versionCode": 73,
-  "versionName": "6.3",
+  "versionCode": 74,
+  "versionName": "6.4",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5211594,
+  "size": 5214214,
   "date": "2026-12-12",
   "notes": [
-    "Zwerginnen: 4 neue weibliche Outfits (Schildmaid, Eirs Heilerin, Glutschmiedin, Skadis Winterjägerin) mit Frisuren statt Bart und eigenen Fähigkeiten",
-    "Walküre & Brísingamen sind jetzt ebenfalls Zwerginnen",
-    "Hübschere Gesichter: große Augen, Wimpern, Stupsnase, Lächeln",
-    "Schachtsprung-Vorschau: flüssige Mini-Szene mit echter Sprungphysik"
+    "Zwerginnen neu im Svea-Stil: schlanker Körper, Kleid, ausdrucksstarkes Gesicht",
+    "Klar von Kuku unterscheidbar: offene Augen, Lächeln, eigene Frisuren (dicker Zopf, Dutt, Doppelzöpfe, lange Haare)",
+    "Jede Zwergin mit eigenem Schmuck: Flügelreif, Blumenkranz, Schmiedebrille, Fellband, Flügelhelm, Krone"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
