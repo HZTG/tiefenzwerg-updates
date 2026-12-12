@@ -1,12 +1,11 @@
 {
-  "versionCode": 55,
-  "versionName": "4.5",
+  "versionCode": 56,
+  "versionName": "4.5.1",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5009214,
+  "size": 5009223,
   "date": "2026-12-12",
   "notes": [
-    "Kukus Herz-Juwel im Pony: glüht bei jedem Kill auf",
-    "Im Bifröst verwandelt sich Svea ins strahlende Kampfgewand – Juwel leuchtet im Regenbogen"
+    "Bifröst: statt Kampfkleid jetzt Rüstungsteile am Kleid – Brustplatte, Schulterplatten, Rüstungsschöße, Beinschienen mit Regenbogenkanten"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
