@@ -1,13 +1,11 @@
 {
-  "versionCode": 67,
-  "versionName": "5.6",
+  "versionCode": 68,
+  "versionName": "5.6.1",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5112375,
+  "size": 5112370,
   "date": "2026-12-12",
   "notes": [
-    "Tiefton-Atze: neues, eigenes Fuzz-Bassriff mit treibenden Sechzehnteln beim Jammen im Lager",
-    "Bass jetzt auch auf Handylautsprechern hörbar",
-    "Ton wird schon beim ersten Antippen im Menü aktiviert"
+    "Tiefton-Atze: Bassriff leiser"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",

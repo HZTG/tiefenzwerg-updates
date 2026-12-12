@@ -400,7 +400,7 @@ function ttRiff(delay) {
     bar('E2 E2 E3 E2 G2 E2 A2 E2 B2 B2 A2 G2 Fs2 G2 A2 B2'));
   const step = TT_P / 4, t0 = actx.currentTime + Math.max(0.03, delay || 0);
   if (!ttFuzzCurve) { ttFuzzCurve = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; ttFuzzCurve[i] = Math.tanh(x * 6) * 0.9; } }
-  const out = actx.createGain(); out.gain.value = 0.16; out.connect(actx.destination);
+  const out = actx.createGain(); out.gain.value = 0.08; out.connect(actx.destination);
   const pre = actx.createGain(); pre.gain.value = 1.4;
   const fuzz = actx.createWaveShaper(); fuzz.curve = ttFuzzCurve; fuzz.oversample = '2x';
   const tone = actx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 2600; tone.Q.value = 1.2;
