@@ -1,11 +1,12 @@
 {
-  "versionCode": 65,
-  "versionName": "5.4",
+  "versionCode": 66,
+  "versionName": "5.5",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5113493,
+  "size": 5111819,
   "date": "2026-12-12",
   "notes": [
-    "Tiefton-Atze: flachere Haare und kürzeres Gesicht – wirkt nicht mehr so lang"
+    "Tiefton-Atze: Gesicht und Haare wieder wie in Version 5.0",
+    "Haarfarben, Pelz-Zylinder, Fleece, Größe, wehende Haare und Headbangen bleiben erhalten"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",

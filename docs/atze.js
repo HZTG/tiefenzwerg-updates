@@ -177,20 +177,18 @@ function drawAtze(g, x, y, face, sc, st, V) {
     g.fillStyle = '#22160c'; ell(g, -10.2 + sw, 3.4, 3.4, 2.6); g.restore(); }
   if (!jam) { g.save(); g.translate(-4.4, 10.4); g.rotate(-0.3); g.scale(0.8, 0.8); ttBass(g, V.col, t, V.carry === 0); g.restore(); }
   if (V.top === 1) { g.beginPath(); g.ellipse(-3.4, -7.4, 7.6, 4.4, -0.2, 0, TAU); fs(g, lin(0, -11, 0, -3, '#38383f', '#16161a'), OL); }
-  if (MUL) { // Vokuhila: lange, gestufte Nackenmatte bis auf die Schultern (beidseitig), weht mit
-    const sw = i => Math.sin(t * 2 + i * 1.3) * 1.3 + Math.sin(t * 3.3 + i) * 0.5 + walk * 1 + (jam ? ttKick(t - 0.14 - (i % 4) * 0.02) * 2.2 - 0.5 : 0);
+  if (MUL) { // Vokuhila: lange, gestufte Nackenmatte bis auf die Schultern, weht mit
+    const sw = i => Math.sin(t * 2 + i * 1.3) * 1.3 + Math.sin(t * 3.3 + i) * 0.5 + walk * 1 + (jam ? ttKick(t - 0.14 - i * 0.02) * 2.2 - 0.5 : 0);
+    const L = [[-7.6, -15, -11.4, 0.6, 2.6, -1.6, 0.4], [-6.4, -14, -9.6, 2.4, 2.6, -1, 0.6], [-4.6, -13, -7, 2.2, 2.4, -0.4, 0.6], [-3, -12, -4.4, 0.4, 2, 0.2, 0.4], [-8.4, -13, -12.2, -3, 2, -1.4, 0]];
+    const mp = [() => { g.moveTo(-8.6, -16); g.bezierCurveTo(-11, -11, -10.6, -5, -9.4, -2); g.lineTo(-3.4, -2.4); g.bezierCurveTo(-4, -7, -3, -12, -1.4, -15); g.closePath(); }];
     const strand2 = (rx, ry, tx, ty, w, bx, by) => { const dx = tx - rx, dy = ty - ry, Ln = Math.hypot(dx, dy) || 1, nx = -dy / Ln, ny = dx / Ln, mx = rx + dx * 0.5 + bx, my = ry + dy * 0.5 + by;
       g.moveTo(rx + nx * w, ry + ny * w); g.quadraticCurveTo(mx + nx * w * 0.85, my + ny * w * 0.85, tx, ty); g.quadraticCurveTo(mx - nx * w * 0.85, my - ny * w * 0.85, rx - nx * w, ry - ny * w); g.closePath(); };
-    const mp = [() => { g.moveTo(-8.8, -15); g.bezierCurveTo(-11.4, -9, -11, -4, -9.4, -1.4); g.lineTo(5.8, -1.6); g.bezierCurveTo(7.6, -4, 8.2, -9, 7.6, -15); g.closePath(); }], L = [];
-    for (const s2 of [-1, 1]) { const X = v => s2 < 0 ? -0.4 - v * 1.12 : 0.6 + v * 0.74;
-      for (const [i, q] of [[0, [8.2, -13, 11.4, 1.4, 2.4, 1.4, 0.4]], [1, [6.4, -11, 8.6, 2.8, 2.4, 0.8, 0.4]], [2, [8.8, -10, 12, -3, 1.8, 1.2, 0]], [3, [4.6, -9, 5.6, 1.6, 2, 0.4, 0.4]]])
-        L.push([X(q[0]), q[1], X(q[2]), q[3] + (s2 > 0 ? -1.2 : 0.8), q[4] * (s2 > 0 ? 0.8 : 1.1), s2 * q[5], q[6], i + (s2 > 0 ? 4 : 0)]); }
-    L.forEach(q => mp.push(() => { const w = sw(q[7]); strand2(q[0], q[1], q[2] + w, q[3] - Math.abs(w) * 0.2, q[4], q[5] + w * 0.5, q[6]); }));
+    L.forEach((q, i) => mp.push(() => { const w = sw(i); strand2(q[0], q[1], q[2] + w, q[3] - Math.abs(w) * 0.2, q[4], q[5] + w * 0.5, q[6]); }));
     g.strokeStyle = OL; g.lineWidth = 2; for (const p of mp) { g.beginPath(); p(); g.stroke(); }
-    g.fillStyle = lin(0, -15, 0, 3, HAIR[1], DARK ? HAIR[0] : HAIR[2]); for (const p of mp) { g.beginPath(); p(); g.fill(); }
+    g.fillStyle = lin(0, -15, 0, 2, DARK ? HM : HM, DARK ? HL : HD); for (const p of mp) { g.beginPath(); p(); g.fill(); }
     g.save(); g.beginPath(); for (const p of mp) p(); g.clip();
-    g.strokeStyle = 'rgba(0,0,0,.22)'; g.lineWidth = 0.5; L.forEach(q => { g.beginPath(); g.moveTo(q[0], q[1] + 2); g.quadraticCurveTo((q[0] + q[2]) / 2 + q[5], (q[1] + q[3]) / 2, q[2] + sw(q[7]) * 0.8, q[3] - 1.6); g.stroke(); });
-    g.strokeStyle = 'rgba(255,255,240,.45)'; g.lineWidth = 0.55; L.filter((q, i) => i % 4 === 0).forEach(q => { g.beginPath(); g.moveTo(q[0], q[1] + 3); g.quadraticCurveTo((q[0] + q[2]) / 2, (q[1] + q[3]) / 2, q[2] + sw(q[7]) * 0.7, q[3] - 4); g.stroke(); });
+    g.strokeStyle = 'rgba(110,74,34,.5)'; g.lineWidth = 0.5; L.forEach((q, i) => { g.beginPath(); g.moveTo(q[0] + 0.4, q[1] + 2); g.quadraticCurveTo((q[0] + q[2]) / 2 + q[5], (q[1] + q[3]) / 2, q[2] + sw(i) * 0.8 + 0.6, q[3] - 1.6); g.stroke(); });
+    g.strokeStyle = 'rgba(255,250,230,.5)'; g.lineWidth = 0.6; for (const i of [0, 2]) { const q = L[i]; g.beginPath(); g.moveTo(q[0] - 0.6, q[1] + 3); g.quadraticCurveTo(q[0] - 2, (q[1] + q[3]) / 2, q[2] + sw(i) * 0.7 + 1, q[3] - 4); g.stroke(); }
     g.restore(); g.lineWidth = 1.3; }
   g.translate(0, -bob);
 
@@ -250,106 +248,75 @@ function drawAtze(g, x, y, face, sc, st, V) {
   g.save(); g.translate(0.4, -7 + (jam ? kick2 * 0.7 : 0)); g.rotate(nod); g.translate(-0.4, 7);
   rr(g, -2.6, -8.4, 6, 4, 1.6); fs(g, SKIN2, OL); // Hals
   const CXF = 0.4; // Gesichtsmitte
-  // Dreiviertel-Ansicht: Gesichtsachse leicht zur Blickrichtung gedreht
-  const FX = CXF + 1.6;
-  g.save(); g.translate(CXF, -3); g.scale(0.9, 0.9); g.translate(-CXF, 3); // schmaleres, kürzeres Gesicht
-  // nahes Ohr (hinten links) – das ferne verschwindet hinter dem Kopf
-  if (V.hat !== 3) { const ex = CXF - 8.3; g.beginPath(); g.ellipse(ex, -12.2, 1.7, 2.6, -0.12, 0, TAU); g.lineWidth = 0.9; fs(g, SKIN2, OL); g.strokeStyle = SKIN3; g.lineWidth = 0.45; g.beginPath(); g.arc(ex - 0.1, -12.2, 0.9, 1.6, 4.6); g.stroke(); }
-  if (V.hat !== 3 && V.hat !== 1) { g.beginPath(); g.arc(CXF - 8.3, -11.8, 1.05, 0, TAU); g.lineWidth = 0.5; fs(g, '#f6f6f8', '#8a8a94'); g.lineWidth = 1.3; } // Ohrstöpsel
-  // ovales, längliches Gesicht; Kinn leicht zur Blickrichtung
-  const head = () => { g.beginPath(); g.moveTo(CXF - 0.4, -24); g.bezierCurveTo(CXF + 6.2, -24, CXF + 8.8, -19.6, CXF + 8.8, -14.6); g.bezierCurveTo(CXF + 8.8, -10.4, CXF + 8.4, -6.6, CXF + 6.6, -4.6); g.lineTo(CXF + 3.8, -1);
-    g.quadraticCurveTo(CXF + 2, -0.1, CXF + 0.4, -0.4); g.lineTo(CXF - 4.4, -3); g.bezierCurveTo(CXF - 7.6, -5.8, CXF - 8.6, -9.4, CXF - 8.7, -14.2); g.bezierCurveTo(CXF - 8.8, -19.4, CXF - 6.6, -24, CXF - 0.4, -24); g.closePath(); };
-  head(); fs(g, lin(CXF - 6, -24, CXF + 6, -2, SKIN, SKIN2), OL);
+  const head = () => { g.beginPath(); g.moveTo(-8.4, -13.6); g.bezierCurveTo(-8.6, -21, -3, -24, 1.4, -23.8); g.bezierCurveTo(7, -23.6, 10.2, -19.6, 9.8, -14.6);
+    g.quadraticCurveTo(9.8, -11.2, 8.9, -9.4); g.quadraticCurveTo(7.8, -6, 5.6, -4.4); g.quadraticCurveTo(4, -3.2, 2.4, -3.2); g.quadraticCurveTo(-0.2, -3.4, -2.6, -5); g.quadraticCurveTo(-6.4, -7.4, -7.9, -10); g.quadraticCurveTo(-8.4, -11.6, -8.4, -13.6); g.closePath(); };
+  head(); fs(g, lin(-4, -24, 6, -3, SKIN, SKIN2), OL);
   g.save(); head(); g.clip();
-  g.fillStyle = 'rgba(170,100,70,.18)'; g.beginPath(); g.ellipse(CXF - 7.4, -11, 3, 8, 0, 0, TAU); g.fill(); // Wangenschatten (abgewandt)
-  g.fillStyle = 'rgba(255,130,120,.16)'; ell(g, FX - 4.6, -9.4, 2, 1); ell(g, FX + 4.3, -9.4, 1.4, 0.9);
-  // Stoppeln + Kinnbart
-  if (V.beard === 2) { g.fillStyle = 'rgba(150,100,56,.4)'; for (let i = 0; i < 40; i++) { const a = 0.15 + (i / 39) * 2.84, r = 7 + ((i * 7) % 3) * 0.4; circ(g, FX - 0.6 + Math.cos(a) * r * (Math.cos(a) > 0 ? 0.9 : 1.15), -10.4 + Math.sin(a) * r, 0.26); } }
-  g.fillStyle = 'rgba(255,255,255,.14)'; ell(g, CXF - 1, -20.6, 3.6, 1.6);
+  g.fillStyle = 'rgba(160,90,60,.16)'; g.beginPath(); g.ellipse(-4.6, -6.6, 6, 4, 0.4, 0, TAU); g.fill(); // Kieferschatten
+  g.strokeStyle = 'rgba(170,100,70,.28)'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(8.2, -12); g.quadraticCurveTo(7.4, -9.6, 6.6, -8.6); g.stroke(); // Wangenknochen
+  g.fillStyle = 'rgba(255,255,255,.18)'; ell(g, -1.6, -19.6, 4, 1.8);
+  if (V.beard === 2) { g.fillStyle = 'rgba(150,100,56,.4)'; for (let i = 0; i < 26; i++) { const k = i / 25, xx = -6.6 + k * 14.8, yy = -8.2 + Math.sin(k * Math.PI) * 4.6 + ((i * 7) % 3) * 0.5; circ(g, xx, yy, 0.3); } }
   g.restore();
-  // Wangen (dezent, wie bei den Zwergen)
-  g.fillStyle = 'rgba(255,120,110,.18)'; ell(g, FX - 4.7, -9.2, 1.9, 1); ell(g, FX + 4.4, -9.2, 1.4, 0.9);
-  // Augen im Spielstil: weiß, große Pupille, kleiner graugrüner Ring
-  const EYES = [[FX - 3.4, 1, -1], [FX + 3.1, 0.8, 1]];
-  for (const [ex, sx, s2] of EYES) { const ey = -13; g.save(); g.translate(ex, ey); g.scale(sx, 1);
-    g.beginPath(); g.ellipse(0, 0, 1.75, 1.45, 0, 0, TAU); g.fillStyle = '#fff'; g.fill();
-    g.save(); g.clip(); g.fillStyle = '#7f9070'; circ(g, 0.55, 0.3, 1.05); g.fillStyle = '#16120e'; circ(g, 0.6, 0.35, 0.68); g.fillStyle = '#fff'; circ(g, 0.9, 0.05, 0.28);
-    g.fillStyle = SKIN; g.beginPath(); g.moveTo(-2, -2); g.lineTo(2, -2); g.lineTo(2, -0.85); g.quadraticCurveTo(0, -1.55, -2, -0.85); g.closePath(); g.fill(); g.restore(); // entspanntes, leicht schweres Lid
-    g.strokeStyle = OL; g.lineWidth = 0.6; g.beginPath(); g.moveTo(-2, -0.75); g.quadraticCurveTo(0, -1.6, 2, -0.8); g.stroke();
-    g.restore(); }
-  // Brauen: kräftige, helle Striche
-  { g.strokeStyle = BROW; g.lineWidth = 1.25;
-    for (const [ex, sx, s2] of EYES) { g.beginPath(); g.moveTo(ex - s2 * 1.8 * sx, -15.7); g.quadraticCurveTo(ex + s2 * 0.2, -17 - (s2 > 0 && jam ? kick * 0.4 : 0), ex + s2 * 2.2 * sx, -15.9); g.stroke(); } }
-  // Nase: lang & gerade, aber als runde Spiel-Nase mit Kontur
-  g.beginPath(); g.moveTo(FX - 0.2, -14.2); g.quadraticCurveTo(FX + 1.4, -11.6, FX + 2, -9); g.quadraticCurveTo(FX + 2.3, -7.6, FX + 0.6, -7.5); g.quadraticCurveTo(FX - 1.4, -7.4, FX - 1.3, -8.8); g.quadraticCurveTo(FX - 0.9, -11.6, FX - 0.2, -14.2); g.closePath();
-  g.lineWidth = 0.75; fs(g, '#eab090', OL); g.fillStyle = 'rgba(255,255,255,.45)'; ell(g, FX + 0.4, -10.4, 0.45, 1.2);
-  // Mund: freches, dezentes Lächeln mit oberen Zähnen
-  { const mx = FX + 0.4, my = -4.1;
-    const op = () => { g.beginPath(); g.moveTo(mx - 2.3, my - 0.75); g.quadraticCurveTo(mx, my - 0.45, mx + 2.5, my - 1.15); g.quadraticCurveTo(mx + 0.2, my + 1.9, mx - 2.3, my - 0.75); g.closePath(); };
-    op(); g.fillStyle = '#7a2a24'; g.fill();
-    g.save(); op(); g.clip(); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(mx - 2.5, my - 1); g.lineTo(mx + 2.7, my - 1.5); g.lineTo(mx + 2.7, my - 0.4); g.quadraticCurveTo(mx, my + 0.6, mx - 2.5, my - 0.2); g.closePath(); g.fill();
-    g.fillStyle = '#d4675e'; g.beginPath(); g.ellipse(mx + 0.3, my + 0.85, 1.2, 0.4, 0, 0, TAU); g.fill(); g.restore(); op(); g.strokeStyle = OL; g.lineWidth = 0.5; g.stroke();
+  // Ohr + Ohrstöpsel
+  if (V.hat !== 3) { g.beginPath(); g.ellipse(-6, -11.8, 1.7, 2.5, -0.15, 0, TAU); g.lineWidth = 0.9; fs(g, SKIN2, OL); g.strokeStyle = SKIN3; g.lineWidth = 0.5; g.beginPath(); g.arc(-5.9, -11.8, 0.9, -1.2, 1.4); g.stroke(); g.lineWidth = 1.3;
+    if (V.hat !== 1) { g.beginPath(); g.arc(-5.8, -11.4, 1.1, 0, TAU); g.lineWidth = 0.55; fs(g, '#f6f6f8', '#8a8a94'); g.fillStyle = '#c8c8d0'; circ(g, -6, -11.7, 0.4); g.lineWidth = 1.3; } }
+  // Augen – schmaler, mit Lid: lässig-selbstbewusster Blick
+  const fur = V.hat === 1;
+  for (const [ex, rx] of [[-0.8, 1.55], [5.6, 1.75]]) {
+    g.fillStyle = '#fff'; ell(g, ex, -13.6, rx, 1.35);
+    g.fillStyle = '#7a8a5a'; circ(g, ex + 0.45, -13.5, 1.05); g.fillStyle = '#1a1a1a'; circ(g, ex + 0.5, -13.5, 0.5); g.fillStyle = '#fff'; circ(g, ex + 0.85, -13.95, 0.32);
+    g.strokeStyle = OL; g.lineWidth = 0.95; g.beginPath(); g.moveTo(ex - rx - 0.2, -13.9); g.quadraticCurveTo(ex, -15.3, ex + rx + 0.3, -14.1); g.stroke(); // Oberlid
+    g.strokeStyle = 'rgba(120,70,50,.45)'; g.lineWidth = 0.45; g.beginPath(); g.moveTo(ex - rx * 0.7, -12.5); g.quadraticCurveTo(ex, -12.1, ex + rx * 0.8, -12.5); g.stroke();
   }
-  // Kinnbart (Foto): Bärtchen + Kinnbart als Fläche mit Kontur
-  if (V.beard === 0) { const gx = FX + 0.5; g.beginPath(); g.moveTo(gx - 0.75, -2.55); g.quadraticCurveTo(gx, -2.8, gx + 0.8, -2.55); g.quadraticCurveTo(gx + 0.5, -1.5, gx, -1.25); g.quadraticCurveTo(gx - 0.5, -1.5, gx - 0.75, -2.55); g.closePath();
-    g.lineWidth = 0.5; fs(g, MU, OL); } // Bärtchen unter der Lippe
-  // Schnurrbart: schmal, zwei hängende Bögen mit Kontur (Spielstil)
-  { const my = -6.4, mx = FX + 0.4; g.beginPath(); g.moveTo(mx, my - 0.85); g.quadraticCurveTo(mx - 2.5, my - 1.15, mx - 3.3, my + 0.75); g.quadraticCurveTo(mx - 2.2, my, mx, my);
-    g.quadraticCurveTo(mx + 2.3, my, mx + 3.3, my + 0.55); g.quadraticCurveTo(mx + 2.7, my - 1.15, mx, my - 0.85); g.closePath(); g.lineWidth = 0.7; fs(g, MU, OL);
-    g.fillStyle = 'rgba(255,230,190,.3)'; ell(g, mx - 1.4, my - 0.5, 0.9, 0.22); ell(g, mx + 1.4, my - 0.5, 0.9, 0.22); }
+  { g.strokeStyle = BROW; g.lineCap = 'round'; // kräftige, leicht schräge Brauen
+    g.lineWidth = 1.35; g.beginPath(); g.moveTo(-3, -16.2); g.quadraticCurveTo(-1, -16.9, 1.1, -16.3); g.stroke();
+    g.beginPath(); g.moveTo(3.6, -16.5); g.quadraticCurveTo(5.8, -17.6 - kick * (jam ? 0.5 : 0), 7.8, -16.9); g.stroke(); g.lineWidth = 1.3; }
+  // Nase (Profil)
+  g.beginPath(); g.moveTo(2.8, -13.4); g.quadraticCurveTo(4, -11, 5.6, -9.6); g.quadraticCurveTo(5.4, -8.6, 3.6, -8.9); g.lineTo(3.2, -9.6); g.closePath(); g.fillStyle = SKIN2; g.fill();
+  g.strokeStyle = SKIN3; g.lineWidth = 0.7; g.beginPath(); g.moveTo(2.8, -13.2); g.quadraticCurveTo(4, -11, 5.6, -9.6); g.quadraticCurveTo(5.3, -8.6, 3.6, -8.9); g.stroke();
+  g.fillStyle = 'rgba(120,60,40,.5)'; circ(g, 4.2, -9.3, 0.35);
+  // Mund: Grinsen auf einer Seite
+  g.beginPath(); g.moveTo(2.4, -6.1); g.quadraticCurveTo(4.8, -5.7, 7, -6.8); g.quadraticCurveTo(5.6, -3.6, 3.6, -4.4); g.quadraticCurveTo(2.6, -4.9, 2.4, -6.1); g.closePath(); g.lineWidth = 0.6; fs(g, '#7a2420', '#4a1410');
+  g.save(); g.clip(); g.fillStyle = '#fbf6ee'; g.beginPath(); g.moveTo(2.4, -6.3); g.quadraticCurveTo(4.8, -5.9, 7.1, -7); g.lineTo(7, -6); g.quadraticCurveTo(4.8, -4.9, 2.4, -5.4); g.closePath(); g.fill(); g.fillStyle = '#e06a6a'; ell(g, 4.4, -4.2, 1.4, 0.7); g.restore();
+  // Schnurrbart (rötlich-braun)
+  g.beginPath(); g.moveTo(1.4, -6.6); g.quadraticCurveTo(2.4, -8.5, 4.4, -8.1); g.quadraticCurveTo(6.6, -8.4, 7.7, -7.6); g.quadraticCurveTo(6.4, -7.1, 4.4, -7.1); g.quadraticCurveTo(2.6, -7.2, 1.4, -6.6); g.closePath(); g.lineWidth = 0.55; fs(g, MU, '#5a3418');
+  if (V.beard === 0) { g.beginPath(); g.moveTo(3.4, -4.6); g.quadraticCurveTo(4.2, -4.1, 5, -4.6); g.quadraticCurveTo(4.8, -3.4, 4.2, -3); g.quadraticCurveTo(3.5, -3.5, 3.4, -4.6); g.closePath(); g.lineWidth = 0.45; fs(g, MU, '#5a3418'); }
   g.lineWidth = 1.3;
-  // Brille: runde Drahtbrille, gut sichtbar (dunkler Rand + goldener Draht + Glanz)
   if (V.gl === 0) {
-    const L = [[FX - 3.5, 3.25], [FX + 3.1, 2.55]];
-    for (const [lx, rx] of L) { g.beginPath(); g.ellipse(lx, -13.1, rx, 3.25, 0, 0, TAU); g.fillStyle = 'rgba(200,230,255,.08)'; g.fill(); }
-    const wire = () => { g.beginPath(); for (const [lx, rx] of L) { g.moveTo(lx + rx, -13.1); g.ellipse(lx, -13.1, rx, 3.25, 0, 0, TAU); }
-      g.moveTo(FX - 0.25, -14); g.quadraticCurveTo(FX + 0.3, -15, FX + 0.55, -14); g.moveTo(FX - 6.75, -13.6); g.lineTo(CXF - 8.2, -13.1); g.moveTo(FX + 5.65, -13.7); g.lineTo(FX + 6.6, -13.9); };
-    wire(); g.strokeStyle = OL; g.lineWidth = 0.75; g.stroke();
-    wire(); g.strokeStyle = '#e6c25a'; g.lineWidth = 0.32; g.stroke();
-    g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 0.3; for (const [lx, rx] of L) { g.beginPath(); g.ellipse(lx, -13.1, rx * 0.72, 2.35, 0, 3.6, 4.5); g.stroke(); g.beginPath(); g.moveTo(lx + rx * 0.2, -11.4); g.lineTo(lx + rx * 0.55, -12.2); g.stroke(); }
+    g.strokeStyle = '#d0aa5e'; g.lineWidth = 0.7;
+    g.beginPath(); g.ellipse(-0.8, -13.6, 2.6, 2.7, 0, 0, TAU); g.stroke(); g.beginPath(); g.ellipse(5.7, -13.6, 2.85, 2.85, 0, 0, TAU); g.stroke();
+    g.beginPath(); g.moveTo(1.8, -14); g.quadraticCurveTo(2.4, -14.8, 2.9, -14); g.stroke(); ln(g, -3.4, -14, -5.8, -12.6);
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 0.4; g.beginPath(); g.arc(-0.8, -13.6, 2, 3.6, 4.4); g.stroke(); g.beginPath(); g.arc(5.7, -13.6, 2.2, 3.6, 4.4); g.stroke();
     g.lineWidth = 1.3;
   }
-  // Haare: wuschelig, Strähnen fallen schräg in die Stirn, abstehende Härchen, wehen im Wind
+  // Haare – gestufte, zerzauste Strähnen, wehen im Wind
   const strand = (rx, ry, tx, ty, w, bx, by) => { const dx = tx - rx, dy = ty - ry, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, mx = rx + dx * 0.5 + bx, my = ry + dy * 0.5 + by;
-    const ux = dx / L, uy = dy / L, k = w * 0.22;
-    g.moveTo(rx + nx * w, ry + ny * w); g.quadraticCurveTo(mx + nx * w * 0.9, my + ny * w * 0.9, tx + nx * k - ux * k * 0.4, ty + ny * k - uy * k * 0.4);
-    g.quadraticCurveTo(tx + ux * k * 1.3, ty + uy * k * 1.3, tx - nx * k - ux * k * 0.4, ty - ny * k - uy * k * 0.4); g.quadraticCurveTo(mx - nx * w * 0.9, my - ny * w * 0.9, rx - nx * w, ry - ny * w); g.closePath(); };
+    g.moveTo(rx + nx * w, ry + ny * w); g.quadraticCurveTo(mx + nx * w * 0.85, my + ny * w * 0.85, tx, ty); g.quadraticCurveTo(mx - nx * w * 0.85, my - ny * w * 0.85, rx - nx * w, ry - ny * w); g.closePath(); };
   const wind = (i, a) => (Math.sin(t * 2.1 + i * 1.7) * 1.15 + Math.sin(t * 3.4 + i * 0.9) * 0.55) * a + (mv ? walk * 0.8 * a : 0) + (jam ? (ttKick(t - 0.12 - i * 0.012) * 2.4 - 0.6) * a : 0);
   {
-    const under = V.hat === 2, fur = V.hat === 1, parts = [], hl = [];
-    parts.push(() => { g.moveTo(CXF + 9, -22.4); g.ellipse(CXF + 0.3, -22.4, 8.7, 2.4, 0, 0, TAU); }); // füllt Lücken zwischen den Strähnen oben
-    parts.push(() => { g.moveTo(CXF - 9, -11.4); g.bezierCurveTo(CXF - 10, -20, CXF - 6, -24.6, CXF + 0.4, -24.6); g.bezierCurveTo(CXF + 6.8, -24.6, CXF + 10.2, -20, CXF + 9.2, -11.4);
-      g.quadraticCurveTo(CXF + 8.4, -15, CXF + 6.4, -17.4); g.quadraticCurveTo(CXF, -19.6, CXF - 6.4, -17.4); g.quadraticCurveTo(CXF - 8.4, -15, CXF - 9, -11.4); g.closePath(); });
-    // [Wurzel x,y, Spitze x,y, Breite, Biegung x,y, Wind]
-    // [Wurzel x,y, Spitze x,y, Breite, Biegung x,y, Wind]
-    const top = [[-1, -24.2, -7.8, -24, 2.2, -0.4, -1, 1], [1.6, -24.2, 8, -23.8, 2.2, 0.4, -1, 1], [-3.4, -23.9, -9.4, -22.4, 1.7, -0.5, -0.8, 1.1], [4.2, -23.9, 10, -22.2, 1.7, 0.5, -0.8, 1.1], [-0.2, -24.4, -4.8, -24.8, 1.4, -0.4, -0.6, 1.2], [2.6, -24.3, 6.4, -24.6, 1.3, 0.4, -0.6, 1.2],
-      [-6.6, -22.6, -10.2, -21.2, 1.9, -1, -1, 0.9], [7, -22.6, 10.4, -21.2, 1.9, 1, -1, 0.9], [-7.8, -19.4, -10.4, -15.4, 1.7, -1.1, -0.4, 0.7], [8.2, -19.4, 10.6, -15.4, 1.7, 1.1, -0.4, 0.7], [-8.4, -16, -9.6, -12, 1.4, -0.6, 0, 0.6], [8.6, -16, 9.8, -12, 1.4, 0.6, 0, 0.6], [-7.2, -21, -11, -18.4, 1.3, -1, -0.8, 1], [7.6, -21, 11.2, -18.2, 1.3, 1, -0.8, 1]];
-    // Stirnsträhnen: von rechts oben schräg nach links unten gekämmt, eine lange fällt bis zur Braue
-    const fr = [[6, -23, -1.4, -17.2, 2, -0.8, -1.4, 0.7], [3.4, -23.6, -4.6, -17.4, 2, -1, -1.4, 0.8], [0.4, -23.4, -7.6, -16.6, 1.9, -1, -1, 0.9], [8, -21.4, 3, -17.2, 1.8, -0.4, -1, 0.6], [2, -22, -2.6, -15.2, 1.1, -0.8, -0.6, 1.2], [-3.6, -22.6, -8.6, -14.6, 1.6, -0.8, -0.4, 0.8], [5, -22.6, 0.4, -15.8, 1.2, -0.6, -0.8, 1.1], [-1.4, -23, -5.6, -15.6, 1.1, -0.7, -0.5, 1]];
-    const G = []; // Strähnen dieses Frames: [rx, ry, tx, ty, w, bx, by]
-    top.forEach((q, i) => { if (fur ? q[1] > -20 : (!under || q[3] > -24)) { const w = wind(i, q[7]); G.push([CXF + q[0], q[1], CXF + q[2] + w, q[3] - Math.abs(w) * 0.25 + (jam ? Math.abs(w) * 0.4 : 0), q[4], q[5] + w * 0.55, q[6] + Math.abs(w) * 0.2]); } });
-    fr.forEach((q, i) => { const w = wind(i + 9, q[7]); G.push([CXF + q[0], q[1], CXF + q[2] + w, q[3] + wind(i + 13, q[7] * 0.4) + (jam ? Math.abs(w) * 0.35 : 0), q[4], q[5] + w * 0.6, q[6]]); });
-    for (const q of G) parts.push(() => strand(...q));
-    g.strokeStyle = OL; g.lineWidth = 2.2; for (const p of parts) { g.beginPath(); p(); g.stroke(); }
-    const HF = DARK ? lin(0, -28, 3, -15, HAIR[2], HAIR[0]) : lin(0, -29, 4, -14, HAIR[0], HAIR[1]);
-    g.fillStyle = HF; g.strokeStyle = HF; g.lineWidth = 0.9; // Füllung + schmaler Rand in Haarfarbe schließt schwarze Lücken zwischen den Strähnen
-    for (const p of parts) { g.beginPath(); p(); g.fill(); g.stroke(); }
+    const under = V.hat === 2, parts = [], hl = [];
+    parts.push(() => { g.moveTo(-8.6, -11); g.bezierCurveTo(-10, -19, -5, -24.8, 1.2, -24.6); g.bezierCurveTo(7.4, -24.4, 10.8, -20.4, 10.2, -15.4); g.quadraticCurveTo(6.4, -18.4, 0.6, -18.2); g.quadraticCurveTo(-4.6, -18, -6.6, -14.4); g.quadraticCurveTo(-7.4, -12.6, -7.6, -10.4); g.closePath(); });
+    // [Wurzel x,y, Spitze x,y, Breite, Biegung x,y, Windstärke]
+    const spikes = [[-3.4, -22.6, -9, -27, 2.3, -1.2, -0.8, 1], [-0.4, -23.8, -2.6, -29, 2.3, -1, -0.4, 1.1], [2.8, -23.8, 4.4, -29.2, 2.2, 0.9, -0.6, 1.1], [5.8, -22.6, 9.6, -26.4, 2.1, 1, -0.6, 1], [-6.4, -20.2, -11.8, -21.6, 2, -0.6, -1, 0.9], [-8, -16, -11.6, -13, 1.7, -1, 0, 0.7]];
+    const fringe = [[-2.6, -21.6, 3.4, -17.2, 2.6, 0.8, -1.2, 0.6], [0.2, -22.6, 7, -17, 2.9, 1.4, -1.6, 0.7], [2.8, -23, 9.8, -17.6, 2.7, 1.2, -1.2, 0.8], [5.4, -22, 11.8, -16, 2.3, 0.8, -0.8, 0.9], [8, -20, 11.6, -13, 1.6, 0.6, 0, 0.7]];
+    spikes.forEach((q, i) => { if (fur ? q[1] > -20 : (!under || q[3] > -24)) parts.push(() => { const w = wind(i, q[7]); strand(q[0], q[1], q[2] + w, q[3] - Math.abs(w) * 0.25, q[4], q[5] + w * 0.5, q[6]); }); if (i < 4 && !fur) hl.push([q, i]); });
+    fringe.forEach((q, i) => parts.push(() => { const w = wind(i + 7, q[7]); strand(q[0], q[1], q[2] + w, q[3] + wind(i + 11, q[7] * 0.5) + (jam ? Math.abs(w) * 0.3 : 0), q[4], q[5] + w * 0.5, q[6]); }));
+    g.strokeStyle = OL; g.lineWidth = 2.1; for (const p of parts) { g.beginPath(); p(); g.stroke(); }
+    g.fillStyle = DARK ? lin(0, -27, 3, -14, HD, HL) : lin(0, -28, 4, -14, HL, HM); for (const p of parts) { g.beginPath(); p(); g.fill(); }
+    // Tiefe: Schatten am Ansatz, Lichter auf den Spitzen
     g.save(); g.beginPath(); for (const p of parts) p(); g.clip();
-    // jede Strähne bekommt Schatten- und Lichtlinie
-    const along = (q, o, a0, a1) => { const [rx, ry, tx, ty, w, bx, by] = q, dx = tx - rx, dy = ty - ry, L = Math.hypot(dx, dy) || 1, nx = -dy / L * w * o, ny = dx / L * w * o, cx = rx + dx * 0.5 + bx, cy = ry + dy * 0.5 + by;
-      const P = u => [(1 - u) * (1 - u) * rx + 2 * (1 - u) * u * cx + u * u * tx + nx * (1 - u * 0.6), (1 - u) * (1 - u) * ry + 2 * (1 - u) * u * cy + u * u * ty + ny * (1 - u * 0.6)];
-      g.beginPath(); const p0 = P(a0); g.moveTo(p0[0], p0[1]); for (let k = 1; k <= 6; k++) { const p = P(a0 + (a1 - a0) * k / 6); g.lineTo(p[0], p[1]); } g.stroke(); };
-    g.strokeStyle = DARK ? 'rgba(40,24,10,.3)' : 'rgba(150,104,40,.3)'; g.lineWidth = 0.32; for (const q of G) along(q, 0.42, 0.08, 0.9);
-    g.strokeStyle = 'rgba(255,255,245,.42)'; g.lineWidth = 0.32; G.forEach((q, i) => { if (i % 2 === 0) along(q, -0.25, 0.15, 0.7); });
+    g.fillStyle = 'rgba(120,80,30,.28)'; g.beginPath(); g.ellipse(-3, -17.6, 8, 2.6, 0.1, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(150,104,48,.55)'; g.lineWidth = 0.5;
+    for (const [i, q] of fringe.entries()) { g.beginPath(); g.moveTo(q[0] + 0.6, q[1] + 1.2); g.quadraticCurveTo((q[0] + q[2]) / 2 + q[5], (q[1] + q[3]) / 2 + q[6] + 0.8, q[2] - 1 + wind(i + 7, q[7]) * 0.8, q[3] - 0.6); g.stroke(); }
+    g.strokeStyle = 'rgba(255,255,240,.7)'; g.lineWidth = 0.75;
+    for (const [q, i] of hl) { const o = wind(i, q[7]); g.beginPath(); g.moveTo(q[0] * 0.7, q[1] + 1.4); g.quadraticCurveTo((q[0] + q[2]) / 2, (q[1] + q[3]) / 2 + 0.6, q[2] * 0.8 + o * 0.7, q[3] + 1.8); g.stroke(); }
+    g.beginPath(); g.moveTo(-3, -23.2); g.quadraticCurveTo(1.4, -24.8, 5.6, -23); g.stroke();
     g.restore();
-    // abstehende, feine Härchen
-    g.strokeStyle = HC === 9 ? HAIR[0] : HAIR[1]; g.lineWidth = 0.3; g.globalAlpha = 0.6;
-    for (let i = 0; i < 3; i++) { const f = Math.sin(t * 2.6 + i * 2) * 1.1, rx = CXF - 4 + i * 4, ry = -24.8 + Math.abs(i - 1) * 0.6;
-      g.beginPath(); g.moveTo(rx, ry); g.quadraticCurveTo(rx + (i - 1) * 1.2 + f * 0.6, ry - 1.4, rx + (i - 1) * 2.2 + f, ry - 1.2 - (i % 2) * 0.5); g.stroke(); }
-    g.beginPath(); g.moveTo(CXF - 7.8, -14); g.quadraticCurveTo(CXF - 5.6 + wind(20, 1), -12.6, CXF - 4.4 + wind(20, 1.2), -12.8); g.stroke(); // einzelne Strähne über der Brille
+    // lose Härchen
+    g.strokeStyle = HM; g.globalAlpha = 0.7; g.lineWidth = 0.35;
+    if (!fur) for (let i = 0; i < 2; i++) { const f = Math.sin(t * 2.6 + i * 2) * 1; g.beginPath(); g.moveTo(-1 + i * 5, -26); g.quadraticCurveTo(-1.6 + i * 5 + f, -28, 0.4 + i * 5.4 + f, -28.6); g.stroke(); }
     g.globalAlpha = 1; g.lineWidth = 1.3;
   }
-  g.restore(); // schmal
   // Kopfbedeckungen
   if (V.hat === 1) { // hoher, flauschiger Pelz-Zylinder
     const X0 = -10.8, X1 = 11.6, TOPY = -35.4, BOT = -18.6, CX = (X0 + X1) / 2, fl = i => Math.sin(t * 2.4 + i * 1.9) * 0.35;
@@ -379,11 +346,11 @@ function drawAtze(g, x, y, face, sc, st, V) {
     g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 0.35; for (let i = 0; i < 14; i++) ln(g, -9 + i * 1.4, -22.2, -9 + i * 1.4, -19.6);
     ttNote(g, 7, -24.2, 0.6, '#e8c050', 1, 0.15); g.lineWidth = 1.3;
   } else if (V.hat === 3) {
-    g.strokeStyle = OL; g.lineWidth = 3.4; g.beginPath(); g.moveTo(CXF - 8.6, -13); g.bezierCurveTo(CXF - 9.8, -31, CXF + 9.8, -31, CXF + 8.6, -13); g.stroke();
-    g.strokeStyle = '#2a2e44'; g.lineWidth = 2.2; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(CXF - 5, -25.4); g.quadraticCurveTo(CXF, -28.4, CXF + 5, -25.4); g.stroke();
-    for (const s2 of [-1, 1]) { const ex = CXF + (s2 < 0 ? -8.4 : 8.7); g.beginPath(); g.ellipse(ex, -12, s2 < 0 ? 2.8 : 1.9, 4.8, 0, 0, TAU); g.lineWidth = 1.2; fs(g, lin(ex - 2, -17, ex + 2, -7, '#3a3e58', '#141826'), OL);
-      g.beginPath(); g.ellipse(ex + s2 * 0.5, -12.6, 1.1, 2.8, 0, 0, TAU); g.fillStyle = 'rgba(255,255,255,.12)'; g.fill(); }
-    g.lineWidth = 1.3;
+    g.strokeStyle = OL; g.lineWidth = 3.4; g.beginPath(); g.moveTo(-6.6, -15); g.bezierCurveTo(-7, -29.6, 10.4, -30, 10.4, -15.6); g.stroke();
+    g.strokeStyle = '#2a2e44'; g.lineWidth = 2.2; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(-4, -23.6); g.quadraticCurveTo(1.6, -28.4, 6.4, -25); g.stroke();
+    g.beginPath(); g.ellipse(10.4, -13, 1.5, 4, 0, 0, TAU); g.lineWidth = 1; fs(g, '#1c2034', OL);
+    g.beginPath(); g.ellipse(-6.4, -12, 3.8, 5, -0.1, 0, TAU); g.lineWidth = 1.2; fs(g, lin(-9, -16, -4, -7, '#3a3e58', '#141826'), OL);
+    g.beginPath(); g.ellipse(-7, -12, 2, 3.2, -0.1, 0, TAU); g.fillStyle = 'rgba(255,255,255,.12)'; g.fill(); g.lineWidth = 1.3;
   }
   g.restore(); // Kopf
 
