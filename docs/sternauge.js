@@ -191,17 +191,18 @@ function drawSvea(g, x, y, face, sc, st) {
   const fo = Math.sin(t * 2.7) * 0.5 + sway * 0.4, fo2 = Math.sin(t * 2.7 + 1.3) * 0.5 + sway * 0.4, puff = Math.sin(t * 2.2) * 0.18; // Pony wippt leicht
   g.beginPath(); g.moveTo(0.6, -22.6 - puff);                                   // Herz-Mitte oben am Scheitel
   g.bezierCurveTo(2.2, -25.8, 7.6, -26.8, 10.8, -23.8 - puff); g.bezierCurveTo(13, -21.8, 13.8, -19, 13.4, -16.4); // rechter Herzbogen oben                        // voluminöser, bauschiger Pony
-  g.quadraticCurveTo(13.4, -13.4, 15.4 + fo, -12.6);                            // rechte Spitze schwingt aus
-  g.quadraticCurveTo(12.2, -11, 10, -12.8);
-  g.bezierCurveTo(8.4, -19.6, 2.8, -19.6, 1, -16);                              // rechter Herzbogen
-  g.bezierCurveTo(-0.8, -19.6, -6.4, -19.6, -8, -12.8);                         // linker Herzbogen
-  g.quadraticCurveTo(-10.2, -11, -13.6 - fo2, -12.6);                           // linke Spitze schwingt aus
-  g.quadraticCurveTo(-11.6, -13.4, -11.8, -16.4);
+  g.quadraticCurveTo(13.2, -14, 14.2 + fo * 0.6, -13.4);                        // rechte Spitze, sanft eingerollt
+  g.quadraticCurveTo(12.6, -12.4, 10.6, -13.8);
+  g.bezierCurveTo(9.2, -18.2, 4, -19.4, 1.5, -17.8);                            // rechter Herzbogen, weich & rund
+  g.quadraticCurveTo(0.6, -17.2, -0.3, -17.8);                                  // runde Herzmitte statt Spitze
+  g.bezierCurveTo(-2.8, -19.4, -8, -18.2, -9.4, -13.8);                         // linker Herzbogen
+  g.quadraticCurveTo(-11.4, -12.4, -13 - fo2 * 0.6, -13.4);                     // linke Spitze, sanft eingerollt
+  g.quadraticCurveTo(-12, -14, -11.8, -16.4);
   g.bezierCurveTo(-12.6, -19, -11.8, -21.8, -9.6, -23.8 - puff); g.bezierCurveTo(-6.4, -26.8, -1, -25.8, 0.6, -22.6 - puff); g.closePath(); // linker Herzbogen oben
   fs(g, lin(0, -25, 0, -12, HL, HB), OL);
   g.save(); g.clip(); g.fillStyle = 'rgba(255,220,180,.10)'; ell(g, -4.4, -23, 4.6, 2.4); ell(g, 5.6, -23, 4.6, 2.4); g.restore(); // weiches Volumen-Licht
-  g.strokeStyle = HD; g.lineWidth = 0.6; // Strähnen laufen in die Herzbögen
-  for (const [x1, y1, cx, cy, x2, y2] of [[0.6, -22, 0.4, -20.4, 1, -18.6], [3, -24, 5.8, -22, 6.4, -18.6], [5.6, -24.6, 10.8, -21.6, 11.2, -14.4], [-1.8, -24, -4.6, -22, -4.8, -18.6], [-4.4, -24.6, -9.6, -21.6, -10, -14.4]]) {
+  g.strokeStyle = 'rgba(34,19,11,.55)'; g.lineWidth = 0.5; // zarte Strähnen in die Herzbögen
+  for (const [x1, y1, cx, cy, x2, y2] of [[3, -24, 5.4, -22, 5.6, -19.4], [5.6, -24.6, 10.2, -21.8, 10.8, -15.6], [-1.8, -24, -4.2, -22, -4.4, -19.4], [-4.4, -24.6, -9, -21.8, -9.6, -15.6]]) {
     g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo(cx, cy, x2, y2); g.stroke(); }
   g.save(); g.strokeStyle = 'rgba(214,150,96,.8)'; g.lineWidth = 0.9; // Glanzring
   g.beginPath(); g.moveTo(-8.2, -22.2); g.quadraticCurveTo(-4.6, -25.4, -0.8, -23.2); g.stroke();
@@ -211,7 +212,7 @@ function drawSvea(g, x, y, face, sc, st) {
   g.strokeStyle = HD; g.lineWidth = 1.15;
   g.beginPath(); g.moveTo(SX - 2.2, -14.2); g.quadraticCurveTo(SX + 0.2, -16.4, SX + 2.4, -14.6); g.stroke();
   const inn = NX < SX ? 1 : -1;
-  g.beginPath(); g.moveTo(NX - inn * 2.3, -14.6); g.quadraticCurveTo(NX, -14.2, NX + inn * 2.2, -13.3); g.stroke();
+  g.beginPath(); g.moveTo(NX - inn * 2.3, -14); g.quadraticCurveTo(NX, -15.2, NX + inn * 2.2, -14.3); g.stroke();
   g.lineWidth = 1.3;
 
   g.restore();
