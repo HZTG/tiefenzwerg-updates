@@ -1,11 +1,12 @@
 {
-  "versionCode": 46,
-  "versionName": "3.9.9",
+  "versionCode": 47,
+  "versionName": "4.0",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5000314,
-  "date": "2026-12-11",
+  "size": 5001140,
+  "date": "2026-12-12",
   "notes": [
-    "kukus Skin: weicherer Herz-Scheitel, Strähnen schwingen an den Wangen nach außen und oben"
+    "Kukus Skin neu nach ihrer eigenen Skizze: Pony mit Herz-Unterkante, fluffige Mähne, Herz-Antenne",
+    "Verschmitzte Halblid-Augen, Seitensträhnen schwingen nach außen"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
