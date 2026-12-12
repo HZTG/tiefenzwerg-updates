@@ -430,9 +430,11 @@ function ttArmor(g, t, kick) {
 const TT_CYC = 45, TT_JAMLEN = 8 * TT_P * 2; // alle 45 s ein Riff über 16 Schläge (≈ 9 s)
 let ttOff = 0; // v6.0: per Knopf verschiebbarer Jam-Zyklus
 const ttCyc = () => (((time - ttOff) % TT_CYC) + TT_CYC) % TT_CYC;
-function ttJamOn() { const c = ttCyc(); return c > 2 && c < 2 + TT_JAMLEN; }
+let ttManT = -1e9; // v6.2: Atze spielt nur noch auf Knopfdruck
+function ttJamOn() { const d = time - ttManT; return d >= 0 && d < TT_JAMLEN; }
 let ttJamIdx = -1;
 function ttJamAudio() {
+  return; // kein automatisches Riff mehr – nur über den Jam-Knopf
   if (!ttActive(outfitObj()) || !ttJamOn()) return;
   const idx = Math.floor((time - ttOff) / TT_CYC); if (idx === ttJamIdx) return; ttJamIdx = idx;
   if (!save.sound || typeof actx === 'undefined' || !actx || document.hidden || state !== 'menu' || curTab !== 'home') return;
@@ -446,7 +448,7 @@ function ttJamNow() {
   if (!ttActive(outfitObj())) return;
   if (ttJamOn()) { toastMenu('Atze spielt doch schon! 🎸'); return; }
   try { initAudio(); } catch (e) { }
-  ttOff = time - 2.02; // Zyklus beginnt jetzt → nächstes Auto-Riff erst in 45 s
+  ttManT = time; ttOff = time - 2.02;
   ttJamIdx = Math.floor((time - ttOff) / TT_CYC);
   if (!save.sound) { toastMenu('Ton ist aus – Atze spielt stumm 🤫'); return; }
   try { if (actx && actx.state === 'suspended') actx.resume(); if (actx) ttPlayRandom(0.05); } catch (e) { }

@@ -1,16 +1,17 @@
 {
-  "versionCode": 71,
-  "versionName": "6.1",
+  "versionCode": 72,
+  "versionName": "6.2",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5186394,
+  "size": 5200765,
   "date": "2026-12-12",
   "notes": [
-    "Paket D: 16 Signatur-Waffen mit eigener Mechanik, gute Waffen seltener",
-    "Jedes Outfit hat jetzt einen eigenen Spezial-Effekt",
-    "Rüstungssets mit eigenem Design und Set-Effekt",
-    "Endlos: Runen verschmelzen in der Runenschmiede, weniger Partikel",
-    "Endlos: Max wartet in Raum 100",
-    "Jam-Knopf nur noch mit Atze-Skin"
+    "Paket E: Truhen antippen und aufbrechen, mit Seltenheits-Vorahnung und Glückstruhen",
+    "Neue Enthüllung für legendäre und mythische Waffen",
+    "Neuer Automat: Freyjas Katzenwalzen mit Outfits, Waffen und Skins, dazu Münzregen bei großen Gewinnen",
+    "Max-Arena mit Neon-Schild, Statuen, Teppich und Scheinwerfern",
+    "Götterbaum mit Polarlicht, Glühwürmchen und Markierung kaufbarer Knoten",
+    "Waffenlager: Stärkste Waffe ausrüsten und NEU-Markierung",
+    "Atze spielt nur noch auf Knopfdruck"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
