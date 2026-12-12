@@ -136,13 +136,14 @@ function blessShow(E) {
   blessOn = true;
   const rar = E.rar, R_ = RARITY[rar], rgb = hexRgb(R_.col);
   const ov = document.createElement('div'); ov.className = 'blessOv r' + rar;
-  const name = E.kind === 'outfit' ? OUTFIT[E.id].name : weaponName(E.item);
-  const sub = E.kind === 'outfit' ? `${R_.name}es Outfit` : `${R_.name}e Waffe · ${WTYPES[E.item.type].cls}`;
+  const name = E.name || (E.kind === 'outfit' ? OUTFIT[E.id].name : weaponName(E.item));
+  const sub = E.sub ? E.sub : E.kind === 'outfit' ? `${R_.name}es Outfit` : `${R_.name}e Waffe · ${WTYPES[E.item.type].cls}`;
   ov.innerHTML = `<canvas width="540" height="960"></canvas><div class="blessTxt"><b style="color:${R_.col}">${rar >= 4 ? 'MYTHISCH!' : 'LEGENDÄR!'}</b><span>${name}</span><small>${sub}${E.more ? ` · +${E.more} weitere` : ''}</small></div><div class="blessHint">Tippen zum Fortfahren</div>`;
   document.getElementById('wrap').appendChild(ov);
   const cv = ov.querySelector('canvas'), g = cv.getContext('2d');
   let sprite;
-  if (E.kind === 'outfit') { sprite = document.createElement('canvas'); sprite.width = sprite.height = 240; drawDwarf(sprite.getContext('2d'), 120, 160, 1, 4.6, OUTFIT[E.id], { t: 0, weapon: equippedItem().type, metal: RARITY[equippedItem().rar].metal }); }
+  if (E.sprite) sprite = E.sprite;
+  else if (E.kind === 'outfit') { sprite = document.createElement('canvas'); sprite.width = sprite.height = 240; drawDwarf(sprite.getContext('2d'), 120, 160, 1, 4.6, OUTFIT[E.id], { t: 0, weapon: equippedItem().type, metal: RARITY[equippedItem().rar].metal }); }
   else sprite = wiSprite(E.item.type, rar, E.item.elem);
   const P = [];
   const burst = (n, sp) => { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = sp * (0.4 + Math.random()); P.push({ x: 270, y: 430, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, life: 1.4 + Math.random() * 1.2, max: 2.6, s: 3 + Math.random() * 5, sq: Math.random() < 0.55, col: Math.random() < 0.3 ? '255,255,255' : Math.random() < 0.5 ? rgb : hexRgb(rar >= 4 ? '#ff9ad0' : '#fff0a0'), rot: Math.random() * 6, vr: (Math.random() - 0.5) * 12 }); } };

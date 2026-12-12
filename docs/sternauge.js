@@ -5,17 +5,21 @@ const SV = { name: 'Svea Sternauge', rar: 4, desc: 'Persönlicher Skin – Zwerg
 // v5.7: anpassbar wie Atze
 const SV_OPTS = [
   ['hc', 'Haarfarbe', ['Dunkelbraun', 'Kastanie', 'Schwarz', 'Honigblond', 'Kupfer', 'Rosé', 'Lila', 'Silber']],
-  ['dress', 'Kleid', ['Braun', 'Weinrot', 'Waldgrün', 'Nachtblau']],
+  ['dress', 'Kleid', ['Braun', 'Weinrot', 'Waldgrün', 'Nachtblau', 'Rosa', 'Schwarz', 'Senfgelb', 'Lavendel']],
   ['jw', 'Herz-Juwel', ['Rosa', 'Gold', 'Smaragd', 'Saphir', 'Keins']],
   ['aura', 'Aura', ['Sterne', 'Herzen']],
   ['bif', 'Bifröst-Gewand', ['Nur im Bifröst', 'Immer tragen']],
   ['hs', 'Frisur', ['Glatt + Pony', 'Glatt', 'Lang + Pony', 'Wolfcut']],
   ['zopf', 'Zöpfchen', ['Zwei Zöpfchen', 'Offen']],
+  ['top', 'Oberteil', ['Bluse & Mieder', 'Strickjacke', 'Lederweste', 'Kapuzenumhang']], // v6.5
+  ['shoe', 'Stiefel', ['Braun', 'Schwarz', 'Rot', 'Weiß']],
+  ['deko', 'Extra', ['Nichts', 'Runde Brille', 'Wollschal', 'Ohrringe', 'Sternhalsband']],
+  ['ec', 'Augenfarbe', ['Braun', 'Grün', 'Blau', 'Grau', 'Violett']],
 ];
 function svVar() { const v = save.svVar || (save.svVar = {}); for (const [k, , o] of SV_OPTS) if (!(v[k] >= 0 && v[k] < o.length)) v[k] = 0; return v; }
 function svCode(v) { return SV_ID + '_' + SV_OPTS.map(([k]) => (v[k] | 0)).join(''); }
-function svDecode(sx) { const m = /^sternauge_(\d{5}|\d{7})$/.exec(sx || ''); if (!m) return null; const v = {}; SV_OPTS.forEach(([k, , o], i) => { v[k] = Math.min(o.length - 1, +(m[1][i] || 0)); }); return v; }
-function svIsCode(o) { return o === SV_ID || /^sternauge_(\d{5}|\d{7})$/.test(o || ''); }
+function svDecode(sx) { const m = /^sternauge_(\d{5,16})$/.exec(sx || ''); if (!m) return null; const v = {}; SV_OPTS.forEach(([k, , o], i) => { v[k] = Math.min(o.length - 1, +(m[1][i] || 0)); }); return v; }
+function svIsCode(o) { return o === SV_ID || /^sternauge_(\d{5,16})$/.test(o || ''); }
 let SV_FORCE_V = null;
 function svOwn() { return typeof rlFree === 'function' && rlFree(); }
 function svActive(o) {
@@ -73,6 +77,7 @@ function bifHairWisps(g, t, pts) { // Haar lädt sich auf: leuchtende Energie-St
 
 function drawSvea(g, x, y, face, sc, st, V) {
   st = st || {}; V = V || SV_FORCE_V || svVar();
+  if (!V.plain && typeof svExtend === 'function') V = svExtend(V);
   const t = st.t || 0, mv = !!st.moving, walk = mv ? Math.sin(t * 14) : 0;
   const PL = !!V.plain, SKIN = V.skin || '#f8e2cf', SKIN2 = V.skin2 || '#e8c4a8'; // v6.3: PL = Zwergin-Outfit im Svea-Stil (ohne Sternmal/Aura)
   const [HB, HD, HL] = V.hair || [['#3a2216', '#22130b', '#6a432a'], ['#6a2e16', '#3e180a', '#a0502a'], ['#1c1a1e', '#0a0a0c', '#3e3a44'], ['#c8964a', '#8a6028', '#ecc47a'], ['#b0501e', '#6e2a0c', '#e07a3a'], ['#d88a9a', '#9a5060', '#f4b8c4'], ['#6a3e9a', '#3a1e5e', '#9a6ad0'], ['#a8a8b4', '#6a6a78', '#e4e4ee']][V.hc | 0];

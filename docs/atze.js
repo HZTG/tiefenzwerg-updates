@@ -8,12 +8,15 @@ const TT_OPTS = [
   ['hair', 'Frisur', ['Vokuhila', 'Kurz & zerzaust']],
   ['hc', 'Haarfarbe', ['Platinblond', 'Honigblond', 'Dunkelblond', 'Braun', 'Kupferrot', 'Schwarz', 'Pink', 'Türkis', 'Lila', 'Regenbogen']],
   ['hat', 'Kopf', ['Nichts', 'Pelzmütze mit Schwanz', 'Häkel-Barett', 'Kopfhörer']],
-  ['top', 'Oberteil', ['Wirbel-Fleece', 'Schwarzer Hoodie', 'Trikot']],
+  ['top', 'Oberteil', ['Wirbel-Fleece', 'Schwarzer Hoodie', 'Trikot', 'Lederjacke', 'Hawaiihemd', 'Strickpulli']],
   ['gl', 'Brille', ['Runde Goldbrille', 'Keine']],
   ['beard', 'Bart', ['Schnurrbart + Bärtchen', 'Nur Schnurrbart', 'Schnurrbart + Stoppeln']],
   ['col', 'Bass-Farbe', ['Schwarz', 'Sunburst', 'Kirschrot', 'Natur']],
   ['bif', 'Bifröst-Look', ['Nur im Bifröst', 'Immer tragen']],
   ['carry', 'Bass tragen', ['Im Gigbag', 'Offen umgehängt']],
+  ['pants', 'Hose', ['Jeans', 'Schwarze Hose', 'Cargo-Khaki', 'Rotes Karo']], // v6.5
+  ['shoe', 'Schuhe', ['Schwarze Sneaker', 'Weiße Sneaker', 'Rote Sneaker', 'Braune Boots']],
+  ['deko', 'Extra', ['Nichts', 'Silberkette', 'Wollschal', 'Plektrum-Kette']],
 ];
 function ttOwn() { const n = String((save.rl && save.rl.name) || '').trim().toLowerCase(); return TT_OWN.includes(n); }
 function ttVar() {
@@ -24,9 +27,9 @@ function ttVar() {
 }
 function ttCode(v) { return TT_ID + '_' + TT_OPTS.map(([k]) => (v[k] | 0)).join(''); }
 function ttDecode(s) {
-  let m = /^atze_(\d{9})$/.exec(s || ''), d;
+  let m = /^atze_(\d{9,16})$/.exec(s || ''), d;
   if (m) d = m[1]; else if ((m = /^atze_(\d{8})$/.exec(s || ''))) d = m[1].slice(0, 7) + '0' + m[1][7]; else { m = /^atze_(\d{7})$/.exec(s || ''); if (!m) return null; const o = +m[1][0]; d = (o === 2 ? '1' : '0') + ([1, 2, 0][o] || 0) + m[1].slice(1); }
-  const v = {}; TT_OPTS.forEach(([k, , o], i) => { v[k] = Math.min(o.length - 1, +d[i]); }); return v;
+  const v = {}; TT_OPTS.forEach(([k, , o], i) => { v[k] = Math.min(o.length - 1, +(d[i] || 0)); }); return v;
 }
 function ttActive(o) {
   if (typeof COSM_FORCE !== 'undefined' && COSM_FORCE !== undefined) return COSM_FORCE === TT_ID;
@@ -164,7 +167,7 @@ function drawAtze(g, x, y, face, sc, st, V) {
   const MU = HC === 3 || HC === 5 ? HAIR[2] : HC === 4 ? '#a24a22' : '#9a6236';
   const [HL, HM, HD] = HAIR;
   const lin = (x0, y0, x1, y1, a, b) => { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, a); gr.addColorStop(1, b); return gr; };
-  const TOP = [['#5e2244', '#2c0a1e'], ['#2e2e36', '#121216'], ['#28282e', '#0c0c10']][V.top];
+  const TOP = [['#5e2244', '#2c0a1e'], ['#2e2e36', '#121216'], ['#28282e', '#0c0c10'], ['#4a3428', '#1e140e'], ['#2aa0a0', '#146060'], ['#efe4cc', '#c8b89a']][V.top];
   const glow = Math.min(1.6, st.glow || 0), fx_on = typeof GFX === 'undefined' || GFX.particles !== 0;
   g.save(); g.translate(x, y); g.scale(face * sc, sc); g.translate(0, 16.6); g.scale(1.14, 1.14); g.translate(0, -16.6); // etwas größer als normale Zwerge
   g.lineJoin = 'round'; g.lineCap = 'round'; g.lineWidth = 1.3;
@@ -213,9 +216,13 @@ function drawAtze(g, x, y, face, sc, st, V) {
   // Beine (Jeans) + Sneaker
   const l1 = walk > 0 ? -walk * 2.2 : 0, l2 = walk < 0 ? walk * 2.2 : 0;
   for (const [bx, ly] of [[-7.4, l1], [1.2, l2]]) {
-    rr(g, bx + 0.6, 6 + ly * 0.5, 5.8, 8.4, 1.6); fs(g, lin(0, 6, 0, 14, '#3a4a6a', '#222c44'), OL);
+    const PN = [['#3a4a6a', '#222c44'], ['#2a2a30', '#101014'], ['#8a7a50', '#5a4e30'], ['#b02a2a', '#6a1414']][V.pants | 0];
+    rr(g, bx + 0.6, 6 + ly * 0.5, 5.8, 8.4, 1.6); fs(g, lin(0, 6, 0, 14, PN[0], PN[1]), OL);
+    if ((V.pants | 0) === 3) { g.strokeStyle = 'rgba(20,10,10,.5)'; g.lineWidth = 0.5; for (let k = 0; k < 3; k++) { ln(g, bx + 0.8, 7.5 + k * 2.4 + ly * 0.5, bx + 6.2, 7.5 + k * 2.4 + ly * 0.5); ln(g, bx + 1.8 + k * 1.8, 6.2 + ly * 0.5, bx + 1.8 + k * 1.8, 14 + ly * 0.5); } }
+    if ((V.pants | 0) === 2) { rr(g, bx + 0.9, 9 + ly * 0.5, 2.6, 2.4, 0.5); g.lineWidth = 0.5; fs(g, '#6a5e3a', OL); }
     g.strokeStyle = 'rgba(160,190,240,.25)'; g.lineWidth = 0.5; ln(g, bx + 2, 8 + ly * 0.5, bx + 2.2, 13 + ly * 0.5); g.lineWidth = 1.3;
-    rr(g, bx - 0.6, 12.4 + ly, 8.4, 4.8, 2.4); fs(g, lin(0, 12.4 + ly, 0, 17 + ly, '#3a3a44', '#16161c'), OL);
+    const SH = [['#3a3a44', '#16161c'], ['#f4f4f6', '#c8c8d0'], ['#d83a3a', '#8a1a1a'], ['#7a5232', '#4a2e18']][V.shoe | 0];
+    rr(g, bx - 0.6, 12.4 + ly, 8.4, 4.8, 2.4); fs(g, lin(0, 12.4 + ly, 0, 17 + ly, SH[0], SH[1]), OL);
     g.fillStyle = '#f4f4f4'; rr(g, bx - 0.3, 15.4 + ly, 7.8, 1.6, 0.7); g.fill(); g.strokeStyle = OL; g.lineWidth = 0.55; g.stroke();
     g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 0.45; ln(g, bx + 2.4, 13.4 + ly, bx + 5, 13.8 + ly); g.lineWidth = 1.3;
   }
@@ -242,6 +249,7 @@ function drawAtze(g, x, y, face, sc, st, V) {
     g.strokeStyle = '#e4e4ea'; g.lineWidth = 0.6; ln(g, -0.6, -7, -1, -1); ln(g, 3.6, -7, 4, -1);
     g.fillStyle = '#c8c8d0'; rr(g, -1.6, -1.4, 1.2, 1.7, 0.4); g.fill(); rr(g, 3.4, -1.4, 1.2, 1.7, 0.4); g.fill();
     rr(g, -5.8, 2.6, 12.6, 5.4, 2); g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 0.8; g.stroke();
+  } else if (V.top >= 3) { if (typeof ttTopExtra === 'function') ttTopExtra(g, V.top, t);
   } else {
     g.fillStyle = 'rgba(255,255,255,.06)'; for (let i = -10; i < 12; i += 2) g.fillRect(i, -10, 0.6, 22);
     const leo = (x0, y0, w, h) => { g.save(); g.beginPath(); g.rect(x0, y0, w, h); g.clip(); g.fillStyle = '#f2e2c0'; g.fillRect(x0, y0, w, h);
@@ -256,6 +264,7 @@ function drawAtze(g, x, y, face, sc, st, V) {
     g.strokeStyle = '#3a1028'; g.lineWidth = 1.1; ln(g, 1, -5, 1, 4); g.strokeStyle = '#c8c8d2'; g.lineWidth = 0.45; g.setLineDash([0.4, 0.45]); ln(g, 1, -5, 1, 4); g.setLineDash([]);
     g.fillStyle = '#c8c8d2'; rr(g, 0.5, -5.4, 1, 1.2, 0.3); g.fill(); g.strokeStyle = '#2a6a2a'; g.lineWidth = 0.6; ln(g, 1, -4.4, 1.2, -1.6); g.fillStyle = '#5ac85a'; rr(g, 0.5, -2, 1.4, 2.2, 0.6); g.fill(); g.strokeStyle = OL; g.lineWidth = 0.4; g.stroke(); g.lineWidth = 1.3; }
   if (V.top === 2) { g.beginPath(); g.moveTo(-4.4, -8.8); g.lineTo(1, -3.4); g.lineTo(6.6, -8.8); g.lineTo(4.6, -9); g.lineTo(1, -5.6); g.lineTo(-2.6, -9); g.closePath(); g.lineWidth = 0.8; fs(g, '#f4f2ee', OL); }
+  if (typeof ttTopOver === 'function') ttTopOver(g, V, t);
   g.save(); torso(); g.clip();
   if (V.carry === 0 && !jam) { g.strokeStyle = OL; g.lineWidth = 3.2; ln(g, 3.2, -9, 4.8, 10); g.strokeStyle = '#1e1e24'; g.lineWidth = 2.3; ln(g, 3.2, -9, 4.8, 10); g.fillStyle = '#9a9aa4'; rr(g, 3.1, 0, 2.4, 1.5, 0.4); g.fill(); }
   else { g.strokeStyle = OL; g.lineWidth = 3.4; ln(g, 5.6, -9.4, -8, 9); g.strokeStyle = '#6a4228'; g.lineWidth = 2.5; ln(g, 5.6, -9.4, -8, 9);

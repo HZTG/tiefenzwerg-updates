@@ -1,13 +1,17 @@
 {
-  "versionCode": 74,
-  "versionName": "6.4",
+  "versionCode": 75,
+  "versionName": "6.5",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5214214,
+  "size": 5241622,
   "date": "2026-12-12",
   "notes": [
-    "Zwerginnen neu im Svea-Stil: schlanker Körper, Kleid, ausdrucksstarkes Gesicht",
-    "Klar von Kuku unterscheidbar: offene Augen, Lächeln, eigene Frisuren (dicker Zopf, Dutt, Doppelzöpfe, lange Haare)",
-    "Jede Zwergin mit eigenem Schmuck: Flügelreif, Blumenkranz, Schmiedebrille, Fellband, Flügelhelm, Krone"
+    "Kosmetik-Slots: Skin, Aura, Rücken- und Kopfschmuck getrennt kombinierbar – 9 neue Teile (Hüte, Flügel, Umhänge, Auren)",
+    "Mehr Kleidung für die Custom-Skins (Oberteile, Hosen, Schuhe, Schmuck, Brille …)",
+    "Truhen: Massenöffnung als Truhenwand mit Highlights, Animation nur für gute Funde, Garantie-Zähler und Truhen-Meisterschaft",
+    "Sets antippen zum Anlegen, Rüstungs-Look frei wählbar",
+    "Runen-Fusionen und Runenkern mit sichtbarem Schuss-Effekt",
+    "Begleiter werden beim Erhalt richtig gezeigt",
+    "Karten feiner: Geröll statt Klötze, runde Kanten, 6 neue Layouts, Brücke nie mehr zugestellt"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",

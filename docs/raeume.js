@@ -243,10 +243,10 @@ renderFloor = function () {
   sh(R.x + R.w - 40, R.y, 40, R.h, R.x + R.w, 0, R.x + R.w - 40, 0, 0.55);
   sh(R.x, R.y + R.h - 24, R.w, 24, 0, R.y + R.h, 0, R.y + R.h - 24, 0.45);
   // Hindernisse (weiche Kontaktschatten)
-  for (const o of obstacles) { g.fillStyle = 'rgba(0,0,0,.18)'; rr(g, o.x - 4, o.y + 2, o.w + 8, o.h + 12, 16); g.fill(); g.fillStyle = 'rgba(0,0,0,.3)'; rr(g, o.x + 3, o.y + 8, o.w, o.h, 12); g.fill(); }
+  for (const o of obstacles) { if (o.kind === 'rock' && typeof kgRockGroup === 'function') { g.fillStyle = 'rgba(0,0,0,.2)'; ell(g, o.x + o.w / 2 + 2, o.y + o.h / 2 + 8, o.w / 2 + 6, o.h / 2 + 4); continue; } g.fillStyle = 'rgba(0,0,0,.18)'; rr(g, o.x - 4, o.y + 2, o.w + 8, o.h + 12, 16); g.fill(); g.fillStyle = 'rgba(0,0,0,.3)'; rr(g, o.x + 3, o.y + 8, o.w, o.h, 12); g.fill(); }
   for (const o of obstacles) if (o.kind === 'pit') drawPit(g, o, rng);
   placeProps(g, rng);
-  for (const o of obstacles) if (o.kind === 'rock') for (let y = o.y; y < o.y + o.h; y += 50) for (let x = o.x; x < o.x + o.w; x += 50) drawRock(g, x, y, rng);
+  for (const o of obstacles) if (o.kind === 'rock') { if (typeof kgRockGroup === 'function') kgRockGroup(g, o, rng); else for (let y = o.y; y < o.y + o.h; y += 50) for (let x = o.x; x < o.x + o.w; x += 50) drawRock(g, x, y, rng); }
   topWall(g, rng);
   rmWallTop(g, rng, th);
   for (let y = R.y + 40; y < R.y + R.h - 40; y += 180) for (const bx of [R.x - 17, R.x + R.w + 2]) beam(g, bx, y, 15, 96);
@@ -303,7 +303,13 @@ function rmStream(g, rng, th) {
   }
   path(0); g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 2; g.stroke();
   // Brücke aus Bohlen
-  const bx = R.x + 120 + rng() * (R.w - 240), by = yAt(bx);
+  let bx = R.x + 120 + rng() * (R.w - 240);
+  if (typeof kgBridgeFree === 'function' && !kgBridgeFree(bx, yAt(bx), w)) { // Brücke nie zugestellt
+    let ok = false; const off = Math.floor(rng() * 24);
+    for (let i = 0; i < 24 && !ok; i++) { const c = R.x + 60 + (((i + off) % 24) + 0.5) / 24 * (R.w - 120); if (kgBridgeFree(c, yAt(c), w)) { bx = c; ok = true; } }
+    if (!ok) { const yb = yAt(bx); obstacles = obstacles.filter(o => !(o.x < bx + 36 && o.x + o.w > bx - 36 && o.y < yb + w / 2 + 46 && o.y + o.h > yb - w / 2 - 46)); }
+  }
+  const by = yAt(bx);
   if (fire) { const ys = []; for (let x = R.x; x <= R.x + R.w + 6; x += 6) ys.push(yAt(x)); roomZones.push({ type: 'lava', ys, w, bx0: bx - 26, bx1: bx + 28 }); }
   g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(bx - 24, by - w / 2 - 9, 52, w + 20);
   for (let k = 0; k < 6; k++) { const px = bx - 25 + k * 8.5; g.fillStyle = shade('#7a5232', rng() * 20 - 12); g.fillRect(px, by - w / 2 - 10, 7.5, w + 20); g.fillStyle = 'rgba(255,255,255,.1)'; g.fillRect(px, by - w / 2 - 10, 7.5, 1.5); g.fillStyle = '#2a2a2a'; circ(g, px + 3.7, by - w / 2 - 6, 0.9); circ(g, px + 3.7, by + w / 2 + 6, 0.9); }
