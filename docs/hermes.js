@@ -52,7 +52,7 @@ const HM_CH = {
   hedge: ['..............', '.......?......', '..............', '..............', '....p.....p...', '##############', '##############'],
   birds: ['...............', '.....b.....b...', '...............', '....o.....o....', '...............', '###..#####..###', '###..#####..###'],
   stairs: ['.................', '.............o...', '............###..', '..........#####..', '........#######..', '......#########..', '##...##########..', '##...############'],
-  wing: ['..............', '.........S....', '..............', '....W.........', '..............', '.........b....', '###.....######', '###.....######'],
+  wing: ['..............', '.........S....', '..............', '....W.........', '..............', '.........b....', '###.---.######', '###.....######'],
   movers: ['................', '......S.........', '................', '................', '...M......M.....', '................', '##............##', '##............##'],
   vert: ['..............', '.....o........', '..........####', '..........####', '.....V....####', '..........####', '##........####', '##........####'],
   clouds: ['................', '...........S....', '..........---...', '......---.......', '..---...........', '..........b.....', '##..........####', '##..........####'],
@@ -699,8 +699,17 @@ function hmDraw() {
 }
 function hmLoop(now) {
   if (!HM.on) return;
-  const dt = Math.min(0.033, (now - HM.last) / 1000); HM.last = now;
-  try { hmUpdate(dt); hmDraw(); } catch (e) { console.error(e); }
+  // 7.4.3: Auflösung passt sich schwachen Geräten an; bei wenigen Bildern/s in kleinen Schritten rechnen (keine Zeitlupe)
+  if (HM.rsFor !== HM.ov) { HM.rsFor = HM.ov; let ls = NaN; try { ls = +localStorage.getItem('tz_hmrs'); } catch (e) { }
+    const q = typeof GFX !== 'undefined' ? GFX.quality : 2; HM.rs = Math.min(q === 0 ? 1 : q === 1 ? 1.75 : 2.5, ls > 0 ? ls + 0.5 : 9); HM.ema = 16; HM.slowT = 0; HM.warm = 0; }
+  const real = Math.min(0.1, Math.max(0, (now - HM.last) / 1000)); HM.last = now;
+  const n = Math.max(1, Math.ceil(real / 0.0175)), dt = real / n;
+  try { for (let i = 0; i < n; i++) hmUpdate(dt); hmDraw(); } catch (e) { console.error(e); }
+  HM.warm++; HM.ema += (real * 1000 - HM.ema) * 0.1;
+  if (HM.warm > 30 && HM.S && HM.S.phase === 'play' && !HM.S.paused && !document.hidden) {
+    HM.slowT = HM.ema > 24 ? HM.slowT + real : Math.max(0, HM.slowT - real * 0.5);
+    if (HM.slowT > 1.2 && HM.rs > 0.75) { HM.rs = Math.max(0.75, +(HM.rs - (HM.rs > 1.5 ? 0.5 : 0.25)).toFixed(2)); HM.slowT = 0; HM.ema = 16; HM.warm = 0; try { localStorage.setItem('tz_hmrs', HM.rs); } catch (e) { } }
+  }
   HM.raf = requestAnimationFrame(hmLoop);
 }
 { const _r = render; render = function () { if (HM.on) return; return _r.apply(this, arguments); }; }

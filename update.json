@@ -1,11 +1,13 @@
 {
-  "versionCode": 90,
-  "versionName": "7.4.2",
+  "versionCode": 91,
+  "versionName": "7.4.3",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 6980057,
+  "size": 6983177,
   "date": "2026-12-13",
   "notes": [
-    "Götterbaum neu gezeichnet im Stil des App-Icons: verdrehter Stamm, blaue Krone, Nordlicht, Berge, Kristalle und Ratatöskr"
+    "Botenlauf läuft auf älteren Handys deutlich flüssiger (Auflösung passt sich an, keine Zeitlupe mehr)",
+    "Botenlauf: alle Upgrade-Blöcke sind jetzt erreichbar",
+    "Ratatöskr klettert jetzt klein an den Bildschirmrändern und folgt dir durch die Menüs – Tipps nur noch dezent beim Antippen"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",

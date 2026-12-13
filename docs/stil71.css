@@ -142,3 +142,8 @@ body.themed.th-halle .ocard{background-color:transparent}
 .ratRep{display:flex;align-items:center;gap:.5rem;margin-top:.55rem;padding:.35rem .55rem .35rem .2rem;border-radius:.7rem;background:linear-gradient(#fff8e8,#f0dcb0);color:#3a2410;border:2px solid #1a0f08;font-size:.72rem;line-height:1.3;text-align:left}
 .ratRep canvas{width:3.4rem;height:3.4rem;flex:none}.ratRep b{display:block;color:#a04a14;font-size:.7rem}
 .ratDq b{color:#ffd34d}
+/* 7.4.3: Ratatöskr klettert an den Rändern */
+.ratCv{position:absolute;left:0;top:0;z-index:6;pointer-events:none;will-change:transform}
+.ratHit2{position:absolute;left:0;top:0;width:44px;height:44px;z-index:7;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ratNote{position:absolute;left:50%;z-index:7;max-width:78%;display:flex;gap:.35rem;align-items:flex-start;padding:.28rem .55rem;border-radius:.5rem;background:rgba(20,12,6,.78);border:1px solid rgba(201,150,62,.35);color:#e8d8b8;font-size:.66rem;line-height:1.3;opacity:0;transform:translate(-50%,.3rem);transition:opacity .25s,transform .25s;pointer-events:none}
+.ratNote.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}.ratNote i{font-style:normal;font-size:.7rem;opacity:.85}

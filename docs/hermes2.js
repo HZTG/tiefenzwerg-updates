@@ -109,9 +109,28 @@ function hmBlockSpr(w, k) {
 
 /* ---------- Hintergründe vorrendern (Parallax-Schichten) ---------- */
 const HM_BG = {}, HM_BGW = 900, HM_BGH = 16 * 36;
+/* 7.4.3: Hintergründe in genau der Bildschirm-Auflösung vorrendern (kein teures Skalieren pro Bild),
+   Dunst gleich mit eingebacken. HM_BGS = Pixel pro Welt-Einheit. */
+let HM_BGS = 1.6; const HM_SKY = {};
+function hmHaze(w) { return w === 2 ? 'rgba(20,4,8,.25)' : w === 4 ? 'rgba(20,8,4,.22)' : w === 3 ? 'rgba(255,255,255,.06)' : 'rgba(255,255,255,.08)'; }
+function hmBake(c, w) { const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = hmHaze(w); g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'source-over'; return c; }
+function hmSkyDraw(g, w, Wv, H) {
+  const k = w + ':' + HM_BGS + ':' + Wv; let c = HM_SKY[k];
+  if (!c) { c = hmCvs((Wv + 2) * HM_BGS, (H + 2) * HM_BGS); const x = c.getContext('2d'); x.scale(HM_BGS, HM_BGS); x.fillStyle = hmLin(x, 0, 0, 0, H, HM_ART[w].sky); x.fillRect(0, 0, Wv + 2, H + 2); x.fillStyle = hmHaze(w); x.fillRect(0, 0, Wv + 2, H + 2); HM_SKY[k] = c; }
+  const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.drawImage(c, -1, -1, Wv + 2, H + 2); g.imageSmoothingEnabled = sm;
+}
+function hmLayers(g, S, Wv, after) {
+  const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false;
+  for (let li = 0; li < 3; li++) {
+    const L = hmBgLayer(S.w, li), f = HM_PAR[S.w][li], off = Math.round((((S.cam * f) % HM_BGW + HM_BGW) % HM_BGW) * HM_BGS) / HM_BGS;
+    for (let x = -off; x < Wv; x += HM_BGW) g.drawImage(L, x, 0, HM_BGW, HM_BGH);
+    if (after) { g.imageSmoothingEnabled = sm; after(li, f); g.imageSmoothingEnabled = false; }
+  }
+  g.imageSmoothingEnabled = sm;
+}
 function hmBgLayer(w, li) {
-  const k = w + ':' + li; if (HM_BG[k]) return HM_BG[k];
-  const S = 1.6, c = hmCvs(HM_BGW * S, HM_BGH * S), g = c.getContext('2d'); g.scale(S, S); g.lineJoin = 'round';
+  const k = w + ':' + li + ':' + HM_BGS; if (HM_BG[k]) return HM_BG[k];
+  const S = HM_BGS, c = hmCvs(HM_BGW * S, HM_BGH * S), g = c.getContext('2d'); g.scale(S, S); g.lineJoin = 'round';
   const H = HM_BGH, Wd = HM_BGW, R = (i, j) => hmHash(i + li * 31 + w * 97, j);
   const hills = (y0, amp, n, fill, seed) => { g.beginPath(); g.moveTo(0, H); g.lineTo(0, y0); for (let i = 0; i <= n; i++) { const x = i / n * Wd, y = y0 - amp * (0.5 + 0.5 * Math.sin(i * 1.7 + seed) * Math.cos(i * 0.6 + seed)); g.quadraticCurveTo(x - Wd / n / 2, y - amp * 0.3, x, y); } g.lineTo(Wd, H); g.closePath(); g.fillStyle = fill; g.fill(); };
   if (w === 0) {
@@ -157,12 +176,12 @@ function hmBgLayer(w, li) {
       hills(500, 60, 6, hmLin(g, 0, 440, 0, H, ['#3a2228', '#1a0c10']), 2);
     }
   }
-  return (HM_BG[k] = c);
+  return (HM_BG[k] = hmBake(c, w));
 }
 const HM_PAR = [[0.12, 0.3, 0.55], [0.1, 0.28, 0.6], [0.12, 0.3, 0.55]];
 function hmBg(g, S) {
   const A = HM_ART[S.w], H = HM_ROWS * HM_T, Wv = HM_VWW + 2;
-  g.fillStyle = hmLin(g, 0, 0, 0, H, A.sky); g.fillRect(-1, -1, Wv + 2, H + 2);
+  hmSkyDraw(g, S.w, Wv, H); void A;
   // Sonne / Glut
   const sx = Wv * 0.72 - S.cam * 0.02, sy = S.w === 1 ? H * 0.6 : 90;
   if (S.w < 2) { const gl = g.createRadialGradient(sx, sy, 4, sx, sy, S.w ? 190 : 110); gl.addColorStop(0, S.w ? 'rgba(255,230,160,.95)' : 'rgba(255,255,220,.95)'); gl.addColorStop(0.25, S.w ? 'rgba(255,190,120,.6)' : 'rgba(255,250,200,.45)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gl; g.fillRect(sx - 200, sy - 200, 400, 400);
@@ -170,13 +189,9 @@ function hmBg(g, S) {
   else { const gl = g.createLinearGradient(0, H * 0.5, 0, H); gl.addColorStop(0, 'rgba(255,80,20,0)'); gl.addColorStop(1, 'rgba(255,90,20,.45)'); g.fillStyle = gl; g.fillRect(-1, H * 0.5, Wv + 2, H * 0.5); }
   // ziehende Wolken (Welt 1) – weich
   if (S.w === 0) { for (let i = 0; i < 5; i++) { const x = ((i * 230 - S.cam * 0.06 + S.t * 6) % 1150 + 1150) % 1150 - 150, y = 50 + (i * 53) % 150; g.fillStyle = 'rgba(255,255,255,.85)'; for (const [dx, dy, r] of [[0, 0, 18], [20, -8, 22], [42, 0, 17], [20, 6, 18]]) { g.beginPath(); g.arc(x + dx, y + dy, r, 0, TAU); g.fill(); } } }
-  for (let li = 0; li < 3; li++) {
-    const L = hmBgLayer(S.w, li), f = HM_PAR[S.w][li], off = ((S.cam * f) % HM_BGW + HM_BGW) % HM_BGW;
-    for (let x = -off; x < Wv; x += HM_BGW) g.drawImage(L, x, 0, HM_BGW, HM_BGH);
-  }
+  hmLayers(g, S, Wv);
   if (S.w === 2) { g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 22; i++) { const x = (i * 97 + S.t * 14 * (i % 3 + 1)) % Wv, y = H - ((S.t * 36 * (1 + i % 4) + i * 70) % H); g.fillStyle = `rgba(255,${120 + (i % 4) * 30},40,${0.5 + Math.sin(S.t * 5 + i) * 0.3})`; g.beginPath(); g.arc(x, y, 1.4 + (i % 3) * 0.6, 0, TAU); g.fill(); } g.restore(); }
-  // Dunst über den Hintergrund
-  g.fillStyle = S.w === 2 ? 'rgba(20,4,8,.25)' : 'rgba(255,255,255,.08)'; g.fillRect(-1, -1, Wv + 2, H + 2);
+  // Dunst ist in Himmel und Ebenen eingebacken (7.4.3)
 }
 
 /* ---------- Kacheln zeichnen ---------- */
@@ -422,9 +437,11 @@ function hmPanel(g, x, y, w, h) {
 hmDraw = function () {
   const S = HM.S; if (!S) return; const L = S.L, p = S.p, cv = HM.cv;
   // gestochen scharf: Zeichenfläche an echte Pixel anpassen
-  const rc = cv.getBoundingClientRect(), dpr = Math.min(2.5, window.devicePixelRatio || 1), want = Math.max(540, Math.round(rc.width * dpr));
+  if (!HM.rcW || (HM.rcN = (HM.rcN || 0) + 1) % 30 === 0) HM.rcW = cv.getBoundingClientRect().width;
+  const dpr = Math.min(HM.rs || 2.5, window.devicePixelRatio || 1), want = Math.max(Math.round(540 * Math.min(1, HM.rs || 1)), Math.round(HM.rcW * dpr));
   if (cv.width !== want) { cv.width = want; cv.height = Math.round(want * HM_VH / HM_VW); }
   const g = HM.g, K = cv.width / HM_VW;
+  { const bgs = Math.round(K * HM_Z * 1000) / 1000; if (bgs !== HM_BGS) { HM_BGS = bgs; for (const q in HM_BG) delete HM_BG[q]; for (const q in HM_SKY) delete HM_SKY[q]; } }
   g.setTransform(K, 0, 0, K, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.fillStyle = '#140a06'; g.fillRect(0, 0, HM_VW, HM_VH);
   g.save(); g.translate(0, HM_GY); g.beginPath(); g.rect(0, 0, HM_VW, HM_ROWS * HM_T); g.clip();

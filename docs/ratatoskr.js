@@ -83,47 +83,99 @@ function ratTips() {
   } catch (e) { /* */ }
   return T;
 }
-const RAT = { x: 182, y: 152, face: 1, side: 0, jump: null, bubble: null, next: 6, autoT: 0, talkT: 0, flick: 0, hit: null, shown: false, said: 0 };
-function ratSay(txt, dur = 5.5) {
-  const wrap = $('wrap'); if (!wrap) return;
-  let b = RAT.bubble; if (!b) { b = RAT.bubble = document.createElement('div'); b.className = 'ratBubble'; b.onclick = () => ratHide(); wrap.appendChild(b); }
-  b.innerHTML = `<b>Ratatöskr</b>${txt}`; b.classList.add('on'); RAT.talkT = dur; RAT.flick = 0.6;
-  ratPlace();
-}
-function ratHide() { if (RAT.bubble) RAT.bubble.classList.remove('on'); RAT.talkT = 0; }
+/* ---------- 7.4.3: Ratatöskr klettert klein an den Bildschirmrändern herum und folgt dir durch die Menüs ----------
+   Er läuft an den Rändern zwischen oberer Leiste und Navigationsleiste entlang. Kommst du ihm mit dem Finger nahe,
+   flitzt er weg. Tipps gibt es nur noch als dezente Notiz, wenn du ihn antippst. */
+const RAT = { s: -1, tgt: null, sp: 140, rest: 2, said: 0, lt: 0, t: 0, flick: 0, hop: 0, cv: null, g: null, hit: null, note: null, noteT: 0, R: null, rT: 0, vis: false, dir: 1, then: null, tip: 0 };
 function ratLine() {
   const tips = ratTips(); RAT.said++;
   if (tips.length && RAT.said % 2 === 1) return tips[(RAT.said >> 1) % tips.length];
   return RAT_GOSSIP[(Math.random() * RAT_GOSSIP.length) | 0];
 }
-function ratPlace() {
-  const sc = typeof scale !== 'undefined' ? scale : 1;
-  if (RAT.hit) { RAT.hit.style.left = (RAT.x - 30) * sc + 'px'; RAT.hit.style.top = (RAT.y - 86) * sc + 'px'; RAT.hit.style.width = 70 * sc + 'px'; RAT.hit.style.height = 92 * sc + 'px'; }
-  if (RAT.bubble) { const right = RAT.x > 270; RAT.bubble.style.left = (right ? Math.max(8, (RAT.x - 300) * sc) : Math.max(8, (RAT.x - 40) * sc)) + 'px'; RAT.bubble.style.top = ''; RAT.bubble.style.bottom = ((typeof H !== 'undefined' ? H : 960) - RAT.y + 92) * sc + 'px'; RAT.bubble.classList.toggle('r', right); }
+function ratRect() { // Kletter-Rahmen in CSS-Pixeln relativ zu #wrap
+  const wrap = $('wrap'), wr = wrap.getBoundingClientRect(), tb = document.querySelector('#menu .topbar'), nb = document.querySelector('.navbar');
+  const top = tb ? tb.getBoundingClientRect().bottom - wr.top : 50, bot = nb ? nb.getBoundingClientRect().top - wr.top + 6 : wr.height - 60;
+  return { w: wr.width, top, bot, h: bot - top, P: 2 * wr.width + 2 * (bot - top) };
 }
-function ratOnHome() { return state === 'menu' && typeof curTab !== 'undefined' && curTab === 'home' && $('panel').classList.contains('hidden'); }
+function ratPos(s) { // Umfang: oben (→), rechts (↓), unten (←), links (↑)
+  const R = RAT.R, P = R.P; s = ((s % P) + P) % P;
+  if (s < R.w) return { x: s, y: R.top, side: 0 };
+  s -= R.w; if (s < R.h) return { x: R.w, y: R.top + s, side: 1 };
+  s -= R.h; if (s < R.w) return { x: R.w - s, y: R.bot, side: 2 };
+  s -= R.w; return { x: 0, y: R.bot - s, side: 3 };
+}
+function ratSOf(side, f) { const R = RAT.R; return side === 0 ? R.w * f : side === 1 ? R.w + R.h * f : side === 2 ? R.w + R.h + R.w * (1 - f) : 2 * R.w + R.h + R.h * (1 - f); }
+function ratGo(s, sp, then) { const P = RAT.R.P; let d = ((s - RAT.s) % P + P) % P; if (d > P / 2) d -= P; RAT.tgt = RAT.s + d; RAT.dir = d >= 0 ? 1 : -1; RAT.sp = sp; RAT.then = then || null; }
+function ratFree(s) { // liegt an dieser Stelle ein Knopf o. Ä.? Dann setzt er sich nicht davor
+  const p = ratPos(s), wr = $('wrap').getBoundingClientRect(), n = [[0, 1], [-1, 0], [0, -1], [1, 0]][p.side];
+  for (const k of [10, 22]) { const els = document.elementsFromPoint(wr.left + p.x + n[0] * k, wr.top + p.y + n[1] * k);
+    for (const el of els) { if (el.classList && (el.classList.contains('ratHit2') || el.classList.contains('ratCv'))) continue; if (el.closest && el.closest('button, .railBtn, .tnode, [data-tn], a, input, select, .chip, .btn')) return false; break; } }
+  return true;
+}
+function ratPickRest() { // meist an den Seiten, manchmal unten in einer Ecke, selten oben – nie vor Knöpfen
+  let best = null;
+  for (let i = 0; i < 10; i++) {
+    const r = Math.random(), side = r < 0.42 ? 1 : r < 0.84 ? 3 : r < 0.95 ? 2 : 0;
+    const f = side === 2 ? (Math.random() < 0.5 ? 0.03 + Math.random() * 0.08 : 0.89 + Math.random() * 0.08) : side === 0 ? (Math.random() < 0.5 ? 0.05 : 0.95) : 0.12 + Math.random() * 0.76;
+    const s = ratSOf(side, f); if (best === null) best = s; if (ratFree(s)) return s;
+  }
+  return best;
+}
+function ratVisible() { return state === 'menu' && !document.getElementById('mgOv') && !$('menu').classList.contains('hidden') && !document.hidden; }
+function ratNote(txt) {
+  const wrap = $('wrap'); let n = RAT.note; if (!n) { n = RAT.note = document.createElement('div'); n.className = 'ratNote'; n.onclick = () => n.classList.remove('on'); wrap.appendChild(n); }
+  n.innerHTML = `<i>🌰</i><span>${txt}</span>`; n.style.bottom = (RAT.R ? Math.max(8, wrap.getBoundingClientRect().height - RAT.R.bot + 14) : 80) + 'px';
+  n.classList.add('on'); RAT.noteT = 6;
+}
+function ratFrame(now) {
+  requestAnimationFrame(ratFrame);
+  const vis = ratVisible();
+  if (!RAT.cv) { const c = RAT.cv = document.createElement('canvas'); c.className = 'ratCv'; RAT.g = c.getContext('2d');
+    const h = RAT.hit = document.createElement('div'); h.className = 'ratHit2'; h.title = 'Ratatöskr';
+    h.onpointerdown = e => { e.stopPropagation(); };
+    h.onclick = e => { e.stopPropagation(); if (typeof sfx === 'function') sfx('click'); RAT.hop = 0.35; RAT.flick = 0.6; if (RAT.note && RAT.note.classList.contains('on')) RAT.note.classList.remove('on'); else ratNote(ratLine()); };
+    $('wrap').append(c, h);
+    // Finger kommt nahe → wegflitzen, damit er nichts verdeckt
+    $('wrap').addEventListener('pointerdown', e => { if (!RAT.vis || !RAT.R) return; const wr = $('wrap').getBoundingClientRect(), p = ratPos(RAT.s), dx = e.clientX - wr.left - p.x, dy = e.clientY - wr.top - p.y;
+      if (dx * dx + dy * dy < 75 * 75 && !(e.target === RAT.hit)) { ratGo(RAT.s + (Math.random() < 0.5 ? -1 : 1) * (150 + Math.random() * 90), 420, () => { RAT.rest = 2 + Math.random() * 3; }); RAT.flick = 0.5; } }, true);
+  }
+  if (vis !== RAT.vis) { RAT.vis = vis; RAT.cv.style.display = RAT.hit.style.display = vis ? '' : 'none'; if (!vis && RAT.note) RAT.note.classList.remove('on'); }
+  if (!vis) { RAT.lt = now; return; }
+  if (now - RAT.lt < 30) return; // ~30 Bilder/s reichen
+  const dt = Math.min(0.1, (now - (RAT.lt || now)) / 1000); RAT.lt = now; RAT.t += dt;
+  if ((RAT.rT -= dt) <= 0 || !RAT.R) { RAT.R = ratRect(); RAT.rT = 0.5; try { RAT.tipN = ratTips().length; } catch (e) { RAT.tipN = 0; } if (RAT.s < 0) RAT.s = ratPickRest(); }
+  // Bewegung
+  if (RAT.tgt !== null) { const d = RAT.tgt - RAT.s, st = Math.min(Math.abs(d), RAT.sp * dt); RAT.s += Math.sign(d) * st;
+    if (Math.abs(RAT.tgt - RAT.s) < 0.5) { RAT.s = RAT.tgt; RAT.tgt = null; const f = RAT.then; RAT.then = null; RAT.rest = 3 + Math.random() * 6; RAT.flick = 0.5; if (f) f(); } }
+  else if ((RAT.rest -= dt) <= 0) ratGo(ratPickRest(), 120 + Math.random() * 60);
+  RAT.flick = Math.max(0, RAT.flick - dt); RAT.hop = Math.max(0, RAT.hop - dt);
+  if (RAT.noteT > 0 && (RAT.noteT -= dt) <= 0 && RAT.note) RAT.note.classList.remove('on');
+  // Zeichnen in kleine Leinwand an seiner Stelle
+  const p = ratPos(RAT.s), mv = RAT.tgt !== null, dpr = Math.min(2, window.devicePixelRatio || 1), S = 76;
+  const c = RAT.cv; if (c.width !== S * dpr) { c.width = c.height = S * dpr; c.style.width = c.style.height = S + 'px'; }
+  c.style.transform = `translate(${(p.x - S / 2).toFixed(1)}px,${(p.y - S / 2).toFixed(1)}px)`;
+  RAT.hit.style.transform = `translate(${(p.x - 22).toFixed(1)}px,${(p.y - 22).toFixed(1)}px)`;
+  const g = RAT.g, dir = mv ? RAT.dir : (p.side === 1 || p.side === 3 ? -1 : RAT.dir); // in Ruhe: Kopf nach oben
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
+  const M = [[dir, 0, 0, -1], [0, dir, 1, 0], [-dir, 0, 0, 1], [0, -dir, -1, 0]][p.side];
+  // Füße an der Kante, Körper zeigt in den Bildschirm hinein
+  g.setTransform(M[0] * dpr, M[1] * dpr, M[2] * dpr, M[3] * dpr, S / 2 * dpr, S / 2 * dpr);
+  const hop = mv ? Math.abs(Math.sin(RAT.t * 18)) * 2.5 : RAT.hop > 0 ? Math.sin(RAT.hop / 0.35 * Math.PI) * 7 : 0;
+  const tip = !mv && RAT.tipN && Math.sin(RAT.t * 1.3) > 0.85; // ab und zu glänzt die Schriftrolle, wenn er etwas Wichtiges weiß
+  ratDraw(g, 0, 0, 0.72, RAT.t, 1, { noShadow: true, hop, flick: mv ? Math.sin(RAT.t * 18) * 0.2 : Math.sin(RAT.flick * 20) * RAT.flick, scroll: tip });
+  if (tip) { g.setTransform(dpr, 0, 0, dpr, 0, 0); const q = (Math.sin(RAT.t * 6) + 1) / 2; g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgba(255,230,140,${0.25 + q * 0.3})`; g.beginPath(); g.arc(S / 2 + (p.side === 3 ? 12 : p.side === 1 ? -12 : 0), S / 2 + (p.side === 2 ? -12 : p.side === 0 ? 12 : 0), 4 + q * 2, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over'; }
+}
+requestAnimationFrame(ratFrame);
+// Folgt dir durch die Menüs: bei jedem Tab-Wechsel flitzt er unten zum angetippten Knopf und klettert dann weiter
 {
-  const _hh = drawHomeHero;
-  drawHomeHero = function () {
-    _hh.apply(this, arguments);
-    const dt = Math.min(0.05, Math.max(0, time - (RAT.lt || time))); RAT.lt = time;
-    // Banner-Stäbe links/rechts: Ratatöskr hüpft ab und zu hinüber
-    const py = HERO.y + 64, spots = [[HERO.x + 128, py], save.petOn && save.petOn !== 'ratatoskr' ? [HERO.x + 96, py + 14] : [HERO.x - 132, py]];
-    if (!RAT.jump) { const sp = spots[RAT.side]; RAT.x = sp[0]; RAT.y = sp[1]; RAT.face = RAT.x > HERO.x ? -1 : 1;
-      RAT.next -= dt; if (RAT.next <= 0 && RAT.talkT <= 0) { RAT.next = 9 + Math.random() * 8; RAT.jump = { t: 0, from: sp, to: spots[1 - RAT.side] }; } }
-    else { const J = RAT.jump; J.t += dt / 0.9; const k = Math.min(1, J.t); RAT.x = J.from[0] + (J.to[0] - J.from[0]) * k; RAT.y = J.from[1] + (J.to[1] - J.from[1]) * k - Math.sin(k * Math.PI) * 70;
-      RAT.face = J.to[0] > J.from[0] ? 1 : -1; if (J.t >= 1) { RAT.side = 1 - RAT.side; RAT.jump = null; RAT.flick = 0.5; } }
-    RAT.flick = Math.max(0, RAT.flick - dt); if (RAT.talkT > 0) { RAT.talkT -= dt; if (RAT.talkT <= 0) ratHide(); }
-    ratDraw(ctx, RAT.x, RAT.y, 1.85, time, RAT.face, { flick: Math.sin(RAT.flick * 20) * RAT.flick, talk: RAT.talkT > 0, scroll: RAT.talkT > 0, noShadow: !!RAT.jump, hop: RAT.jump ? 0 : Math.max(0, Math.sin(time * 6)) * (RAT.flick > 0 ? 3 : 0) });
-    // Antippen-Fläche
-    if (!RAT.hit) { RAT.hit = document.createElement('div'); RAT.hit.className = 'ratHit'; RAT.hit.title = 'Ratatöskr';
-      RAT.hit.onclick = e => { e.stopPropagation(); if (typeof sfx === 'function') sfx('click'); if (RAT.bubble && RAT.bubble.classList.contains('on')) ratHide(); else ratSay(ratLine()); };
-      $('wrap').appendChild(RAT.hit); }
-    RAT.shown = time; ratPlace();
-    // einmal pro Besuch im Lager von selbst etwas sagen
-    if (ratOnHome()) { RAT.autoT += dt; if (RAT.autoT > 6 && !RAT.autoDone) { RAT.autoDone = true; const tips = ratTips(); if (tips.length) ratSay(tips[0], 5); } }
+  const _st = setTab;
+  setTab = function (t) {
+    const old = typeof curTab !== 'undefined' ? curTab : null, r = _st.apply(this, arguments);
+    try { if (RAT.R && old !== t && RAT.vis) { const b = document.querySelector(`.navbar [data-tab="${t}"]`), wr = $('wrap').getBoundingClientRect();
+      if (b) { const br = b.getBoundingClientRect(), x = br.left + br.width / 2 - wr.left + (Math.random() < 0.5 ? -1 : 1) * (br.width * 0.6); RAT.R = ratRect();
+        ratGo(ratSOf(2, 1 - Math.max(0.02, Math.min(0.98, x / RAT.R.w))), 380, () => { RAT.rest = 0.8 + Math.random() * 0.8; }); RAT.flick = 0.5; } } } catch (e) { /* */ }
+    return r;
   };
-  setInterval(() => { const on = ratOnHome() && time - (RAT.shown || -9) < 0.5; if (RAT.hit) RAT.hit.style.display = on ? '' : 'none'; if (!on && RAT.bubble) ratHide(); if (!on) { RAT.autoT = 0; if (state !== 'menu') RAT.autoDone = false; } }, 250);
 }
 
 /* ================= 7.4: Ratatöskr als Begleiter + Goldeicheln in den Minen ================= */

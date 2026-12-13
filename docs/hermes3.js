@@ -523,8 +523,8 @@ function hxCritters(g, S) {
   const _bl = hmBgLayer;
   hmBgLayer = function (w, li) {
     if (w < 3) return _bl.apply(this, arguments);
-    const k = w + ':' + li; if (HM_BG[k]) return HM_BG[k];
-    const S = 1.6, c = hmCvs(HM_BGW * S, HM_BGH * S), g = c.getContext('2d'); g.scale(S, S); g.lineJoin = 'round';
+    const k = w + ':' + li + ':' + HM_BGS; if (HM_BG[k]) return HM_BG[k];
+    const S = HM_BGS, c = hmCvs(HM_BGW * S, HM_BGH * S), g = c.getContext('2d'); g.scale(S, S); g.lineJoin = 'round';
     const H = HM_BGH, Wd = HM_BGW, R = (i, j) => hmHash(i + li * 31 + w * 97, j);
     if (w === 3) {
       if (li === 0) { // Meer & Inseln
@@ -556,27 +556,24 @@ function hxCritters(g, S) {
         for (let i = 0; i < 4; i++) { const x = 100 + i * 230; g.fillStyle = '#2a1a10'; g.fillRect(x - 40, 460, 80, 30); g.fillRect(x - 30, 440, 6, 20); g.fillRect(x + 24, 440, 6, 20); g.fillStyle = '#3a2a1c'; g.fillRect(x - 46, 436, 92, 8); }
       }
     }
-    return (HM_BG[k] = c);
+    return (HM_BG[k] = hmBake(c, w));
   };
   const _bg = hmBg;
   hmBg = function (g, S) {
     if (S.w < 3) return _bg.apply(this, arguments);
     const A = HM_ART[S.w], H = HM_ROWS * HM_T, Wv = HM_VWW + 2, t = S.t || 0;
-    g.fillStyle = hmLin(g, 0, 0, 0, H, A.sky); g.fillRect(-1, -1, Wv + 2, H + 2);
+    hmSkyDraw(g, S.w, Wv, H); void A;
     if (S.w === 3) {
       const sx = Wv * 0.25 - S.cam * 0.02, sy = 120; const gl = g.createRadialGradient(sx, sy, 4, sx, sy, 140); gl.addColorStop(0, 'rgba(255,255,220,.95)'); gl.addColorStop(0.3, 'rgba(255,250,200,.4)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gl; g.fillRect(sx - 150, sy - 150, 300, 300); g.fillStyle = '#fffbe0'; g.beginPath(); g.arc(sx, sy, 28, 0, TAU); g.fill();
       for (let i = 0; i < 4; i++) { const x = ((i * 260 - S.cam * 0.05 + t * 5) % 1040 + 1040) % 1040 - 140, y = 60 + (i * 61) % 140; g.fillStyle = 'rgba(255,255,255,.9)'; for (const [dx, dy, r] of [[0, 0, 16], [18, -7, 20], [38, 0, 15]]) { g.beginPath(); g.arc(x + dx, y + dy, r, 0, TAU); g.fill(); } }
     } else {
       g.save(); g.globalCompositeOperation = 'lighter'; const gl = g.createLinearGradient(0, H * 0.4, 0, H); gl.addColorStop(0, 'rgba(255,140,30,0)'); gl.addColorStop(1, 'rgba(255,150,40,.4)'); g.fillStyle = gl; g.fillRect(-1, H * 0.4, Wv + 2, H * 0.6); g.restore();
     }
-    for (let li = 0; li < 3; li++) {
-      const Lr = hmBgLayer(S.w, li), f = HM_PAR[S.w][li], off = ((S.cam * f) % HM_BGW + HM_BGW) % HM_BGW;
-      for (let x = -off; x < Wv; x += HM_BGW) g.drawImage(Lr, x, 0, HM_BGW, HM_BGH);
-      if (li === 0 && S.w === 3) { g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 18; i++) { const x = ((i * 53 - S.cam * f) % Wv + Wv) % Wv, y = 340 + (i * 37) % 180; g.fillStyle = `rgba(255,255,255,${0.25 + Math.sin(t * 3 + i) * 0.25})`; g.fillRect(x, y, 8, 1.4); } g.restore(); }
-      if (li === 0 && S.w === 4) { for (const [x0, y, r, sp] of [[220, 360, 70, 0.6], [640, 180, 50, -0.9]]) { const x = ((x0 - S.cam * 0.2) % 1000 + 1000) % 1000 - 100; g.save(); g.translate(x, y); g.rotate(t * sp); g.globalAlpha = 0.7; hxGear(g, r, 10, '#6a4a2a', '#3a2414'); g.restore(); } }
-    }
+    hmLayers(g, S, Wv, (li, f) => {
+        if (li === 0 && S.w === 3) { g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 18; i++) { const x = ((i * 53 - S.cam * f) % Wv + Wv) % Wv, y = 340 + (i * 37) % 180; g.fillStyle = `rgba(255,255,255,${0.25 + Math.sin(t * 3 + i) * 0.25})`; g.fillRect(x, y, 8, 1.4); } g.restore(); }
+        if (li === 0 && S.w === 4) { for (const [x0, y, r, sp] of [[220, 360, 70, 0.6], [640, 180, 50, -0.9]]) { const x = ((x0 - S.cam * 0.2) % 1000 + 1000) % 1000 - 100; g.save(); g.translate(x, y); g.rotate(t * sp); g.globalAlpha = 0.7; hxGear(g, r, 10, '#6a4a2a', '#3a2414'); g.restore(); } }
+    });
     if (S.w === 4) { g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 20; i++) { const x = (i * 97 + t * 12 * (i % 3 + 1)) % Wv, y = H - ((t * 40 * (1 + i % 4) + i * 70) % H); g.fillStyle = `rgba(255,${190 + (i % 3) * 20},80,${0.5 + Math.sin(t * 5 + i) * 0.3})`; g.beginPath(); g.arc(x, y, 1.3 + (i % 3) * 0.5, 0, TAU); g.fill(); } g.restore(); }
-    g.fillStyle = S.w === 4 ? 'rgba(20,8,4,.22)' : 'rgba(255,255,255,.06)'; g.fillRect(-1, -1, Wv + 2, H + 2);
   };
 }
 
