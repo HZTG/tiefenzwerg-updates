@@ -124,9 +124,14 @@ function hxUpdate(S, dt) {
         if (e.y > HM_ROWS * T + 60) e.dead = 1;
       }
     } else if (e.k === 'harpy') {
-      e.face = p.x < e.x ? -1 : 1; e.x = clamp(e.x + clamp(p.x - e.x, -1, 1) * 80 * dt, e.x0 - 200, e.x0 + 200); e.y = e.y0 + Math.sin(S.t * 2.2 + e.ph) * 14;
+      e.face = p.x < e.x ? -1 : 1; if (!(e.dv >= 0)) e.x = clamp(e.x + clamp(p.x - e.x, -1, 1) * 80 * dt, e.x0 - 200, e.x0 + 200);
+      // 7.4.4: stößt ab und zu im Bogen herab – dann kann man ihr auf den Kopf springen
+      if (e.dv === undefined) { e.dv = -1; e.dc = 1.2 + e.ph * 0.3; }
+      if (e.dv < 0) { e.dc -= dt; if (e.dc <= 0 && !p.dead && Math.abs(p.x - e.x) < 170) { e.dv = 0; e.dd = clamp(p.y - 80 - e.y0, 0, 240); } }
+      else { e.dv += dt / 1.9; if (e.dv >= 1) { e.dv = -1; e.dc = rand(2.2, 3.6); } }
+      e.y = e.y0 + Math.sin(S.t * 2.2 + e.ph) * 14 + (e.dv >= 0 ? e.dd * Math.sin(Math.PI * Math.min(1, e.dv * 1.25)) : 0);
       e.vx = e.face; e.drop = Math.max(0, (e.drop || 0) - dt); e.t -= dt;
-      if (e.t <= 0 && Math.abs(p.x - e.x) < 110 && p.y > e.y + 30) { e.t = 2.6; e.drop = 0.35; S.eproj.push({ k: 'drop', x: e.x, y: e.y + 12, vx: (p.x - e.x) * 0.4, vy: 40, t: 0, w: S.w }); }
+      if (e.t <= 0 && e.dv < 0 && Math.abs(p.x - e.x) < 110 && p.y > e.y + 30) { e.t = 2.6; e.drop = 0.35; S.eproj.push({ k: 'drop', x: e.x, y: e.y + 12, vx: (p.x - e.x) * 0.4, vy: 40, t: 0, w: S.w }); }
     } else if (e.k === 'saw') { e.y = e.y0 + Math.sin(S.t * 1.6 + e.ph) * T * 2.2; e.rot = (e.rot || 0) + dt * 9; }
     else if (e.k === 'vent') {
       e.t += dt; const ph = e.t % 2.8; e.warn = ph > 1.3 && ph <= 1.8; e.on = ph > 1.8;
@@ -844,3 +849,82 @@ hmRenderPage = function () {
   };
 }
 setInterval(() => { if (state === 'menu' && curTab === 'minis' && !HM.on && save.mgSel === 'hermes') { const pb = $('pageBody'); if (!pb) return; pb.querySelectorAll('canvas.hmBossC').forEach(c => { if (!c._vis || typeof cvVisible !== 'function' || cvVisible(c)) hxBossThumb(c); }); } }, 80);
+
+/* ---------- 7.4.4: Übergang zum nächsten Level ----------
+   Statt sofort umzuschalten: Eine Blende zieht sich um Hermes zusammen, eine Titelkarte mit Welt, Level
+   und einem geflügelten Brief erscheint, dann öffnet sich die Blende um Hermes im neuen Level. */
+function hmHeroScr(S) {
+  const p = S && S.p; if (!p) return { x: HM_VW / 2, y: HM_GY + 288 };
+  return { x: clamp((p.x - (S.cam || 0)) * HM_Z, 40, HM_VW - 40), y: clamp(HM_GY + (p.y - 24 - (S.camY || 0)) * HM_Z, HM_GY + 40, HM_GY + HM_ROWS * HM_T - 40) };
+}
+function hmGoTo(w, l, again) {
+  if (HM.tr || !HM.on) return; const card = $('hmCard'); if (card) card.classList.add('hidden');
+  HM.tr = { t: 0, w, l, again, hold: again ? 0.3 : 0.95, c0: hmHeroScr(HM.S), c1: null, swapped: false, last: performance.now() };
+  if (typeof sfx === 'function') sfx('hmpow');
+}
+function hmEase(k) { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }
+function hmTransDraw(g, T) {
+  const K = HM.cv.width / HM_VW, R = 1150, C = 0.5, O = 0.6; g.setTransform(K, 0, 0, K, 0, 0);
+  let r, c, a;
+  if (T.t < C) { r = R * (1 - hmEase(T.t / C)); c = T.c0; a = 0; }
+  else if (T.t < C + T.hold) { r = 0; c = T.c1; a = Math.min(1, (T.t - C) / 0.22); }
+  else { const k = (T.t - C - T.hold) / O; r = R * hmEase(k) * hmEase(k); c = T.c1; a = clamp(1 - k * 1.8, 0, 1); }
+  g.save();
+  g.beginPath(); g.rect(0, 0, HM_VW, HM_VH); if (r > 0.5) g.arc(c.x, c.y, r, 0, TAU);
+  const bg = g.createLinearGradient(0, 0, 0, HM_VH); bg.addColorStop(0, '#1c1436'); bg.addColorStop(0.55, '#120c22'); bg.addColorStop(1, '#080510');
+  g.fillStyle = bg; g.fill('evenodd');
+  if (r > 0.5 && r < R * 0.98) { // goldener Rand der Blende
+    g.globalCompositeOperation = 'lighter'; g.strokeStyle = 'rgba(255,200,90,.28)'; g.lineWidth = 16; g.beginPath(); g.arc(c.x, c.y, r + 4, 0, TAU); g.stroke();
+    g.globalCompositeOperation = 'source-over'; g.strokeStyle = '#ffd34d'; g.lineWidth = 4; g.beginPath(); g.arc(c.x, c.y, r + 2, 0, TAU); g.stroke();
+    g.strokeStyle = HO; g.lineWidth = 2; g.beginPath(); g.arc(c.x, c.y, r + 5, 0, TAU); g.stroke();
+  }
+  if (a > 0.01) {
+    const w = T.w, l = T.l, cx = HM_VW / 2, ht = T.t - C;
+    g.globalAlpha = a; g.textAlign = 'center';
+    // kleine Sterne
+    for (let i = 0; i < 26; i++) { const x = (i * 97.3) % HM_VW, y = 120 + (i * 151.7) % 700, tw = 0.4 + 0.6 * Math.abs(Math.sin(ht * 2 + i)); g.fillStyle = `rgba(255,240,200,${0.5 * tw})`; g.fillRect(x, y, 2, 2); }
+    g.font = `800 20px ${HF}`; g.fillStyle = '#c8b8e8'; g.fillText(`Welt ${w + 1}`, cx, 350);
+    g.font = `900 44px ${HFG}`; g.lineWidth = 6; g.strokeStyle = HO; g.strokeText(HM_WORLDS[w].name, cx, 402); g.fillStyle = '#ffd34d'; g.fillText(HM_WORLDS[w].name, cx, 402);
+    const sub = l === 3 ? `Boss: ${HM_WORLDS[w].boss}` : `Level ${l + 1} · ${(typeof HM_LVN !== 'undefined' && HM_LVN[w] && HM_LVN[w][l]) || ''}`;
+    g.font = `700 23px ${HF}`; g.fillStyle = '#fff3dc'; g.fillText(sub, cx, 444);
+    // Fortschritt in der Welt
+    for (let i = 0; i < 4; i++) { const x = cx - 75 + i * 50, y = 492, cur = i === l, done = typeof hmDone === 'function' && hmDone(w, i);
+      g.beginPath(); g.arc(x, y, cur ? 11 + Math.sin(ht * 7) * 1.5 : 8, 0, TAU); g.fillStyle = cur ? '#ffd34d' : done ? '#c89a3a' : 'rgba(255,255,255,.14)'; g.fill(); g.lineWidth = 2; g.strokeStyle = HO; g.stroke();
+      if (i < 3) { g.fillStyle = 'rgba(255,220,150,.35)'; g.fillRect(x + 13, y - 1.5, 24, 3); } }
+    // geflügelter Brief fliegt quer durchs Bild
+    const fk = clamp(ht / (T.hold + 0.35), 0, 1), bx = -50 + fk * (HM_VW + 100), by = 590 + Math.sin(fk * 9) * 16, fl = Math.sin(ht * 26);
+    g.save(); g.translate(bx, by); g.rotate(Math.cos(fk * 9) * 0.12);
+    for (const s of [-1, 1]) { g.save(); g.translate(s * 2, -9); g.scale(s, 1); g.rotate(-0.5 - fl * 0.45); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(10, -18, 28, -16); g.quadraticCurveTo(22, -9, 26, -5); g.quadraticCurveTo(14, -3, 18, 1); g.quadraticCurveTo(8, 3, 0, 2); g.closePath(); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 1.6; g.strokeStyle = HO; g.stroke(); g.restore(); }
+    g.beginPath(); g.rect(-18, -11, 36, 24); g.fillStyle = '#f4e6c0'; g.fill(); g.lineWidth = 2; g.strokeStyle = HO; g.stroke();
+    g.beginPath(); g.moveTo(-18, -11); g.lineTo(0, 3); g.lineTo(18, -11); g.stroke();
+    g.beginPath(); g.arc(0, 3, 4.2, 0, TAU); g.fillStyle = '#c0281e'; g.fill(); g.stroke();
+    g.restore();
+    for (let i = 1; i < 6; i++) { const tx = bx - i * 14, ty = 590 + Math.sin((fk - i * 0.025) * 9) * 16; g.fillStyle = `rgba(255,220,120,${0.35 - i * 0.05})`; g.beginPath(); g.arc(tx, ty, 3.4 - i * 0.4, 0, TAU); g.fill(); }
+    g.globalAlpha = 1;
+  }
+  g.restore();
+}
+{
+  const _d = hmDraw;
+  hmDraw = function () {
+    const T = HM.tr;
+    if (T) { const now = performance.now(); T.t += Math.min(0.05, Math.max(0, (now - T.last) / 1000)); T.last = now;
+      if (!T.swapped && T.t >= 0.5) { T.swapped = true; hmStart(T.w, T.l); T.c1 = hmHeroScr(HM.S); }
+      if (T.t >= 0.5 + T.hold + 0.6) HM.tr = null; }
+    _d.apply(this, arguments);
+    if (T && HM.tr === T) hmTransDraw(HM.g, T);
+  };
+  // Während der Blende keine Eingaben (sonst startet das neue Level schon unter dem Vorhang)
+  const _o = hmOpen;
+  hmOpen = function () { HM.tr = null; const r = _o.apply(this, arguments); if (HM.ov) HM.ov.addEventListener('pointerdown', e => { if (HM.tr) { e.stopPropagation(); e.preventDefault(); } }, true); return r; };
+  const _c = hmCard;
+  hmCard = function (S) {
+    _c.apply(this, arguments);
+    const nx = $('hmNext'), ag = $('hmAgain'); if (!HM.on || HM.S !== S) return;
+    const next = S.l < 3 ? [S.w, S.l + 1] : S.w < HM_WORLDS.length - 1 ? [S.w + 1, 0] : null;
+    if (nx && next) nx.onclick = () => { sfx('click'); hmGoTo(next[0], next[1], false); };
+    if (ag) ag.onclick = () => { sfx('click'); hmGoTo(S.w, S.l, true); };
+  };
+  const _cl = hmClose;
+  hmClose = function () { HM.tr = null; return _cl.apply(this, arguments); };
+}

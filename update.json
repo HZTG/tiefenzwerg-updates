@@ -1,13 +1,13 @@
 {
-  "versionCode": 91,
-  "versionName": "7.4.3",
+  "versionCode": 92,
+  "versionName": "7.4.4",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 6983177,
+  "size": 6989491,
   "date": "2026-12-13",
   "notes": [
-    "Botenlauf läuft auf älteren Handys deutlich flüssiger (Auflösung passt sich an, keine Zeitlupe mehr)",
-    "Botenlauf: alle Upgrade-Blöcke sind jetzt erreichbar",
-    "Ratatöskr klettert jetzt klein an den Bildschirmrändern und folgt dir durch die Menüs – Tipps nur noch dezent beim Antippen"
+    "Ratatöskr klettert jetzt auch durchs Menü: sitzt auf Tafeln, spaziert darauf herum und fährt beim Scrollen mit – ohne Knöpfe zu verdecken und ohne Ruckler",
+    "Hermes: Übergang zwischen den Leveln mit Blende und Titelkarte",
+    "Hermes: Vögel fliegen tiefer, Harpyien stoßen herab – man kann ihnen auf den Kopf springen und federt hoch ab"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
