@@ -1,13 +1,14 @@
 {
-  "versionCode": 92,
-  "versionName": "7.4.4",
+  "versionCode": 93,
+  "versionName": "7.4.5",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 6989491,
+  "size": 6997104,
   "date": "2026-12-13",
   "notes": [
-    "Ratatöskr klettert jetzt auch durchs Menü: sitzt auf Tafeln, spaziert darauf herum und fährt beim Scrollen mit – ohne Knöpfe zu verdecken und ohne Ruckler",
-    "Hermes: Übergang zwischen den Leveln mit Blende und Titelkarte",
-    "Hermes: Vögel fliegen tiefer, Harpyien stoßen herab – man kann ihnen auf den Kopf springen und federt hoch ab"
+    "Ratatöskr krabbelt ab und zu in den Glücksautomaten und wird von den Walzen herumgeschleudert",
+    "Götterbaum: Ratatöskr klettert jetzt selbst über Stamm und Äste (nicht mehr doppelt)",
+    "Fehler behoben: Level-Auswahl sprang nach Neustart/Update auf ein falsches Level – nach einem Update ist jetzt das höchste Level ausgewählt",
+    "Blubber-Bong: Wolken kleiner und durchsichtiger, machen leichten Schaden und verlangsamen"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",

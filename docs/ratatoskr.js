@@ -90,7 +90,7 @@ function ratTips() {
    Leistung: Position nur per CSS-transform, Zeichnen gedrosselt (30 Bilder/s in Bewegung, 12 in Ruhe),
    Scroll-Stand kommt aus dem Scroll-Ereignis (keine Layout-Abfrage pro Bild), Sitzplatzsuche nur alle paar Sekunden. */
 const RAT = { mode: 'rail', s: -1, tgt: null, sp: 140, rest: 2, said: 0, lt: 0, dl: 0, t: 0, flick: 0, hop: 0, cv: null, g: null, hit: null, note: null, noteT: 0, R: null, rT: 0, vis: false, dir: 1, then: null, tip: 0,
-  P: null, pt: null, j: null, seek: null, jx: 0, jy: 0, px: -1e4, py: -1e4, face: 1, lastSide: -1 };
+  P: null, pt: null, j: null, seek: null, dizzy: 0, slotCd: 0, jx: 0, jy: 0, px: -1e4, py: -1e4, face: 1, lastSide: -1 };
 const RAT_BTN = 'button, .railBtn, .tnode, [data-tn], a, input, select, textarea, label, .chip, .btn, [onclick], [data-tab]';
 function ratLine() {
   const tips = ratTips(); RAT.said++;
@@ -185,16 +185,17 @@ function ratSeekStep() {
 function ratCur() { // aktuelle Position in #wrap-Koordinaten
   if (RAT.mode === 'perch' && RAT.P) { const p = ratPerchPt(RAT.P); return { x: p.x, y: p.y, side: 2 }; }
   if (RAT.mode === 'jump' && RAT.j) return { x: RAT.jx, y: RAT.jy, side: 2 };
+  if (RAT.mode === 'tree' && RAT.T) { const p = ratTreePt(RAT.T); return { x: p.x, y: p.y, side: 2 }; }
   return ratPos(RAT.s);
 }
 function ratJump(to, fast) { // Sprung zu einem Randpunkt ({s}) oder Sitzplatz ({P})
-  const c = ratCur(), tp = to.P ? ratPerchPt(to.P) : ratPos(to.s), d = Math.hypot(tp.x - c.x, tp.y - c.y);
+  const c = ratCur(), tp = to.T ? ratTreePt(to.T) : to.P ? ratPerchPt(to.P) : ratPos(to.s), d = Math.hypot(tp.x - c.x, tp.y - c.y);
   RAT.j = { x0: c.x, y0: Math.max(RAT.R.top + 8, Math.min(RAT.R.bot, c.y)), to, t: 0, dur: Math.min(0.75, 0.28 + d / (fast ? 1400 : 900)), h: Math.min(90, 26 + d * 0.18) };
   RAT.mode = 'jump'; RAT.seek = null; RAT.tgt = null; RAT.pt = null; RAT.then = null; RAT.dir = tp.x >= c.x ? 1 : -1; RAT.flick = 0.4;
 }
 function ratLeave(fast) { // vom Sitzplatz zurück an den Rand (nächste Seite)
   const c = ratCur(), side = c.x < RAT.R.w / 2 ? 3 : 1, f = Math.max(0.08, Math.min(0.92, (c.y - RAT.R.top) / RAT.R.h));
-  RAT.P = null; ratJump({ s: ratSOf(side, f) }, fast);
+  RAT.P = null; RAT.T = null; ratJump({ s: ratSOf(side, f) }, fast);
 }
 function ratVisible() { return state === 'menu' && !document.getElementById('mgOv') && !$('menu').classList.contains('hidden') && !document.hidden; }
 function ratNote(txt) {
@@ -204,6 +205,7 @@ function ratNote(txt) {
 }
 function ratDecide() { // was als Nächstes? (nur wenn die Ruhezeit um ist)
   const r = Math.random();
+  if (typeof curTab !== 'undefined' && curTab === 'power' && r < 0.93 && ratTreeEnter()) return;
   if (RAT.mode === 'perch') {
     if (r < 0.38) { // auf der Kante herumspazieren
       for (let i = 0; i < 4; i++) { const f = 0.1 + Math.random() * 0.8; if (Math.abs(f - RAT.P.f) * RAT.P.w > 30 && ratPerchOK(RAT.P, f)) { RAT.pt = f; RAT.dir = f > RAT.P.f ? 1 : -1; return; } }
@@ -216,17 +218,18 @@ function ratDecide() { // was als Nächstes? (nur wenn die Ruhezeit um ist)
 }
 function ratFrame(now) {
   requestAnimationFrame(ratFrame);
-  const vis = ratVisible();
+  const vis = ratVisible() && RAT.mode !== 'slot';
   if (!RAT.cv) { const c = RAT.cv = document.createElement('canvas'); c.className = 'ratCv'; RAT.g = c.getContext('2d');
     const h = RAT.hit = document.createElement('div'); h.className = 'ratHit2'; h.title = 'Ratatöskr';
     h.onpointerdown = e => { e.stopPropagation(); };
     h.onclick = e => { e.stopPropagation(); if (typeof sfx === 'function') sfx('click'); RAT.hop = 0.35; RAT.flick = 0.6; if (RAT.note && RAT.note.classList.contains('on')) RAT.note.classList.remove('on'); else ratNote(ratLine()); };
     $('wrap').append(c, h);
     // Finger kommt nahe → wegflitzen, damit er nichts verdeckt
-    $('wrap').addEventListener('pointerdown', e => { if (!RAT.vis || !RAT.R || e.target === RAT.hit || RAT.mode === 'jump') return;
+    $('wrap').addEventListener('pointerdown', e => { if (!RAT.vis || !RAT.R || e.target === RAT.hit || RAT.mode === 'jump' || RAT.mode === 'slot') return;
       const p = ratCur(), dx = e.clientX - RAT.R.l - p.x, dy = e.clientY - RAT.R.t - p.y;
       if (dx * dx + dy * dy >= 75 * 75) return; RAT.seek = null;
-      if (RAT.mode === 'perch') { RAT.P = null; ratJump({ s: ratPickRest() }, true); }
+      if (RAT.mode === 'tree') { const T = RAT.T; T.fast = 0.7; T.rest = 0; if (T.e && T.d === T.dTo) T.dTo = T.end; RAT.flick = 0.6; }
+      else if (RAT.mode === 'perch') { RAT.P = null; ratJump({ s: ratPickRest() }, true); }
       else { ratGo(RAT.s + (Math.random() < 0.5 ? -1 : 1) * (150 + Math.random() * 90), 420, () => { RAT.rest = 2 + Math.random() * 3; }); RAT.flick = 0.5; } }, true);
     // Scroll-Stand merken (Scroll-Ereignisse kommen ohnehin, hier kostet das Lesen nichts extra)
     document.addEventListener('scroll', e => { const t = e.target; if (t && t.nodeType === 1) t._ratY = t.scrollTop; }, { capture: true, passive: true });
@@ -235,16 +238,26 @@ function ratFrame(now) {
   if (!vis) { RAT.lt = now; return; }
   const dt = Math.min(0.1, (now - (RAT.lt || now)) / 1000); RAT.lt = now; RAT.t += dt;
   if ((RAT.rT -= dt) <= 0 || !RAT.R) { RAT.R = ratRect(); RAT.rT = 0.8; try { RAT.tipN = ratTips().length; } catch (e) { RAT.tipN = 0; } if (RAT.s < 0) RAT.s = ratPickRest();
-    if (RAT.mode === 'perch' && RAT.P && (!RAT.P.el.isConnected || !ratCapture(RAT.P))) ratLeave(true); }
+    if (RAT.mode === 'perch' && RAT.P && (!RAT.P.el.isConnected || !ratCapture(RAT.P))) ratLeave(true);
+    if (RAT.mode === 'tree' && RAT.T) { const T = RAT.T, el = T.el.isConnected ? T.el : $('treeWrap');
+      if (!el) ratLeave(true); else { if (el !== T.el || el.clientWidth !== T.w || el.clientHeight !== T.h) { T.el = el; T.sc = ratScroller(el, $('pageBody')); T.w = el.clientWidth; T.h = el.clientHeight; T.E = {}; } ratTreeCap(T); } } }
   // Bewegung
   let moving = false;
   if (RAT.mode === 'jump') {
     const J = RAT.j; J.t += dt; const k = Math.min(1, J.t / J.dur), e = k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k);
     if (J.to.P && !J.to.P.el.isConnected) { J.to = { s: ratPickRest() }; }
-    const tp = J.to.P ? ratPerchPt(J.to.P) : ratPos(J.to.s);
+    if (J.to.T && !J.to.T.el.isConnected) { J.to = { s: ratPickRest() }; }
+    const tp = J.to.T ? ratTreePt(J.to.T) : J.to.P ? ratPerchPt(J.to.P) : ratPos(J.to.s);
     RAT.jx = J.x0 + (tp.x - J.x0) * e; RAT.jy = J.y0 + (tp.y - J.y0) * e - J.h * 4 * k * (1 - k); moving = true;
     if (k >= 1) { RAT.j = null; RAT.flick = 0.5; RAT.hop = 0.2; RAT.rest = 3 + Math.random() * 6;
-      if (J.to.P) { RAT.mode = 'perch'; RAT.P = J.to.P; RAT.face = RAT.dir; } else { RAT.mode = 'rail'; RAT.s = J.to.s; RAT.P = null; } }
+      if (J.to.T) { RAT.mode = 'tree'; RAT.T = J.to.T; RAT.P = null; } else if (J.to.P && J.to.P.dive) { RAT.P = null; ratSlotIn(J.to.P); } else if (J.to.P) { RAT.mode = 'perch'; RAT.P = J.to.P; RAT.face = RAT.dir; } else { RAT.mode = 'rail'; RAT.s = J.to.s; RAT.P = null; } }
+  } else if (RAT.mode === 'tree') {
+    const T = RAT.T; T.fast = Math.max(0, (T.fast || 0) - dt); moving = ratTreeStep(T, dt);
+    const p = ratTreePt(T), inV = p.y > T.vt + 34 && p.y < T.vb - 4;
+    T.off = inV ? 0 : T.off + dt;
+    if (T.off > 4) { const ks = Object.keys(TREE).filter(k => k !== 'root' && ratTreeVis(T, k)); // lange nicht zu sehen → taucht auf einem sichtbaren Ast wieder auf
+      if (ks.length) { const k = ks[(Math.random() * ks.length) | 0], E = ratTreeE(T, k); T.e = k; T.d = T.dTo = E.L * (0.3 + Math.random() * 0.4); T.mv = 1; T.end = E.L; T.rest = 2 + Math.random() * 3; RAT.flick = 0.6; } T.off = 0; }
+    if (typeof curTab !== 'undefined' && curTab !== 'power') ratLeave(true);
   } else if (RAT.mode === 'perch') {
     const P = RAT.P;
     if (RAT.pt !== null) { const d = RAT.pt - P.f, st = Math.min(Math.abs(d), 75 * dt / P.w); P.f += Math.sign(d) * st; moving = true;
@@ -257,28 +270,35 @@ function ratFrame(now) {
       if (Math.abs(RAT.tgt - RAT.s) < 0.5) { RAT.s = RAT.tgt; RAT.tgt = null; const f = RAT.then; RAT.then = null; RAT.rest = 3 + Math.random() * 6; RAT.flick = 0.5; if (f) f(); } }
     else if (RAT.seek) ratSeekStep(); else if ((RAT.rest -= dt) <= 0) ratDecide();
   }
-  RAT.flick = Math.max(0, RAT.flick - dt); RAT.hop = Math.max(0, RAT.hop - dt);
+  RAT.flick = Math.max(0, RAT.flick - dt); RAT.hop = Math.max(0, RAT.hop - dt); if (RAT.dizzy > 0) { RAT.dizzy -= dt; if (RAT.mode === 'rail' && RAT.tgt === null) RAT.rest = Math.max(RAT.rest, 0.5); }
   if (RAT.noteT > 0 && (RAT.noteT -= dt) <= 0 && RAT.note) RAT.note.classList.remove('on');
   // Position: jedes Bild nur, wenn sie sich geändert hat (fährt so beim Scrollen flüssig mit)
   const p = ratCur(), S = 76;
+  { const hide = RAT.mode === 'tree' && RAT.T && !(p.y > RAT.T.vt + 34 && p.y < RAT.T.vb - 4), hv = hide ? 'hidden' : '', hd = RAT.mode === 'tree' ? 'none' : '';
+    if (RAT.cv.style.visibility !== hv) RAT.cv.style.visibility = hv; if (RAT.hit.style.display !== hd) RAT.hit.style.display = hd; }
   if (Math.abs(p.x - RAT.px) > 0.05 || Math.abs(p.y - RAT.py) > 0.05 || p.side !== RAT.lastSide) {
     RAT.px = p.x; RAT.py = p.y;
     RAT.cv.style.transform = `translate(${(RAT.px - S / 2).toFixed(1)}px,${(RAT.py - S / 2).toFixed(1)}px)`;
     RAT.hit.style.transform = `translate(${(RAT.px - 22).toFixed(1)}px,${(RAT.py - (p.side === 2 ? 34 : 22)).toFixed(1)}px)`;
   }
   // Zeichnen gedrosselt: in Bewegung ~30 Bilder/s, in Ruhe ~12
-  const tip = !moving && RAT.tipN && Math.sin(RAT.t * 1.3) > 0.85, busy = moving || RAT.hop > 0 || RAT.flick > 0 || tip;
+  const tip = !moving && !(RAT.dizzy > 0) && RAT.tipN && Math.sin(RAT.t * 1.3) > 0.85, busy = moving || RAT.hop > 0 || RAT.flick > 0 || tip || RAT.dizzy > 0;
   if (now - RAT.dl < (busy ? 30 : 80) && p.side === RAT.lastSide) return;
   RAT.dl = now; RAT.lastSide = p.side;
   const dpr = Math.min(2, window.devicePixelRatio || 1), c = RAT.cv;
   if (c.width !== S * dpr) { c.width = c.height = S * dpr; c.style.width = c.style.height = S + 'px'; }
   const g = RAT.g, onRail = RAT.mode === 'rail', dir = onRail ? (moving ? RAT.dir : (p.side === 1 || p.side === 3 ? -1 : RAT.dir)) : (moving ? RAT.dir : RAT.face); // in Ruhe: Kopf nach oben
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
-  const M = onRail ? [[dir, 0, 0, -1], [0, dir, 1, 0], [-dir, 0, 0, 1], [0, -dir, -1, 0]][p.side] : [-dir, 0, 0, 1];
+  let M = onRail ? [[dir, 0, 0, -1], [0, dir, 1, 0], [-dir, 0, 0, 1], [0, -dir, -1, 0]][p.side] : [-dir, 0, 0, 1];
+  if (RAT.mode === 'tree' && RAT.T) { const T = RAT.T, l = Math.hypot(T.tx, T.ty) || 1; let fx = T.tx / l * T.mv, fy = T.ty / l * T.mv, nx = fy, ny = -fx; if (ny > 0) { nx = -nx; ny = -ny; }
+    M = [-fx, -fy, -nx, -ny]; }
   // Füße an der Kante, Körper zeigt in den Bildschirm hinein
   g.setTransform(M[0] * dpr, M[1] * dpr, M[2] * dpr, M[3] * dpr, S / 2 * dpr, S / 2 * dpr);
+  if (RAT.mode === 'jump' && RAT.j && RAT.j.spin) { g.translate(0, -14); g.rotate(RAT.j.t * 15 * RAT.dir); g.translate(0, 14); }
+  else if (RAT.dizzy > 0) g.rotate(Math.sin(RAT.t * 9) * 0.12 * Math.min(1, RAT.dizzy));
   const hop = RAT.mode === 'jump' ? 0 : moving ? Math.abs(Math.sin(RAT.t * 18)) * 2.5 : RAT.hop > 0 ? Math.sin(RAT.hop / 0.35 * Math.PI) * 7 : 0;
   ratDraw(g, 0, 0, 0.72, RAT.t, 1, { noShadow: true, hop, flick: moving ? Math.sin(RAT.t * 18) * 0.2 : Math.sin(RAT.flick * 20) * RAT.flick, scroll: tip });
+  if (RAT.dizzy > 0 && RAT.mode !== 'jump') ratDizzyStars(g, dpr, S, p.side);
   if (tip) { g.setTransform(dpr, 0, 0, dpr, 0, 0); const q = (Math.sin(RAT.t * 6) + 1) / 2; g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgba(255,230,140,${0.25 + q * 0.3})`; g.beginPath(); g.arc(S / 2 + (p.side === 3 ? 12 : p.side === 1 ? -12 : 0), S / 2 + (p.side === 2 ? -12 : p.side === 0 ? 12 : 0), 4 + q * 2, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over'; }
 }
 requestAnimationFrame(ratFrame);
@@ -295,6 +315,157 @@ requestAnimationFrame(ratFrame);
         RAT.flick = 0.5; } } } catch (e) { /* */ }
     return r;
   };
+}
+
+/* ---------- 7.4.5: Ratatöskr im Glücksautomaten ----------
+   Ab und zu, wenn du drehst, springt er aufs Walzenfenster, krabbelt hinein, wird von den Walzen mitgerissen
+   und von Walze zu Walze geschleudert. Stoppt die letzte Walze, fliegt er wirbelnd heraus und ist kurz benommen. */
+let RAT_SLOT_CH = 0.25;
+const RSL = { on: false };
+function ratStar(g, x, y, r, al) { g.save(); g.globalAlpha = al; g.translate(x, y); g.beginPath(); for (let k = 0; k < 10; k++) { const q = k % 2 ? r * 0.45 : r, a = k * Math.PI / 5 - Math.PI / 2; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); g.fillStyle = '#ffe14a'; g.fill(); g.lineWidth = 0.8; g.strokeStyle = '#7a4a10'; g.stroke(); g.restore(); }
+function ratDizzyStars(g, dpr, S, side) {
+  const u = [[0, 1], [-1, 0], [0, -1], [1, 0]][side], hx = S / 2 + u[0] * 27, hy = S / 2 + u[1] * 27;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  for (let i = 0; i < 3; i++) { const a = RAT.t * 5 + i * TAU / 3; ratStar(g, hx + Math.cos(a) * 11, hy + Math.sin(a) * 4, 3.2, Math.sin(a) > 0 ? 1 : 0.55); }
+}
+function ratSqueak(hi) {
+  if (!save.sound || typeof actx === 'undefined' || !actx) return;
+  try { const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain(); o.connect(g); g.connect(actx.destination); o.type = 'triangle';
+    const f = (hi ? 1900 : 1450) * (0.9 + Math.random() * 0.25); o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.5, t + 0.05); o.frequency.exponentialRampToValueAtTime(f * 0.8, t + 0.11);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12); o.start(t); o.stop(t + 0.14); } catch (e) { /* */ }
+}
+function ratSlotTry(fast) {
+  if (RSL.on || RAT.slotCd > Date.now() || !RAT.vis || !RAT.R || curTab !== 'slots' || RAT.mode === 'jump' || RAT.mode === 'slot') return;
+  if (Math.random() >= (fast ? RAT_SLOT_CH * 0.25 : RAT_SLOT_CH)) return;
+  const pb = $('pageBody'), win = pb && pb.querySelector('.smWindow'); if (!win) return;
+  RAT.R = ratRect();
+  const P = { el: win, sc: ratScroller(win, pb), f: 0.3 + Math.random() * 0.4, dive: true }; if (!ratCapture(P)) return;
+  const pt = ratPerchPt(P); if (pt.y < RAT.R.top + 30 || pt.y > RAT.R.bot - 60) return; // Automat gerade nicht im Bild
+  const t0 = performance.now(), durs = fast ? [0.63, 0.88, 1.13] : [1.5, 2.1, 2.7];
+  Object.assign(RSL, { t0, durs, end: t0 + durs[2] * 1000 });
+  RAT.slotCd = Date.now() + 20000; RAT.seek = null; RAT.P = null; RAT.dizzy = 0;
+  ratJump({ P }, true); RAT.j.dur = Math.min(RAT.j.dur, fast ? 0.3 : 0.5); RAT.j.h = Math.max(RAT.j.h, 50);
+}
+function ratSlotIn(P) {
+  const win = P.el, now = performance.now(), shade = win.isConnected && win.querySelector('.smShade');
+  if (!shade || now > RSL.end - 350) { P.dive = false; RAT.mode = 'perch'; RAT.P = P; RAT.rest = 0.6; return; }
+  const cv = document.createElement('canvas'); cv.className = 'ratSlotCv';
+  Object.assign(cv.style, { left: shade.offsetLeft + 'px', top: shade.offsetTop + 'px', width: shade.offsetWidth + 'px', height: shade.offsetHeight + 'px' });
+  win.insertBefore(cv, shade);
+  const W = shade.offsetWidth, H = shade.offsetHeight, dpr = Math.min(2, window.devicePixelRatio || 1), cr = cv.getBoundingClientRect();
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const reels = [0, 1, 2].map(i => { const el = $('reel' + i); if (!el) return null; const r = el.getBoundingClientRect(); return { st: el.querySelector('.strip'), x: r.left - cr.left + r.width / 2 }; }).filter(Boolean);
+  if (!reels.length) { cv.remove(); P.dive = false; RAT.mode = 'perch'; RAT.P = P; return; }
+  const px = ratPerchPt(P).x + RAT.R.l - cr.left; let ri = 0; reels.forEach((r, i) => { if (Math.abs(r.x - px) < Math.abs(reels[ri].x - px)) ri = i; });
+  Object.assign(RSL, { on: true, cv, g: cv.getContext('2d'), dpr, W, H, reels, ri, x: reels[ri].x, y: -12, vy: 60, rot: 0, vr: 0, st: 'fall', toss: null, nextToss: 0.45 + Math.random() * 0.3, lt: now, t: 0, face: RAT.dir || 1, shake: 0 });
+  RAT.mode = 'slot'; ratSqueak(true);
+  requestAnimationFrame(ratSlotFrame);
+}
+function ratSlotOut(fling) {
+  const S = RSL; if (!S.on) return; S.on = false;
+  let cr = null; try { cr = S.cv.getBoundingClientRect(); } catch (e) { /* */ }
+  S.cv.remove();
+  if (!fling || !cr || !RAT.R || !ratVisible()) { RAT.mode = 'rail'; RAT.rest = 1.5; return; }
+  const R = RAT.R = ratRect(), x0 = cr.left - R.l + S.x, y0 = cr.top - R.t + 4, s = ratPickRest(), tp = ratPos(s);
+  RAT.jx = x0; RAT.jy = y0; RAT.mode = 'jump'; RAT.dir = tp.x >= x0 ? 1 : -1;
+  RAT.j = { x0, y0, to: { s }, t: 0, dur: 0.9, h: 170, spin: true };
+  RAT.dizzy = 3.4; RAT.flick = 0.8; ratSqueak(true);
+}
+function ratSlotStop(i) { return (performance.now() - RSL.t0) / 1000 >= RSL.durs[i] - 0.04; }
+function ratSlotFrame(now) {
+  const S = RSL; if (!S.on) return;
+  if (!S.cv.isConnected || curTab !== 'slots' || !ratVisible()) { ratSlotOut(false); return; }
+  requestAnimationFrame(ratSlotFrame);
+  const dt = Math.min(0.05, Math.max(0, (now - S.lt) / 1000)); S.lt = now; S.t += dt;
+  // wie weit sind die Walzen seit dem letzten Bild gelaufen?
+  for (const r of S.reels) { const tr = getComputedStyle(r.st).transform, y = tr && tr !== 'none' ? new DOMMatrixReadOnly(tr).m42 : 0; r.dy = r.py === undefined ? 0 : y - r.py; r.py = y; }
+  const spinning = S.reels.map((r, i) => !ratSlotStop(i)), anyOn = spinning.some(Boolean);
+  const tossTo = () => { const c = S.reels.map((r, i) => i).filter(i => i !== S.ri && spinning[i]); if (!c.length) return false;
+    const to = c[(Math.random() * c.length) | 0]; S.toss = { x0: S.x, y0: S.y, to, t: 0, dur: 0.32 + Math.random() * 0.12, ty: S.H * (0.25 + Math.random() * 0.5) }; S.st = 'toss'; S.vr = (S.reels[to].x > S.x ? 1 : -1) * (12 + Math.random() * 6); S.face = S.reels[to].x > S.x ? 1 : -1; ratSqueak(); return true; };
+  if (S.st !== 'out' && (!anyOn || now > S.end - 60)) { S.st = 'out'; S.vy = -880; S.vr = (Math.random() < 0.5 ? -1 : 1) * 16; ratSqueak(true); }
+  if (S.st === 'fall') { S.vy += 1500 * dt; S.y += S.vy * dt; S.rot += 3 * dt; if (S.y > S.H * 0.38) { S.st = 'ride'; S.shake = 0.2; ratSqueak(); } }
+  else if (S.st === 'ride') {
+    const r = S.reels[S.ri]; S.y += r.dy * 0.7; S.x += (r.x - S.x) * Math.min(1, dt * 10);
+    if (S.y < -26) S.y += S.H + 52; if (S.y > S.H + 26) S.y -= S.H + 52;
+    S.vr += (Math.max(-14, Math.min(14, r.dy / Math.max(dt, 0.008) * -0.012)) - S.vr) * Math.min(1, dt * 4); S.rot += S.vr * dt;
+    if (!spinning[S.ri] || (S.nextToss -= dt) <= 0) { S.nextToss = 0.4 + Math.random() * 0.45; if (!tossTo() && !spinning[S.ri]) { S.st = 'out'; S.vy = -880; } }
+  } else if (S.st === 'toss') {
+    const T = S.toss; T.t += dt; const k = Math.min(1, T.t / T.dur), tx = S.reels[T.to].x;
+    S.x = T.x0 + (tx - T.x0) * k; S.y = T.y0 + (T.ty - T.y0) * k - 70 * 4 * k * (1 - k); S.rot += S.vr * dt;
+    if (k >= 1) { S.ri = T.to; S.st = 'ride'; S.toss = null; S.shake = 0.15; }
+  } else { S.vy += 1300 * dt; S.y += S.vy * dt; S.rot += S.vr * dt; if (S.y < -40) { ratSlotOut(true); return; } }
+  S.shake = Math.max(0, S.shake - dt);
+  // Zeichnen
+  const g = S.g, d = S.dpr; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, S.cv.width, S.cv.height);
+  if (S.st === 'ride') { g.setTransform(d, 0, 0, d, 0, 0); g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 2; g.lineCap = 'round';
+    const dir = S.reels[S.ri].dy < 0 ? 1 : -1; for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(S.x + i * 11, S.y + dir * 22); g.lineTo(S.x + i * 11, S.y + dir * (36 + (i === 0 ? 10 : 0))); g.stroke(); } }
+  const sh = S.shake > 0 ? (Math.random() - 0.5) * 4 : 0;
+  g.setTransform(d, 0, 0, d, (S.x + sh) * d, S.y * d); g.rotate(S.rot); g.translate(0, 17);
+  ratDraw(g, 0, 0, 1.05, RAT.t + S.t, S.face, { noShadow: true, flick: Math.sin(S.t * 30) * 0.5, hop: 0 });
+  if (S.st !== 'fall') { g.setTransform(d, 0, 0, d, 0, 0); for (let i = 0; i < 2; i++) { const a = S.t * 7 + i * Math.PI; ratStar(g, S.x + Math.cos(a) * 20, S.y - 8 + Math.sin(a) * 7, 3.6, 0.9); } }
+}
+{
+  const _sp = slotSpin;
+  slotSpin = function (how, fast) { const was = slotBusy, r = _sp.apply(this, arguments); if (!was && slotBusy) { try { ratSlotTry(!!fast); } catch (e) { /* */ } } return r; };
+}
+
+/* ---------- 7.4.5: Im Götterbaum krabbelt er über Stamm und Äste ----------
+   Auf der Götter-Seite springt er in den Baum (der gemalte Ratatöskr am Fuß des Baums ist dafür weg) und
+   klettert die Äste entlang, die die Talente verbinden – rastet nur mitten auf den Ästen, nie auf einem Talent. */
+function ratTreeEdge(k, w, h) {
+  const Q = treeEdgePts(k, w, h), pts = []; let L = 0;
+  for (let i = 0; i <= 14; i++) { const [x, y] = bez(i / 14, ...Q); if (i) L += Math.hypot(x - pts[i - 1][0], y - pts[i - 1][1]); pts.push([x, y, L]); }
+  return { pts, L };
+}
+function ratTreeAt(E, d) {
+  const p = E.pts; d = Math.max(0, Math.min(E.L, d)); let i = 1; while (i < p.length - 1 && p[i][2] < d) i++;
+  const a = p[i - 1], b = p[i], f = (d - a[2]) / Math.max(1e-6, b[2] - a[2]);
+  return { x: a[0] + (b[0] - a[0]) * f, y: a[1] + (b[1] - a[1]) * f, tx: b[0] - a[0], ty: b[1] - a[1] };
+}
+function ratTreeNew() { // Baum-Zustand für den aktuellen #treeWrap
+  const el = $('treeWrap'), pb = $('pageBody'); if (!el || !pb || typeof TREE === 'undefined' || typeof treeEdgePts !== 'function') return null;
+  const T = { el, sc: ratScroller(el, pb), w: el.clientWidth, h: el.clientHeight, E: {}, node: 'root', e: null, d: 0, dTo: 0, mv: 1, rest: 0, sp: 55, off: 0, tx: 1, ty: 0 };
+  if (T.w < 50 || !ratTreeCap(T)) return null;
+  return T;
+}
+function ratTreeCap(T) { if (!ratCapture(T)) return false; T.x += T.el.clientLeft; T.y += T.el.clientTop; T.w = T.el.clientWidth; T.h = T.el.clientHeight;
+  // sichtbares Band: unter dem Seitentitel, über der klebenden „Talente verteilen“-Leiste
+  const R = RAT.R; let vt = R.top, vb = R.bot; if (T.sc) { const r = T.sc.getBoundingClientRect(); vt = Math.max(vt, r.top - R.t); vb = Math.min(vb, r.bottom - R.t); }
+  const st = document.querySelector('#pageBody .stick'); if (st) { const r = st.getBoundingClientRect(); if (r.height > 0 && r.top - R.t < vb) vb = r.top - R.t; }
+  T.vt = vt; T.vb = vb; return true; }
+function ratTreeE(T, k) { return T.E[k] || (T.E[k] = ratTreeEdge(k, T.w, T.h)); }
+function ratTreeLocal(T) { const E = T.e ? ratTreeE(T, T.e) : null; if (E) return ratTreeAt(E, T.d); const n = TREE[T.node]; return { x: n.x * T.w, y: T.node === 'root' ? T.h * 0.91 : TREE_ROWS[n.row] * T.h, tx: T.tx, ty: T.ty }; }
+function ratTreePt(T) { const l = ratTreeLocal(T); return { x: T.x + l.x, y: T.y - (T.sc ? (T.sc._ratY ?? T.sy) - T.sy : 0) + l.y, tx: l.tx, ty: l.ty }; }
+function ratTreeVis(T, k) { // liegt die Mitte dieser Kante im sichtbaren Bereich?
+  const E = ratTreeE(T, k), m = ratTreeAt(E, E.L / 2), y = T.y - (T.sc ? (T.sc._ratY ?? T.sy) - T.sy : 0) + m.y; return y > T.vt + 50 && y < T.vb - 30;
+}
+function ratTreeNext(T) { // nächste Kante ab dem aktuellen Knoten
+  const opts = [];
+  for (const k in TREE) if (TREE[k].par === T.node) opts.push({ k, up: true, wt: ratTreeVis(T, k) ? 3 : 0.4 });
+  if (T.node !== 'root') opts.push({ k: T.node, up: false, wt: (ratTreeVis(T, T.node) ? 3 : 0.4) * (opts.length ? 0.6 : 1) });
+  let s = 0; for (const o of opts) s += o.wt; let r = Math.random() * s, o = opts[0]; for (const q of opts) { r -= q.wt; if (r <= 0) { o = q; break; } }
+  const E = ratTreeE(T, o.k); T.e = o.k; T.d = o.up ? 0 : E.L; T.mv = o.up ? 1 : -1;
+  const end = o.up ? E.L : 0; T.dTo = Math.random() < 0.45 ? E.L * (0.3 + Math.random() * 0.4) : end; T.end = end;
+}
+function ratTreeEnter() { // von außen in den Baum springen – auf einen sichtbaren Ast
+  const T = ratTreeNew(); if (!T) return false;
+  const ks = Object.keys(TREE).filter(k => k !== 'root' && ratTreeVis(T, k)); if (!ks.length) return false;
+  const k = ks[(Math.random() * ks.length) | 0], E = ratTreeE(T, k), up = Math.random() < 0.6;
+  T.e = k; T.d = E.L * (0.3 + Math.random() * 0.4); T.mv = up ? 1 : -1; T.end = up ? E.L : 0; T.dTo = T.d; T.rest = 1.5 + Math.random() * 2;
+  RAT.P = null; ratJump({ T }); return true;
+}
+function ratTreeStep(T, dt) { // Bewegung im Baum; gibt zurück, ob er läuft
+  if (T.e) {
+    if (T.d !== T.dTo) { const E = ratTreeE(T, T.e), sp = T.sp * (T.fast > 0 ? 4 : 1), st = Math.min(Math.abs(T.dTo - T.d), sp * dt); T.d += Math.sign(T.dTo - T.d) * st;
+      const a = ratTreeAt(E, T.d); T.tx = a.tx; T.ty = a.ty;
+      if (Math.abs(T.dTo - T.d) < 0.01) { T.d = T.dTo;
+        if (T.d === T.end) { T.node = T.end > 0 ? T.e : TREE[T.e].par; T.e = null; ratTreeNext(T); } // am Knoten nicht stehen bleiben
+        else { T.rest = 2.5 + Math.random() * 5; RAT.flick = 0.5; } }
+      return true; }
+    if ((T.rest -= dt) <= 0) { if (Math.random() < 0.3) { T.mv = -T.mv; T.end = T.mv > 0 ? ratTreeE(T, T.e).L : 0; } T.dTo = T.end; }
+    return false;
+  }
+  ratTreeNext(T); return false;
 }
 
 /* ================= 7.4: Ratatöskr als Begleiter + Goldeicheln in den Minen ================= */

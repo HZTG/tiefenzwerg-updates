@@ -121,7 +121,7 @@ function y74Draw(g, w, h) {
   { const x = w * 0.2, y = ground + 18 * k, s = 0.7 * k; g.beginPath(); g.moveTo(x - 18 * s, y); g.quadraticCurveTo(x - 22 * s, y - 46 * s, x - 7 * s, y - 66 * s); g.quadraticCurveTo(x + 9 * s, y - 73 * s, x + 18 * s, y - 55 * s); g.quadraticCurveTo(x + 24 * s, y - 28 * s, x + 18 * s, y); g.closePath();
     g.fillStyle = lin(y - 73 * s, y, ['#5a6a82', '#26303e']); g.fill(); g.lineWidth = 3; g.strokeStyle = OLc; g.stroke(); glow(x, y - 36 * s, 26 * s, CORE, 0.9);
     g.strokeStyle = '#d8fbff'; g.lineWidth = 2.6 * s; g.beginPath(); g.moveTo(x, y - 16 * s); g.lineTo(x, y - 55 * s); g.moveTo(x, y - 48 * s); g.lineTo(x + 8 * s, y - 39 * s); g.moveTo(x, y - 39 * s); g.lineTo(x + 8 * s, y - 30 * s); g.stroke(); }
-  if (typeof ratDraw === 'function') ratDraw(g, w * 0.77, ground + 20 * k, 1.15 * k, 1.2, -1, { scroll: true });
+  // 7.4.5: kein gemalter Ratatöskr mehr – der echte klettert jetzt selbst im Baum herum
   // Glühwürmchen + Nebel
   for (let i = 0; i < 26; i++) { const x = R() * w, y = h * (0.3 + R() * 0.62); glow(x, y, (7 + R() * 6) * k, CORE, 0.7); g.fillStyle = '#fffbe0'; g.fillRect(x - 1, y - 1, 2, 2); }
   for (let i = 0; i < 5; i++) glow(w * (0.1 + i * 0.2), ground + 6 * k, w * 0.3, '#9ab8e0', 0.16, 0.25);

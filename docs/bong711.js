@@ -15,20 +15,20 @@ function bnExhale(a) { // Schwall aus dem Mundstück
   const hx = p.x + Math.cos(a) * 14, hy = p.y - 8 + Math.sin(a) * 10, n = lo ? 5 : 10;
   for (let i = 0; i < n; i++) {
     const aa = a + rand(-0.6, 0.6), v = rand(60, 190);
-    bnPuff(hx + rand(-4, 4), hy + rand(-4, 4), Math.cos(aa) * v, Math.sin(aa) * v - rand(4, 18), rand(6, 10), rand(30, 52), rand(1.5, 2.4));
+    bnPuff(hx + rand(-4, 4), hy + rand(-4, 4), Math.cos(aa) * v, Math.sin(aa) * v - rand(4, 18), rand(5, 8), rand(20, 34), rand(1.3, 2));
   }
-  bnPuff(hx, hy, Math.cos(a) * 40, Math.sin(a) * 40 - 10, 10, 60, 1.9, '#e6f6ea'); // dicker Kern
+  bnPuff(hx, hy, Math.cos(a) * 40, Math.sin(a) * 40 - 10, 8, 38, 1.6, '#e6f6ea'); // Kern
 }
 function bnField(x, y, R) { // flächiges Nebelfeld beim Platzen
   for (const f of BN.fields) if (f.t < 0.35 && Math.hypot(f.x - x, f.y - y) < R * 0.6) return; // Flächen-Treffer: nicht stapeln
   if (BN.fields.length > 10) BN.fields.shift();
-  R *= 1.5; BN.fields.push({ x, y, R, t: 0, life: 3.6 });
+  R *= 1.15; BN.fields.push({ x, y, R, t: 0, life: 3.4 });
   const lo = typeof GFX !== 'undefined' && GFX.particles === 0, n = lo ? 7 : 14;
   for (let i = 0; i < n; i++) {
     const a = i * TAU / n + rand(-0.3, 0.3), d = rand(0.15, 0.85) * R, v = rand(14, 34);
-    bnPuff(x + Math.cos(a) * d * 0.4, y + Math.sin(a) * d * 0.3, Math.cos(a) * v * 1.4, Math.sin(a) * v * 0.8 - 4, rand(10, 16), rand(40, 64), rand(3, 3.8));
+    bnPuff(x + Math.cos(a) * d * 0.4, y + Math.sin(a) * d * 0.3, Math.cos(a) * v * 1.4, Math.sin(a) * v * 0.8 - 4, rand(8, 12), rand(26, 42), rand(2.8, 3.4));
   }
-  bnPuff(x, y, 0, -6, 16, R * 1.05, 3.6, '#d8efdc');
+  bnPuff(x, y, 0, -6, 12, R * 0.8, 3.2, '#d8efdc');
 }
 function bnAlpha(q) { const k = q.t / q.life; return Math.min(1, q.t / 0.18) * (k < 0.55 ? 1 : 1 - (k - 0.55) / 0.45); }
 function bnDraw(top) {
@@ -38,9 +38,9 @@ function bnDraw(top) {
     const k = q.t / q.life, r = q.r0 + (q.r1 - q.r0) * (1 - Math.pow(1 - Math.min(1, k * 1.4), 2)), a = bnAlpha(q);
     if (a <= 0.01) continue;
     ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot + q.t * q.sp);
-    ctx.globalAlpha = a * (top ? 0.34 : 0.72);
+    ctx.globalAlpha = a * (top ? 0.12 : 0.42); // 7.4.5: durchsichtiger – Gegner bleiben gut zu sehen
     ctx.drawImage(qmPuffSpr(q.col), -r, -r * q.sq, r * 2, r * 2 * q.sq);
-    if (q.psy >= 0 && !top) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a * 0.22; ctx.drawImage(qmPuffSpr(QM_PSY[(q.psy + Math.floor(q.t * 2)) % 6]), -r * 0.7, -r * 0.7 * q.sq, r * 1.4, r * 1.4 * q.sq); }
+    if (q.psy >= 0 && !top) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a * 0.14; ctx.drawImage(qmPuffSpr(QM_PSY[(q.psy + Math.floor(q.t * 2)) % 6]), -r * 0.7, -r * 0.7 * q.sq, r * 1.4, r * 1.4 * q.sq); }
     ctx.restore();
   }
   ctx.restore();
@@ -67,8 +67,13 @@ function bnDraw(top) {
       const dr = Math.exp(-2.2 * dt); q.vx *= dr; q.vy = q.vy * dr - 6 * dt; q.x += q.vx * dt; q.y += q.vy * dt; }
     for (let i = BN.fields.length - 1; i >= 0; i--) { const f = BN.fields[i]; f.t += dt; if (f.t >= f.life) { BN.fields.splice(i, 1); continue; }
       const R = f.R * (0.7 + Math.min(1, f.t / 0.6) * 0.3);
-      for (const e of enemies) if (e.hp > 0 && !e.boss && Math.hypot(e.x - f.x, e.y - f.y) < R) e.slow = Math.max(e.slow || 0, 0.35); // im Nebel: verlangsamt
+      for (const e of enemies) { if (!(e.hp > 0) || Math.hypot(e.x - f.x, e.y - f.y) >= R) continue;
+        if (!e.boss) e.slow = Math.max(e.slow || 0, 0.35); // im Nebel: verlangsamt
+        e.bnHit = 1; }
     }
+    // 7.4.5: der Nebel brennt ein bisschen in den Augen – leichter Schaden, höchstens 2× pro Sekunde je Gegner (Wolken stapeln sich nicht)
+    for (const e of enemies) { if (!e.bnHit) continue; e.bnHit = 0; if ((e.bnT = (e.bnT || 0) - dt) > 0) continue; e.bnT = 0.5;
+      if (e.hp > 0) damageEnemy(e, p.atk * 0.05 * cheats().dmgMul, false, true); }
   };
   const _dlf = drawLiveFloor;
   drawLiveFloor = function () { _dlf.apply(this, arguments); try { bnDraw(false); } catch (e) { } };
