@@ -1,14 +1,11 @@
 {
-  "versionCode": 93,
-  "versionName": "7.4.5",
+  "versionCode": 94,
+  "versionName": "7.4.6",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 6997104,
+  "size": 6014693,
   "date": "2026-12-13",
   "notes": [
-    "Ratatöskr krabbelt ab und zu in den Glücksautomaten und wird von den Walzen herumgeschleudert",
-    "Götterbaum: Ratatöskr klettert jetzt selbst über Stamm und Äste (nicht mehr doppelt)",
-    "Fehler behoben: Level-Auswahl sprang nach Neustart/Update auf ein falsches Level – nach einem Update ist jetzt das höchste Level ausgewählt",
-    "Blubber-Bong: Wolken kleiner und durchsichtiger, machen leichten Schaden und verlangsamen"
+    "Neues App-Icon: Weltenbaum-Silhouette vor Nordlicht – auf dem Handy viel besser erkennbar"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
