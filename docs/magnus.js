@@ -365,7 +365,7 @@ EN.qmauge = { name: 'Strudel-Auge', r: 16, hp: 260, dmg: 26, speed: 70, xp: 0, g
 let qmPending = null;
 function qmB() { return run && run.qm; }
 function qmMag() { return enemies.find(e => e.type === 'qmag' && e.hp > 0); }
-function qmBong() { return { x: W / 2, y: R.y + 178, sc: 0.9 }; }
+function qmBong() { return { x: W / 2, y: R.y + 212, sc: 0.9 }; } // 7.1.1: tiefer, damit die Boss-Leiste das Mundstück nicht verdeckt
 const QM_STEM = { x: -6, y: -18, a: -0.8 }; // Steckrohr: Fuß im Wasser, Winkel nach links oben
 function qmBowl() { const b = qmBong(); return { x: b.x + (QM_STEM.x + Math.sin(QM_STEM.a) * 51) * b.sc, y: b.y + (QM_STEM.y - Math.cos(QM_STEM.a) * 51) * b.sc }; }
 function qmMouth() { const b = qmBong(); return { x: b.x, y: b.y - 150 * b.sc }; }

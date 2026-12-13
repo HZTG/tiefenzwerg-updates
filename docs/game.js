@@ -1429,7 +1429,7 @@ function updatePending(dt) {
 }
 function updateShots(dt) {
   for (let i = pshots.length - 1; i >= 0; i--) {
-    const s = pshots[i], wt = WTYPES[s.kind] || WTYPES.pick;
+    const s = pshots[i]; if (!s) continue; const wt = WTYPES[s.kind] || WTYPES.pick;
     s.life -= dt; s.t += dt;
     s.spin += dt * (wt.boomer ? 30 : bk(s.kind) === 'hammer' ? 14 : s.bomb ? 8 : 22);
     let dead = s.life <= 0, boom = s.bomb && dead;
@@ -1509,7 +1509,7 @@ function updateEnemies(dt) {
 }
 function updateEBullets(dt) {
   for (let i = ebullets.length - 1; i >= 0; i--) {
-    const b = ebullets[i];
+    const b = ebullets[i]; if (!b) continue; // Walhall-Wiederbelebung leert die Liste mitten in der Schleife
     if (b.home > 0) {
       b.home -= dt; const cur = Math.atan2(b.vy, b.vx); let df = Math.atan2(p.y - b.y, p.x - b.x) - cur; df = Math.atan2(Math.sin(df), Math.cos(df));
       const na = cur + clamp(df, -1.4 * dt, 1.4 * dt), sp = Math.hypot(b.vx, b.vy); b.vx = Math.cos(na) * sp; b.vy = Math.sin(na) * sp;
@@ -1526,7 +1526,7 @@ function updateEBullets(dt) {
 }
 function updatePickups(dt) {
   for (let i = pickups.length - 1; i >= 0; i--) {
-    const k = pickups[i]; k.t += dt;
+    const k = pickups[i]; if (!k) continue; k.t += dt;
     const d = Math.hypot(p.x - k.x, p.y - k.y);
     const big = k.type === 'weapon' || k.type === 'chest';
     const reach = big ? 45 : 80, delay = big ? 0.9 : 0.4;
@@ -1591,7 +1591,7 @@ function updateAmbient(dt) {
     }
     if (run.ch === 2 && Math.random() < 0.18) effects.push({ type: 'drip', x: rand(R.x + 20, R.x + R.w - 20), y: rand(R.y + 30, R.y + R.h - 20), life: 0.7, max: 0.7 });
     if (run.ch === 3 && Math.random() < 0.3) amb.push({ k: 'ember', x: rand(R.x, R.x + R.w), y: R.y + R.h + 4, vx: rand(-10, 10), vy: rand(-60, -30), life: 3, max: 3 });
-    if (Math.random() < 0.25) { const t = pick(torches); amb.push({ k: 'smoke', x: t.x + rand(-2, 2), y: t.y - 18, vx: rand(-5, 5), vy: rand(-22, -12), life: 1.4, max: 1.4 }); }
+    if (torches.length && Math.random() < 0.25) { const t = pick(torches); amb.push({ k: 'smoke', x: t.x + rand(-2, 2), y: t.y - 18, vx: rand(-5, 5), vy: rand(-22, -12), life: 1.4, max: 1.4 }); }
   }
   for (let i = amb.length - 1; i >= 0; i--) {
     const a = amb[i];

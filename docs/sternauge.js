@@ -168,6 +168,7 @@ function drawSvea(g, x, y, face, sc, st, V) {
   // Stiefel (gucken unter dem Rock hervor)
   const l1 = walk > 0 ? -walk * 2.2 : 0, l2 = walk < 0 ? walk * 2.2 : 0;
   for (const [bx, ly] of [[-9, l1], [2, l2]]) {
+    if (V.legs) { try { V.legs(g, bx, ly); } catch (e) { } g.lineWidth = 1.3; } // v7.1.1: Beine/Hose
     rr(g, bx, 12.4 + ly, 7.8, 5.6, 2.4); fs(g, lin(0, 12.4 + ly, 0, 18 + ly, '#5a3a22', BOOT), OL);
     g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(bx + 0.6, 16.3 + ly, 6.6, 1.3);
     g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(bx + 1.4, 14.6 + ly, 2.6, 1.1);
@@ -176,24 +177,25 @@ function drawSvea(g, x, y, face, sc, st, V) {
   g.translate(0, bob);
 
   // langer weißer Unterrock
-  g.beginPath(); g.moveTo(-11.5, 7); g.quadraticCurveTo(-15, 11, -15.5 + sway, 15);
+  if (!V.noPetti) { g.beginPath(); g.moveTo(-11.5, 7); g.quadraticCurveTo(-15, 11, -15.5 + sway, 15);
   for (let i = 0; i < 10; i++) { const xx = -15.5 + sway + i * 3.1; g.quadraticCurveTo(xx + 1.55, 16.6, xx + 3.1, 15); }
   g.lineTo(15.5 + sway, 15); g.quadraticCurveTo(15, 11, 11.5, 7); g.closePath();
   fs(g, lin(0, 8, 0, 16, BLOUSE, BL2), OL);
-  g.strokeStyle = 'rgba(150,140,125,.55)'; g.lineWidth = 0.6; for (const xx of [-8, -2, 4, 10]) ln(g, xx, 12.4, xx * 1.15 + sway, 15); g.lineWidth = 1.3;
+  g.strokeStyle = 'rgba(150,140,125,.55)'; g.lineWidth = 0.6; for (const xx of [-8, -2, 4, 10]) ln(g, xx, 12.4, xx * 1.15 + sway, 15); g.lineWidth = 1.3; }
 
-  // braunes Kleid (mittellang)
+  // braunes Kleid (mittellang) – v7.1.1: andere Unterteile über V.skirt
+  if (V.skirt) { g.save(); try { V.skirt(g, t, sway, DRESS, DRESS2); } catch (e) { } g.restore(); g.lineWidth = 1.3; } else {
   g.beginPath(); g.moveTo(-11.8, 3.6); g.quadraticCurveTo(-14.6, 8, -14.8 + sway, 12);
   g.quadraticCurveTo(-10 + sway, 13.4, -5 + sway, 12.3); g.quadraticCurveTo(0 + sway, 13.6, 5 + sway, 12.3); g.quadraticCurveTo(10 + sway, 13.4, 14.8 + sway, 12);
   g.quadraticCurveTo(14.6, 8, 11.8, 3.6); g.closePath();
-  fs(g, lin(0, 4, 0, 13, DRESS, DRESS2), OL);
+  fs(g, lin(0, 4, 0, 13, DRESS, DRESS2), OL); }
   if (BAT) { // Rüstungsschöße: drei Stahlplatten hängen über dem Kleid
     for (const [px, rot] of [[-7.4, 0.12], [0.6, 0], [8.6, -0.12]]) { g.save(); g.translate(px + sway * 0.5, 7.6); g.rotate(rot + sway * 0.03);
       g.beginPath(); g.moveTo(-3.6, 0); g.lineTo(3.6, 0); g.lineTo(3.2, 4.6); g.quadraticCurveTo(0, 6, -3.2, 4.6); g.closePath(); g.lineWidth = 1.1; fs(g, lin(0, 0, 0, 6, '#f2f6fa', '#7a889c'), OL);
       g.strokeStyle = RB(px * 10); g.lineWidth = 0.6; g.beginPath(); g.moveTo(-2.8, 4.1); g.quadraticCurveTo(0, 5.2, 2.8, 4.1); g.stroke();
       g.fillStyle = '#ffe08a'; circ(g, -2.4, 1, 0.45); circ(g, 2.4, 1, 0.45); g.restore(); }
     g.lineWidth = 1.3; }
-  g.strokeStyle = 'rgba(40,20,8,.45)'; g.lineWidth = 0.8; for (const xx of [-7, 0, 7]) { g.beginPath(); g.moveTo(xx, 7.6); g.quadraticCurveTo(xx + 0.6 + sway * 0.5, 11, xx + sway, 12.6); g.stroke(); } g.lineWidth = 1.3;
+  if (!V.skirt) g.strokeStyle = 'rgba(40,20,8,.45)'; g.lineWidth = 0.8; if (!V.skirt) for (const xx of [-7, 0, 7]) { g.beginPath(); g.moveTo(xx, 7.6); g.quadraticCurveTo(xx + 0.6 + sway * 0.5, 11, xx + sway, 12.6); g.stroke(); } g.lineWidth = 1.3;
 
   // hinterer Arm (Puffärmel der Bluse)
   g.beginPath(); g.ellipse(-11, 0.5 + walk * 1.5, 4.8, 5.4, 0, 0, TAU); fs(g, lin(0, -5, 0, 6, BLOUSE, BL2), OL);
@@ -209,7 +211,11 @@ function drawSvea(g, x, y, face, sc, st, V) {
   g.fillStyle = BLOUSE; g.strokeStyle = BL2; g.lineWidth = 0.6;
   if (!V.noRuffle) for (let i = 0; i < 6; i++) { const xx = -4.6 + i * 2.2; g.beginPath(); g.arc(xx, 2.9 + Math.sin(i * 1.7) * 0.25, 1.25, 0, Math.PI); g.fill(); g.stroke(); }
   g.lineWidth = 1.3;
-  // dunkelbraunes Korsett mit Schnürung
+  if (V.armU) { g.save(); try { V.armU(g, t, sway); } catch (e) { } g.restore(); g.lineWidth = 1.3; } // v7.1.1: Kettenhemd unter dem Korsett
+  // dunkelbraunes Korsett mit Schnürung (v7.1.1: Form wählbar)
+  const KS = V.kors | 0;
+  if (KS && typeof svKors === 'function') { g.save(); try { svKors(g, KS, COR1, CORSET, t); } catch (e) { } g.restore(); g.lineWidth = 1.3; }
+  if (!KS) {
   g.beginPath(); g.moveTo(-8.8, 2.8); g.quadraticCurveTo(1, 4.2, 10, 2.8); g.lineTo(10.6, 6.6); g.lineTo(1, 8.2); g.lineTo(-9.4, 6.6); g.closePath();
   fs(g, lin(0, 3, 0, 8, COR1, CORSET), OL);
   if (BAT) { g.save(); g.translate(1, 5.4); g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 0.9 : 2.1; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fillStyle = RB(40); g.fill(); g.lineWidth = 0.5; g.strokeStyle = OL; g.stroke(); g.restore(); g.lineWidth = 1.3; }
@@ -217,7 +223,8 @@ function drawSvea(g, x, y, face, sc, st, V) {
   g.strokeStyle = '#e8d6b0'; g.lineWidth = 0.55;
   if (!V.noLace) for (let i = 0; i < 3; i++) { const yy = 4.3 + i * 1.1; ln(g, -0.2, yy, 2.2, yy + 1.1); ln(g, 2.2, yy, -0.2, yy + 1.1); }
   g.fillStyle = '#c8a46a'; if (!V.noLace) for (let i = 0; i < 4; i++) { circ(g, -0.4, 4.2 + i * 1.1, 0.35); circ(g, 2.4, 4.2 + i * 1.1, 0.35); }
-  g.lineWidth = 1.3;
+  g.lineWidth = 1.3; }
+  else if (BAT) { g.save(); g.translate(1, 5.4); g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 0.9 : 2.1; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fillStyle = RB(40); g.fill(); g.lineWidth = 0.5; g.strokeStyle = OL; g.stroke(); g.restore(); g.lineWidth = 1.3; }
   // Gürtel mit Täschchen
   g.beginPath(); g.moveTo(-11.8, 6.8); g.quadraticCurveTo(0, 8.8, 12, 6.8); g.lineTo(12, 8.4); g.quadraticCurveTo(0, 10.4, -11.8, 8.4); g.closePath(); fs(g, '#24150b', OL);
   rr(g, 2.4, 7.2, 3.2, 2.8, 0.6); g.lineWidth = 0.8; fs(g, '#d8b04a', OL); g.fillStyle = '#24150b'; g.fillRect(3.4, 8.1, 1.2, 1);
@@ -533,7 +540,7 @@ function svOpenCustom() {
 /* ---------- Rangliste: kukus Skin auch für alle anderen sichtbar ---------- */
 {
   const _raw = rlRaw;
-  rlRaw = function () { const r = _raw.apply(this, arguments); if (save.cosmOn === SV_ID && svOwn()) r.outfit = svCode(svVar()); return r; };
+  rlRaw = function () { const r = _raw.apply(this, arguments); if (save.cosmOn === SV_ID && svOwn()) r.outfit = svCode(svVar()).slice(0, SV_ID.length + 12); return r; }; // v7.1.1: Rangliste bleibt bei 11 Stellen
   const _dw = rlDwarf;
   rlDwarf = function (e, size, cls) {
     const mine = svOwn() && save.cosmOn === SV_ID;

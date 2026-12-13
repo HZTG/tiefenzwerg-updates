@@ -1,19 +1,18 @@
 {
-  "versionCode": 81,
-  "versionName": "7.1",
+  "versionCode": 82,
+  "versionName": "7.1.1",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5539945,
+  "size": 5557624,
   "date": "2026-12-13",
   "notes": [
-    "Neues Geheimlevel in Kapitel 2: Kornkreis mit Pyramide – Aliens entführen dich ins Pyramidenschiff! Besiege Graulinge, Spähsonden und Sternpharao Zeth'ka, um zurückzukehren",
-    "3 Alien-Waffen (Plasmaklinge, Zepter des Sternpharaos, Mini-Untertasse) mit großer Traktorstrahl- und Mutterschiff-Animation",
-    "Neue Rüstung Sternwanderer (Glaskuppel-Helm, Mini-UFO) als Set mit den Alien-Waffen",
-    "Menüs: Stil von 7.0 bleibt, Seitenwechsel deutlich schneller, keine Ruckler mehr",
-    "Ränder passend zu jedem Stil (Walhall, Helnebel, Sternenbrücke, Zwergenstahl, Levelfarben), Schrift passt auch auf kleinen Handys",
-    "Truhen schnell hintereinander öffnen: Beute erscheint oben als Leiste statt im Weg",
-    "Rüstung ist jetzt optional – Standard ohne Rüstung, in der Schmiede wählbar",
-    "Magnus: kein NaN-Schaden mehr, wenn man in ihm steht",
-    "Intro: Bong-Kopf richtig platziert, der Handlanger zündet an und zieht richtig"
+    "Svea: Outfit komplett anpassbar – Korsett (Form & Farbe), Röcke & Lederhose, Rüstungen, Umhang/Fell/Köcher/Schild",
+    "Neuer Begleiter: Blubbi der Kugelfisch – plustert sich auf",
+    "Blubber-Bong pustet große Nebelwolken",
+    "Truhen: viele Legendäre = nur eine Enthüllung, kleine Beute-Leiste statt Zusammenfassung",
+    "Kapitel 2 passt sich deiner Stärke an (für Starke deutlich härter)",
+    "Max & Magnus treffen starke Zwerge viel härter",
+    "Bong nicht mehr von der Bossleiste verdeckt",
+    "Absturz-Fixes (Walhall-Wiederbelebung, Pyramidenschiff)"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
