@@ -1,15 +1,15 @@
 {
-  "versionCode": 87,
-  "versionName": "7.3",
+  "versionCode": 88,
+  "versionName": "7.4",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5663596,
+  "size": 6959511,
   "date": "2026-12-13",
   "notes": [
-    "Botenlauf: 2 neue Welten (Poseidons Küste, Götterschmiede), 2 neue Bosse, neue Gegner, Story um den Bündnisbrief, Belohnungs-Pfad, Medaillen & Parkour-Vorschau",
-    "Begleiter haben jetzt eigene Fähigkeiten im Kampf",
-    "Neuer Automat: Thors Donnerwalzen mit Outfits, Waffen und Kosmetik",
-    "Rangliste: Liste aller Zwerge mit Suche + Erinnerung zum Eintragen",
-    "Papierschwert schlägt und wirft Papierflieger, Farbspritzer als echte Kleckse, Götterbaum-Icon, 3 neue Atze-Hüte, Pentagramm-Fehler behoben"
+    "Neues App-Icon: Yggdrasil mit Nordlicht, Zwerg und Ratatöskr",
+    "Ratatöskr als Maskottchen im Lager – tipp ihn an für Tipps und Klatsch aus Yggdrasil",
+    "Neuer Begleiter Ratatöskr: sammle 10 Goldeicheln in den Minen, Fähigkeit Eichelhagel",
+    "Ratatöskr flitzt manchmal durch die Räume und lässt Goldeicheln fallen",
+    "Ratatöskr kommentiert jeden Lauf auf dem Ergebnis-Bildschirm"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
