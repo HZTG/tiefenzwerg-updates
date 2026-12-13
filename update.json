@@ -1,13 +1,17 @@
 {
-  "versionCode": 78,
-  "versionName": "6.8",
+  "versionCode": 79,
+  "versionName": "6.9",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5452051,
+  "size": 5503068,
   "date": "2026-12-13",
   "notes": [
-    "Behauene Rahmen: Knöpfe, Fenster und Karten mit grob behauenen Rändern – je Menü-Stil aus Stein, Holz, Gold, Kristall, Obsidian, Eis oder Rinde",
-    "Zwergenhalle wärmer: Basalt & Bronze statt Grau, Bronze-Eckbeschläge",
-    "Fix: Atze/Svea anpassen – Fertig-Knopf immer sichtbar, Menü lässt sich wieder schließen"
+    "Neuer Boss: Magnus Qualmus, der Bong-Dschinn – mit epischem Auftritt (ein Kreide-Pirat raucht die Bong, ein Qualm-Strudel, dann BOOM)",
+    "Zwei Phasen: Papier-Ronin mit Papierschwert & Papier-Rüstung, danach verwandelt er sich in der Bong zum Dschinn mit drei Wünschen",
+    "Gemalte Kunst-Arena: Wandbilder werden lebendig – Kreide-Piraten & Wirbel-Augen helfen Magnus",
+    "Benebelt-Effekt: Rauchtreffer lassen das Bild in schönen Farben verschwimmen",
+    "Verlierst du, raucht Magnus die Bong und zieht dich dramatisch hinein",
+    "Neue Belohnungen: Papierschwert, Papier-Rüstung, Blubber-Bong, Mini-Dschinn-Begleiter, Qualm-Aura",
+    "Boss-Tab: Auswahl zwischen Max und Magnus"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",

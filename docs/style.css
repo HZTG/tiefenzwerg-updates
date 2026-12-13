@@ -1673,3 +1673,14 @@ body.th-halle .ocard{background-color:rgba(30,21,14,.82)}
 body.th-halle .box{background:radial-gradient(ellipse 90% 30% at 50% 0%,rgba(236,160,72,.14),transparent 70%),var(--tex),linear-gradient(#2c2119,#110b07)}
 body.th-halle .btn:not(.green):not(.red):not(.blue):not(.gold):not(.endless){background:linear-gradient(#5e4632,#2a1d13)}
 body.th-halle .page{background:radial-gradient(ellipse 95% 38% at 50% 0%,rgba(236,160,72,.16),transparent 70%),radial-gradient(ellipse 120% 70% at 50% 110%,rgba(0,0,0,.55),transparent 60%),var(--tex),linear-gradient(var(--bg1),var(--bg2))}
+
+/* 6.9 Boss-Auswahl (Max / Magnus) */
+.bossSel{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin:.1rem 0 .55rem}
+.bossSel .bsel{display:flex;align-items:center;justify-content:center;gap:.4rem;padding:.3rem .5rem;min-height:3.2rem}
+.bossSel .bsel span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}
+.bossSel .bsel small{font-size:.62rem;opacity:.8;font-weight:700}
+.bselNew{font-style:normal;font-size:.55rem;background:#7dffa0;color:#0a2a12;border-radius:.4rem;padding:.05rem .3rem;margin-left:.2rem;vertical-align:middle;animation:bselP 1.2s ease-in-out infinite}
+@keyframes bselP{50%{transform:scale(1.12)}}
+.qmHero{background:radial-gradient(circle at 50% 35%,rgba(125,255,160,.22),rgba(0,0,0,0) 60%),linear-gradient(180deg,#24162e,#0e0814)!important}
+.qmPh{border-color:#3a8a52}.qmPh b{color:#9dffb4}.bxPh.p2.qmPh{border-color:#c84ab8;background:linear-gradient(90deg,rgba(90,30,100,.4),rgba(0,0,0,.3))}.bxPh.p2.qmPh b{color:#ff9af0}
+.bxSoon[data-bsel]{cursor:pointer}
