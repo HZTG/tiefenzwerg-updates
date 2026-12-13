@@ -59,24 +59,24 @@ body.themed.th-halle .ocard{background-color:transparent}
 .t712Btns{display:flex;gap:.5rem}
 @keyframes t712Blink{50%{opacity:.55}}
 .peOv .t712Loot canvas{position:static!important;inset:auto!important;width:44px!important;height:44px!important}
-/* 7.1.4: Bosse & Minispiele rechts im Lager */
-.rail714{position:absolute;right:.45rem;top:6.4rem;display:flex;flex-direction:column;gap:.45rem;z-index:2}
-.r714{position:relative;display:flex;flex-direction:column;align-items:center;gap:.05rem;width:3.5rem;padding:.26rem 0 .22rem;border-radius:.8rem;border:2px solid;
-  background:linear-gradient(#3a2418,#1d120c);box-shadow:0 3px 0 rgba(0,0,0,.5),0 0 10px rgba(0,0,0,.4);color:#fff}
-.r714:active{transform:translateY(2px)}
-.r714 .ri img.ii{height:1.4rem}
-.r714 small{font-size:.58rem;font-weight:900;white-space:nowrap}
-.r714.boss{border-color:#ff5a48;background:linear-gradient(#5a1c16,#260b08)}
-.r714.boss small{color:#ffb4a8}
-.r714.minis{border-color:#b88cff;background:linear-gradient(#3a2258,#180d28)}
-.r714.minis small{color:#dcc8ff}
-.r714.glow.boss{animation:r714r 1.3s ease-in-out infinite}
-.r714.glow.minis{animation:r714m 1.3s ease-in-out infinite}
-@keyframes r714r{50%{box-shadow:0 3px 0 rgba(0,0,0,.5),0 0 18px 4px rgba(255,90,72,.75);transform:scale(1.06)}}
-@keyframes r714m{50%{box-shadow:0 3px 0 rgba(0,0,0,.5),0 0 18px 4px rgba(184,140,255,.75);transform:scale(1.06)}}
-.navbar .hot714{position:relative}
-.navbar .hot714::before{content:'';position:absolute;inset:2px 3px auto 3px;height:2.1rem;border-radius:.6rem;z-index:-1}
-.navbar .hot-boss::before{background:radial-gradient(rgba(255,90,72,.55),transparent 70%)}
-.navbar .hot-minis::before{background:radial-gradient(rgba(184,140,255,.55),transparent 70%)}
-.navbar .hot-boss{color:#ffb4a8}
-.navbar .hot-minis{color:#dcc8ff}
+/* 7.2: Auswahl-Kopf in Bosse & Minispiele */
+.selHead{font-weight:900;font-size:.8rem;color:#ffe0a0;margin:.2rem .1rem .3rem;display:flex;align-items:center;gap:.3rem}
+.selHead span{font-weight:700;font-size:.66rem;opacity:.7}
+.bossSel .bsel small u{text-decoration:none;color:#ffd34d}
+/* 7.2: Hermes' Botenlauf */
+.hmPrev{width:100%;height:auto;display:block;border-radius:.7rem;border:2px solid #4a3020;margin-bottom:.5rem}
+.mgSel .mgSelC{width:2.9rem;height:2.9rem;flex:none}
+.hmWorld{margin:.55rem 0;padding:.55rem .6rem;border-radius:.6rem;background:rgba(0,0,0,.32);border:1.5px solid var(--wc)}
+.hmWH{display:flex;justify-content:space-between;align-items:center;font-size:.9rem;color:var(--wc)}
+.hmWH span{font-weight:800;font-size:.72rem;color:#ffe0a0}
+.hmLvs{display:grid;grid-template-columns:repeat(4,1fr);gap:.35rem;margin:.45rem 0 .3rem}
+.hmLv{display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.35rem .1rem;border-radius:.55rem;border:1.5px solid #6a4a2a;background:linear-gradient(#4a3020,#2a1a10);color:#fff3dc;font-family:inherit}
+.hmLv b{font-size:1.05rem;line-height:1.1}.hmLv span{font-size:.55rem;font-weight:700;opacity:.85;text-align:center;line-height:1.1;min-height:1.2em}
+.hmLv i{font-style:normal;font-size:.55rem;letter-spacing:-.05rem}.hmLv em{font-style:normal;opacity:.22;filter:grayscale(1)}.hmLv em.on{opacity:1;filter:none}
+.hmLv.done{border-color:#ffd34d;background:linear-gradient(#6a4a1a,#3a2410)}
+.hmLv.lock{opacity:.45}
+.hmLv:not(.lock):active{transform:translateY(2px)}
+.hmWR{opacity:.85}
+.hmStars{display:flex;justify-content:center;gap:.5rem;font-size:1.7rem;margin:.3rem 0}.hmStars i{font-style:normal;opacity:.2;filter:grayscale(1)}.hmStars i.on{opacity:1;filter:none}
+.hmRow{display:flex;justify-content:space-between;font-size:.8rem;padding:.08rem .6rem}
+.hmOv .mgGot{flex-wrap:wrap;justify-content:center;gap:.3rem}.hmOv .mgGot .chip{font-size:.8rem}

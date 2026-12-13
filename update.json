@@ -1,11 +1,13 @@
 {
-  "versionCode": 85,
-  "versionName": "7.1.4",
+  "versionCode": 86,
+  "versionName": "7.2",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5568682,
+  "size": 5596695,
   "date": "2026-12-13",
   "notes": [
-    "Bosse & Minispiele leichter finden: große Knöpfe rechts im Lager + farbig in der Leiste"
+    "Neues Minispiel: Hermes’ Botenlauf – Jump & Run mit 12 Leveln in 3 Welten, Bossen, Power-ups & Schriftrollen",
+    "Belohnungen: Juwelen, Truhen, Runen, Gold, Glücksmünzen + Flügelhut, Botentasche, Federwirbel & Begleiter Botentaube",
+    "Minispiele & Bosse: Auswahl oben im Menü deutlich sichtbar (Knöpfe im Lager wieder entfernt)"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
