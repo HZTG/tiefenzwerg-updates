@@ -208,12 +208,12 @@ setTimeout(() => { if (save.rl && save.rl.name) rlSubmit(false); else rlFetchCfg
 /* ---------- Oberfläche ---------- */
 function rlDwarf(e, size, cls) {
   const o = OUTFIT[e.outfit] ? e.outfit : 'miner', wt = WTYPES[e.wtype] ? e.wtype : 'pick';
-  return `<canvas class="rlDw ${cls || ''}" width="${size}" height="${size}" data-o="${o}" data-wt="${wt}" data-wr="${Math.max(0, Math.min(4, e.wrar | 0))}"></canvas>`;
+  return `<canvas class="rlDw ${cls || ''}" width="${size}" height="${size}" data-o="${o}"${e.name ? '' : ' data-me="1"'} data-wt="${wt}" data-wr="${Math.max(0, Math.min(4, e.wrar | 0))}"></canvas>`;
 }
 function rlPaint(root, animate) {
   const list = [...root.querySelectorAll('canvas.rlDw')];
   const draw = c => { const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
-    const CF = typeof COSM_FORCE !== 'undefined'; if (CF) COSM_FORCE = null; // andere Zwerge ohne eigene Skins zeichnen
+    let CF = false; if (!c.dataset.me) try { COSM_FORCE = null; CF = true; } catch (e) { } // andere Zwerge ohne eigene Skins zeichnen (7.4.8: typeof-Prüfung griff nie, weil der Wert undefined ist)
     try { if (c.dataset.o === 'sternauge' && typeof drawSvea === 'function') drawSvea(g, c.width / 2, c.height * 0.66, 1, c.width / 44, { t: c.classList.contains('pod') ? time : 0.4, weapon: c.dataset.wt, metal: RARITY[+c.dataset.wr].metal }, (typeof svDecode === 'function' && svDecode(c.dataset.v)) || {}); else drawDwarf(g, c.width / 2, c.height * 0.66, 1, c.width / 44, OUTFIT[c.dataset.o], { t: c.classList.contains('pod') ? time : 0, weapon: c.dataset.wt, metal: RARITY[+c.dataset.wr].metal }); } finally { if (CF) COSM_FORCE = undefined; } };
   list.forEach(draw);
   if (!animate) return;

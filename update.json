@@ -1,13 +1,11 @@
 {
-  "versionCode": 95,
-  "versionName": "7.4.7",
+  "versionCode": 96,
+  "versionName": "7.4.8",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 6018803,
+  "size": 6018878,
   "date": "2026-12-13",
   "notes": [
-    "Menüs flüssig auch bei 90/120 Hz: Lager folgt der Bildrate-Einstellung",
-    "Waffenkammer, Botenlauf und Götterbaum öffnen deutlich schneller",
-    "Weniger Ruckler beim Scrollen, Glücksautomat und Bosse ruhiger"
+    "Rangliste: Andere Zwerge mit gleichem Outfit bekommen nicht mehr fälschlich deinen eigenen Skin (z. B. LimonSuarez als Atze)"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
