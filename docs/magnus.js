@@ -292,12 +292,14 @@ function qmDrawBong(g, x, y, sc, st) {
   // Sticker: Spirale & Smiley
   g.save(); g.translate(6, -92); g.fillStyle = '#ff4fd8'; g.beginPath(); g.arc(0, 0, 5.5, 0, TAU); g.fill(); g.strokeStyle = '#2a0a2a'; g.lineWidth = 1; g.beginPath(); for (let a = 0; a < 12; a += 0.3) g.lineTo(Math.cos(a) * a * 0.42, Math.sin(a) * a * 0.42); g.stroke(); g.restore();
   // Chillum/Steckrohr mit Kopf
-  g.save(); g.translate(18, -34); g.rotate(-0.75);
-  g.beginPath(); g.rect(-3, -30, 6, 34); g.fillStyle = 'rgba(170,240,200,.25)'; g.fill(); g.strokeStyle = 'rgba(20,40,30,.9)'; g.lineWidth = 1.8; g.stroke();
-  g.beginPath(); g.moveTo(-9, -42); g.lineTo(9, -42); g.lineTo(4, -29); g.lineTo(-4, -29); g.closePath(); g.fillStyle = 'rgba(180,250,210,.35)'; g.fill(); g.stroke();
-  // Glut im Kopf
-  g.fillStyle = '#3a5a2a'; g.beginPath(); g.ellipse(0, -41, 7.5, 2.4, 0, 0, TAU); g.fill();
-  if (glow > 0) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = glow; g.drawImage(glowSpr('#ff7a2a'), -18, -58, 36, 36); g.restore(); g.fillStyle = `rgba(255,${120 + glow * 80},40,${0.6 + glow * 0.4})`; g.beginPath(); g.ellipse(0, -41, 6, 2, 0, 0, TAU); g.fill(); }
+  // Steckrohr taucht ins Wasser, der Kopf ragt links schräg aus dem Kolben
+  g.save(); g.translate(QM_STEM.x, QM_STEM.y); g.rotate(QM_STEM.a);
+  g.beginPath(); g.rect(-3, -40, 6, 44); g.fillStyle = 'rgba(170,240,200,.25)'; g.fill(); g.strokeStyle = 'rgba(20,40,30,.9)'; g.lineWidth = 1.8; g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 1; ln(g, -1.5, -36, -1.5, -2); g.strokeStyle = 'rgba(20,40,30,.9)'; g.lineWidth = 1.8;
+  g.beginPath(); g.moveTo(-9, -52); g.lineTo(9, -52); g.lineTo(4, -39); g.lineTo(-4, -39); g.closePath(); g.fillStyle = 'rgba(180,250,210,.35)'; g.fill(); g.stroke();
+  // Kraut & Glut im Kopf
+  g.fillStyle = '#3a5a2a'; g.beginPath(); g.ellipse(0, -51, 7.5, 2.4, 0, 0, TAU); g.fill();
+  if (glow > 0) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = glow; g.drawImage(glowSpr('#ff7a2a'), -18, -68, 36, 36); g.restore(); g.fillStyle = `rgba(255,${120 + glow * 80},40,${0.6 + glow * 0.4})`; g.beginPath(); g.ellipse(0, -51, 6, 2, 0, 0, TAU); g.fill(); }
   g.restore();
   // Rauch im Rohr
   if (st.smoke) { g.save(); g.globalAlpha = st.smoke * 0.75; g.fillStyle = '#cfe9d4'; for (let i = 0; i < 6; i++) { const yy = -64 - ((t * 60 + i * 15) % 86); g.beginPath(); g.arc(Math.sin(t * 3 + i) * 4, yy, 7 + i % 3, 0, TAU); g.fill(); } g.restore(); }
@@ -364,7 +366,8 @@ let qmPending = null;
 function qmB() { return run && run.qm; }
 function qmMag() { return enemies.find(e => e.type === 'qmag' && e.hp > 0); }
 function qmBong() { return { x: W / 2, y: R.y + 178, sc: 0.9 }; }
-function qmBowl() { const b = qmBong(); return { x: b.x + 18 * b.sc - Math.sin(0.75) * 41 * b.sc, y: b.y - 34 * b.sc - Math.cos(0.75) * 41 * b.sc }; }
+const QM_STEM = { x: -6, y: -18, a: -0.8 }; // Steckrohr: Fuß im Wasser, Winkel nach links oben
+function qmBowl() { const b = qmBong(); return { x: b.x + (QM_STEM.x + Math.sin(QM_STEM.a) * 51) * b.sc, y: b.y + (QM_STEM.y - Math.cos(QM_STEM.a) * 51) * b.sc }; }
 function qmMouth() { const b = qmBong(); return { x: b.x, y: b.y - 150 * b.sc }; }
 function qmEasels() { return [{ x: R.x + 84, y: R.y + 330, k: 'pirat' }, { x: R.x + R.w - 84, y: R.y + 330, k: 'auge' }]; }
 function qmArena() {
@@ -374,14 +377,16 @@ function qmArena() {
 /* tatsächlicher Schaden pro Sekunde des Spielers (inkl. Lauf-Upgrades & Boss-Bonus) */
 function qmPDps() {
   const WT = WTYPES[p.wtype] || {};
-  return Math.max(1, p.atk * p.atkSpd * (1 + Math.min(1, p.crit) * ((p.critMul || 2) - 1)) * (WT.count || 1) * (WT.aoe ? 1.25 : 1) * 1.35 * (p.bossMul || 1));
+  const v = p.atk * p.atkSpd * (1 + Math.min(1, p.crit || 0) * ((p.critMul || 2) - 1)) * (WT.count || 1) * (WT.aoe ? 1.25 : 1) * 1.35 * (p.bossMul || 1);
+  return Number.isFinite(v) ? Math.max(1, v) : 1; // nie NaN: sonst würde auch die Treffer-Obergrenze NaN
 }
 function qmStart() {
   const S = qmState(); S.fights++; persist();
   const b = baseStats(), WT = WTYPES[b.item.type] || {};
-  const dps = b.atk * b.aspd * (1 + b.crit * (b.critMul - 1)) * (WT.count || 1) * (WT.aoe ? 1.25 : 1) * 1.35;
+  let dps = b.atk * b.aspd * (1 + Math.min(1, b.crit || 0) * ((b.critMul || 2) - 1)) * (WT.count || 1) * (WT.aoe ? 1.25 : 1) * 1.35;
+  if (!Number.isFinite(dps) || dps <= 0) dps = 40;
   const L = qmLevel(), lvF = 1 + (L - 1) * 0.06, dF = 1 + (L - 1) * 0.025;
-  qmPending = { id: QM_ID, lvl: L, hp: Math.max(1500, dps * 44 * lvF), dmg: b.hp * dF };
+  qmPending = { id: QM_ID, lvl: L, hp: Math.max(1500, dps * 44 * lvF), dmg: (Number.isFinite(b.hp) && b.hp > 0 ? b.hp : 400) * dF };
   startRun(Math.max(1, Math.min(CHAPTERS.length, save.unlocked)));
   levelQueue += 3;
   const B = qmB(); if (B && B.intro) { state = 'qmintro'; joy = null; }
@@ -785,6 +790,7 @@ AI.qmauge = function (e, dt, sm) {
     if (B && e && e.type === 'qmag') {
       if (e.state === 'intro' || e.state === 'transform' || e.state === 'cut') { if (Math.random() < 0.08) addText(e.x, e.y - 100, 'IMMUN', '#cfd6dc', false); return; }
       if (e.vuln > 0) { d *= 1.6; if (Math.random() < 0.12) addText(e.x + rand(-20, 20), e.y - 90, '×1,6!', '#ffd23a', false); }
+      if (!Number.isFinite(d) || d <= 0) return;
       d = Math.min(d, e.maxHp * (e.vuln > 0 ? 0.07 : 0.045)); // kein Riesentreffer räumt eine ganze Phase ab
       const before = e.hp; let r;
       if (e.ph === 1) { const buf = e.maxHp * 20; e.hp += buf; r = _dm(e, d, crit, silent); e.hp -= buf; if (e.hp < e.maxHp * 0.5) e.hp = e.maxHp * 0.5 - 0.01; }
@@ -1252,14 +1258,14 @@ function qmCutTick(dt) {
   } else if (C.ph === 2) { // tiefer Zug: der Sog packt den Zwerg
     const lt = C.t - C.t2; e.pose = 'zug'; B.glow = 1; B.bub = 1; shake = Math.max(shake, 2 + lt); C.high = Math.min(0.35, lt * 0.12);
     if (lt < 2.6) { // über den Boden gezerrt, krallt sich fest
-      const k = Math.pow(clamp(lt / 2.6, 0, 1), 2.2), tx = bowl.x + 26, ty = bowl.y + 40;
+      const k = Math.pow(clamp(lt / 2.6, 0, 1), 2.2), tx = bowl.x - 26, ty = bowl.y + 40;
       p.x = C.px + (tx - C.px) * k + Math.sin(lt * 34) * 2; p.y = C.py + (ty - C.py) * k;
       C.rot = Math.atan2(bowl.y - p.y, bowl.x - p.x) + Math.PI / 2 + Math.sin(lt * 20) * 0.15; C.sy = 1 + k * 0.5; C.sx = 1 / Math.sqrt(C.sy);
       if (Math.random() < dt * 40) { const a = rand(0, TAU), r = rand(60, 200); parts.push({ x: bowl.x + Math.cos(a) * r, y: bowl.y + Math.sin(a) * r, vx: -Math.cos(a) * r * 2.2, vy: -Math.sin(a) * r * 2.2, life: 0.45, max: 0.45, col: pick(['rgba(160,255,190,.75)', 'rgba(255,170,240,.65)', 'rgba(255,255,255,.6)']), size: rand(2, 5) }); }
       if (lt > 0.3) say('d', 'p', 'NEEEIN! Nicht in die Bong!', 2.4);
       if (lt > 0.6) say('e', 'bong', '*SCHLUUURF*', 2.0, 'sfx');
     } else if (lt < 3.4) { // in den Kopf gesogen: Streckung, Schrumpfen
-      const k = clamp((lt - 2.6) / 0.8, 0, 1); p.x = bowl.x + (1 - k) * 26; p.y = bowl.y + (1 - k) * 40 - 4;
+      const k = clamp((lt - 2.6) / 0.8, 0, 1); p.x = bowl.x - (1 - k) * 26; p.y = bowl.y + (1 - k) * 40 - 4;
       C.sy = 1.5 + k * 1.6; C.sx = Math.max(0.05, (1 - k) * 0.8); C.rot = Math.atan2(bowl.y - p.y, bowl.x - p.x + 0.01) + Math.PI / 2;
       if (k >= 1 && !C.hide) { C.hide = true; C.inBong = true; C.flash = 0.35; shake = 16; sfx('boom'); say('f', 'bong', '*PLOPP!*', 1.4, 'sfx'); }
     } else { C.ph = 3; C.t3 = C.t; C.hide = true; C.inBong = true; B.inBongT = 0; }
@@ -1559,7 +1565,7 @@ setInterval(() => { if ((state === 'menu' && curTab === 'boss' && qmSel() === 'm
 setInterval(() => { if (!qmB() && cv.style.filter) { cv.style.filter = ''; qmFiltS = ''; } }, 500);
 
 /* ================= Auftritt: Ein Kreide-Pirat raucht die Bong – und Magnus steigt aus dem Qualm ================= */
-const QI = { rise: 0.3, walk: 1.1, zug: 2.6, cough: 4.2, smoke: 4.4, boom: 6.6, end: 9.0 };
+const QI = { rise: 0.3, walk: 1.1, zug: 2.6, climb: 3.4, pull: 3.85, cough: 5.0, smoke: 5.2, boom: 7.4, end: 9.8 };
 function qmIntroCap(I, k, txt, x, y, dur, col, big) { if (I.said[k]) return; I.said[k] = 1; I.caps.push({ txt, x, y, t: 0, dur, col: col || '#9dffb4', big }); }
 function qmIntroSpawn() { const e = qmMag(); return e ? { x: e.x, y: e.y - 30 } : { x: W / 2, y: R.y + 300 }; }
 function qmIntroTick(dt) {
@@ -1568,20 +1574,29 @@ function qmIntroTick(dt) {
   for (const c of I.caps) c.t += dt; I.caps = I.caps.filter(c => c.t < c.dur);
   for (let i = B.clouds.length - 1; i >= 0; i--) { const c = B.clouds[i]; c.t += dt; if (c.t > c.life) B.clouds.splice(i, 1); }
   if (I.flash > 0) I.flash -= dt;
-  const E = qmEasels()[0], bo = qmBong(), bowl = qmBowl(), M = qmMouth(), S = qmIntroSpawn(), spot = { x: bo.x - 46, y: bo.y + 8 };
+  const E = qmEasels()[0], bo = qmBong(), bowl = qmBowl(), M = qmMouth(), S = qmIntroSpawn(), spot = qmIntroSpot(), H = qmIntroHang();
   I.pir = I.pir || { x: E.x, y: E.y + 20, a: 0, face: 1, pose: 'idle', rot: 0 };
   const P = I.pir; P.t = (P.t || 0) + dt;
   B.artGlow[0] = T < QI.walk + 0.3 ? 1 : Math.max(0, B.artGlow[0] - dt);
   if (T < QI.walk) { P.a = clamp((T - QI.rise) / 0.6, 0, 1); P.rise = 1 - P.a; if (Math.random() < dt * 30 && T > QI.rise) parts.push({ x: P.x + rand(-16, 16), y: P.y - rand(0, 60), vx: rand(-30, 30), vy: rand(-80, -20), life: 0.5, max: 0.5, col: pick(['#ffffff', '#ffe9a0', '#ff8ac8', '#7ad0ff']), size: rand(2, 3.5) });
     qmIntroCap(I, 'a', 'Knirsch… knirsch…', E.x, E.y - 70, 1.2, '#ffe9a0'); }
   else if (T < QI.zug) { P.a = 1; P.rise = 0; P.pose = 'walk'; const k = clamp((T - QI.walk) / (QI.zug - QI.walk), 0, 1); P.x = E.x + (spot.x - E.x) * k; P.y = E.y + 20 + (spot.y - E.y - 20) * k; P.face = spot.x >= P.x ? 1 : -1; }
-  else if (T < QI.cough) { P.pose = 'zug'; P.face = 1; P.x = spot.x; P.y = spot.y; const k = (T - QI.zug) / (QI.cough - QI.zug);
-    B.glow = Math.min(1, k * 2); B.bub = Math.min(1, 0.3 + k); if (Math.random() < dt * 25) parts.push({ x: bowl.x + rand(-3, 3), y: bowl.y - 6, vx: rand(-10, 10), vy: rand(-60, -30), life: 0.35, max: 0.35, col: pick(['#ffb02a', '#ff6a2a', '#ffe08a']), size: rand(2, 4) });
-    if (k > 0.15) qmIntroCap(I, 'b', 'BLUBB… BLUBB…', bo.x, bo.y - 160, 1.4);
-    if (k > 0.55) qmIntroCap(I, 'c', '*SCHLUUURF*', bo.x, bo.y - 190, 1.3, '#ffffff'); shake = Math.max(shake, k * 3); }
+  else if (T < QI.climb) { // Feuerzeug an den Kopf der Bong
+    P.pose = 'light'; P.face = 1; P.x = spot.x; P.y = spot.y; P.rot = 0; const k = (T - QI.zug) / (QI.climb - QI.zug);
+    B.glow = Math.min(1, Math.max(0, k - 0.25) * 2); B.bub = 0.3 + k * 0.2;
+    if (k > 0.3 && Math.random() < dt * 25) parts.push({ x: bowl.x + rand(-3, 3), y: bowl.y - 6, vx: rand(-10, 10), vy: rand(-60, -30), life: 0.35, max: 0.35, col: pick(['#ffb02a', '#ff6a2a', '#ffe08a']), size: rand(2, 4) });
+    qmIntroCap(I, 'k', 'Klick… klick…', spot.x - 10, spot.y - 100, 1.0, '#ffe9a0'); }
+  else if (T < QI.pull) { // klettert am Rohr hoch zum Mundstück
+    P.pose = 'walk'; P.face = 1; const k = clamp((T - QI.climb) / (QI.pull - QI.climb), 0, 1), q = k * k * (3 - 2 * k);
+    P.x = spot.x + (H.x - spot.x) * q; P.y = spot.y + (H.y - spot.y) * q - Math.sin(q * Math.PI) * 26; P.rot = H.rot * q; B.glow = 1; }
+  else if (T < QI.cough) { // zieht am Mundstück – es blubbert, der Rauch steigt
+    P.pose = 'zug'; P.face = 1; P.x = H.x + Math.sin(T * 30) * 0.6; P.y = H.y; P.rot = H.rot; const k = (T - QI.pull) / (QI.cough - QI.pull);
+    B.glow = 1; B.bub = Math.min(1, 0.5 + k); if (Math.random() < dt * 25) parts.push({ x: bowl.x + rand(-3, 3), y: bowl.y - 6, vx: rand(-10, 10), vy: rand(-60, -30), life: 0.35, max: 0.35, col: pick(['#ffb02a', '#ff6a2a', '#ffe08a']), size: rand(2, 4) });
+    if (k > 0.1) qmIntroCap(I, 'b', 'BLUBB… BLUBB…', bo.x + 30, bo.y - 60, 1.4);
+    if (k > 0.5) qmIntroCap(I, 'c', '*SCHLUUURF*', M.x + 40, M.y - 40, 1.3, '#ffffff'); shake = Math.max(shake, k * 3); }
   else { // Pirat hustet und wird zurück in sein Bild geblasen
-    const k = clamp((T - QI.cough) / 0.9, 0, 1); P.pose = 'cough'; qmIntroCap(I, 'd', '*HUST* *HUST*', spot.x, spot.y - 80, 1.4, '#ffe9a0');
-    if (T > QI.cough + 0.35) { const q = clamp((T - QI.cough - 0.35) / 0.8, 0, 1); P.x = spot.x + (E.x - spot.x) * q; P.y = spot.y + (E.y - spot.y) * q - Math.sin(q * Math.PI) * 90; P.rot = q * 9; P.a = 1 - q; if (Math.random() < dt * 40) parts.push({ x: P.x, y: P.y - 30, vx: rand(-60, 60), vy: rand(-60, 60), life: 0.5, max: 0.5, col: '#f4f4ea', size: rand(2, 4) }); }
+    const k = clamp((T - QI.cough) / 0.9, 0, 1); P.pose = 'cough'; qmIntroCap(I, 'd', '*HUST* *HUST*', H.x - 20, H.y - 100, 1.4, '#ffe9a0');
+    if (T > QI.cough + 0.35) { const q = clamp((T - QI.cough - 0.35) / 0.8, 0, 1); P.x = H.x + (E.x - H.x) * q; P.y = H.y + (E.y - H.y) * q - Math.sin(q * Math.PI) * 90; P.rot = H.rot + q * 9; P.a = 1 - q; if (Math.random() < dt * 40) parts.push({ x: P.x, y: P.y - 30, vx: rand(-60, 60), vy: rand(-60, 60), life: 0.5, max: 0.5, col: '#f4f4ea', size: rand(2, 4) }); }
     B.glow = Math.max(0, 1 - k); B.bub = 1;
   }
   // Rauch bricht aus der Bong und dreht sich zum Strudel
@@ -1599,6 +1614,8 @@ function qmIntroTick(dt) {
     if (T > QI.boom + 0.7) qmIntroCap(I, 'f', 'Bong-jour, kleiner Zwerg!', e.x, e.y - 150, 2.2, '#e6ffec'); }
   if (T >= QI.end) qmIntroEnd();
 }
+function qmIntroSpot() { const bw = qmBowl(); return { x: bw.x - 34, y: bw.y + 62 }; } // links neben dem Bong-Kopf
+function qmIntroHang() { const M = qmMouth(); return { x: M.x - 40, y: M.y + 68, rot: 0.48 }; } // am Rohr, Kiefer am Mundstück
 function qmIntroEnd() {
   const B = qmB(), e = qmMag(); if (!B || !B.intro) return;
   B.intro = null; B.glow = 0; B.bub = 0.3; joy = null;
@@ -1609,8 +1626,12 @@ cv.addEventListener('pointerdown', () => { const B = qmB(); if (state !== 'qmint
 function qmIntroWorld(B) {
   const I = B.intro, g = ctx, S = qmIntroSpawn(), M = qmMouth();
   if (I.pir && I.pir.a > 0.01) { const P = I.pir; g.save(); g.globalAlpha = P.a; g.translate(P.x, P.y); if (P.rise > 0) { g.beginPath(); g.rect(-60, -120, 120, 120); g.clip(); g.translate(0, P.rise * 70); } g.rotate(P.rot || 0);
-    if (P.pose === 'zug') g.rotate(0.35); g.scale(P.face * 1.3, 1.3); qmDrawPirat(g, P.t, P.pose === 'walk' ? 'walk' : 'idle', false); g.restore();
-    if (P.pose === 'zug') { g.save(); g.strokeStyle = 'rgba(200,255,220,.5)'; g.lineWidth = 3; g.setLineDash([4, 4]); g.lineDashOffset = -time * 40; g.beginPath(); g.moveTo(P.x + 10, P.y - 70); g.quadraticCurveTo(M.x - 20, M.y - 10, M.x, M.y); g.stroke(); g.setLineDash([]); g.restore(); } }
+    g.scale(P.face * 1.3, 1.3); qmDrawPirat(g, P.t, P.pose === 'walk' ? 'walk' : 'idle', false); g.restore();
+    if (P.pose === 'light') { const bw = qmBowl(), fl = 1 + Math.sin(time * 40) * 0.25; g.save(); g.translate(bw.x - 9, bw.y + 9); g.rotate(0.5);
+      g.fillStyle = '#d8303a'; rr(g, -3, -2, 6, 11, 2); g.fill(); g.fillStyle = '#c8ccd4'; g.fillRect(-3, -4, 6, 3);
+      if (I.t > QI.zug + 0.3) { g.globalCompositeOperation = 'lighter'; g.fillStyle = '#ffb02a'; g.beginPath(); g.ellipse(0, -9, 2.4 * fl, 5 * fl, 0, 0, TAU); g.fill(); g.fillStyle = '#fff4c0'; g.beginPath(); g.ellipse(0, -8, 1, 2.4, 0, 0, TAU); g.fill(); }
+      g.restore(); }
+    if (P.pose === 'zug') { g.save(); for (let i = 0; i < 4; i++) { const ph = (time * 1.6 + i / 4) % 1; g.globalAlpha = 0.6 * Math.sin(ph * Math.PI); g.fillStyle = QM_SMOKE[i % 4]; g.beginPath(); g.arc(M.x + (P.x + 6 - M.x) * ph * 0.6, M.y - 4 - ph * 8, 4 + ph * 3, 0, TAU); g.fill(); } g.restore(); } }
   if (I.puffs) for (const q of I.puffs) { // Qualm steigt aus der Bong und wird in den Strudel gesogen
     const k = q.t / 1.6, a = q.a0 + k * 9, r = 90 * (1 - k) * q.s, sx = M.x + (S.x - M.x) * Math.min(1, k * 1.6), sy = M.y - 40 * Math.sin(Math.min(1, k * 1.6) * Math.PI) + (S.y - M.y) * Math.min(1, k * 1.6);
     g.save(); g.globalAlpha = 0.55 * Math.sin(k * Math.PI); g.fillStyle = k > 0.5 ? QM_PSY[Math.floor(q.a0 * 3) % 6] : QM_SMOKE[Math.floor(q.a0 * 3) % 4]; g.beginPath(); g.arc(sx + Math.cos(a) * r, sy + Math.sin(a) * r * 0.6, 10 + 8 * (1 - k), 0, TAU); g.fill(); g.restore(); }

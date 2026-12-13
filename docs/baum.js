@@ -140,8 +140,12 @@ function drawYggdrasil(g, w, h) {
 /* aktive Äste: goldener Saft + wandernde Lichtfunken */
 function treeAnimate(cv, bg) {
   const g = cv.getContext('2d'), dpr = cv.width / cv.clientWidth || 1, w = cv.clientWidth, h = cv.clientHeight;
-  const step = () => {
+  let lastF = 0;
+  const step = (now) => {
     if (!cv.isConnected || curTab !== 'power') return;
+    // 7.1: 30 Bilder/s reichen, und nichts zeichnen, solange der Baum nicht zu sehen ist
+    if ((now && now - lastF < 31) || (typeof cvVisible === 'function' && !cvVisible(cv))) { requestAnimationFrame(step); return; }
+    lastF = now || 0;
     const t = performance.now() / 1000;
     g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(bg, 0, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';

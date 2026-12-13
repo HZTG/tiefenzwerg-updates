@@ -386,6 +386,7 @@ if (typeof bxB === 'function') {
     let last = performance.now();
     const step = now => {
       if (!fx.isConnected || curTab !== 'power') return;
+      if (now - last < 31 || (typeof cvVisible === 'function' && !cvVisible(fx))) { requestAnimationFrame(step); return; } // 7.1: 30 Bilder/s
       const dt = Math.min(0.05, (now - last) / 1000); last = now; const t = now / 1000;
       g.clearRect(0, 0, w, h);
       // Polarlicht-Bänder ziehen langsam

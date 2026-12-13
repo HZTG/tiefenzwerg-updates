@@ -101,7 +101,10 @@ paintCanvases = function (root, skipChests) {
   try { paintCanvasesNow(root, skipChests); } finally { for (const c of later) { c.classList.add('wcv'); WI_LAZY.observe(c); } }
 };
 function paintCanvasesNow(root, skipChests) {
-  _gz_paintCanvases(root, skipChests);
+  // 7.1: Waffen nicht doppelt zeichnen (der alte Zeichner wird gleich überschrieben)
+  const wc = root && root.querySelectorAll ? [...root.querySelectorAll('canvas.wcv')] : [];
+  for (const c of wc) c.classList.remove('wcv');
+  try { _gz_paintCanvases(root, skipChests); } finally { for (const c of wc) c.classList.add('wcv'); }
   root.querySelectorAll('canvas.wcv').forEach(c => {
     if (!WTYPES[c.dataset.wt]) return;
     const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);

@@ -1,0 +1,49 @@
+/* ===== Tiefenzwerg 7.1 – Feinschliff im 7.0-Stil ===== */
+
+/* ---------- Leistung ---------- */
+/* leuchtende Kacheln: statt pulsierendem Schatten (jedes Bild neu malen) ein ruhiges Leuchten */
+.wtile.r3,.wtile.r4{animation:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),inset 0 0 .9rem rgba(0,0,0,.4),0 0 .6rem color-mix(in srgb,var(--rc) 55%,transparent)}
+/* Glanz-Streifen nur noch auf den großen Hauptknöpfen */
+.btn.gold:not(.big):not(.bxGo),.btn.green:not(.big):not(.bxGo){animation:none}
+
+/* ---------- Schrift passt rein ---------- */
+/* Raster dürfen nicht breiter als der Bildschirm werden, wenn ein Text lang ist */
+.ogrid,.chestGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.wgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ocard>*,.chestCard>*,.wtile>*{min-width:0;max-width:100%}
+.ocard .setTag{white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.15}
+
+/* ---------- Truhen: Beute-Leiste statt großem Fenster ---------- */
+.q71{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 3.1rem);z-index:60;width:min(94vw,500px);transform:translate(-50%,-1.2rem);opacity:0;pointer-events:none;
+  transition:opacity .18s ease,transform .22s cubic-bezier(.2,1.4,.4,1);padding:.4rem .45rem .5rem;border-radius:.8rem;
+  background:var(--tex,none),linear-gradient(var(--bg1,#3a2818),var(--bg2,#1a0f07));border:2px solid var(--bd2,#c9963e);box-shadow:0 .5rem 1.4rem rgba(0,0,0,.65),0 0 1rem rgba(var(--glow,255,200,90),.25)}
+body.sf68 .q71{border-image:var(--sfBox) 30 / 7px / 2px round;border-radius:4px;background-clip:padding-box}
+.q71.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.q71.r2{box-shadow:0 .5rem 1.4rem rgba(0,0,0,.65),0 0 1.4rem rgba(154,107,255,.55)}
+.q71H{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;margin:0 .15rem .3rem;font-size:.86rem}
+.q71H .small{opacity:.6;font-size:.62rem;white-space:nowrap}
+.q71G{display:flex;flex-wrap:wrap;gap:.3rem;justify-content:center;max-height:38vh;overflow-y:auto}
+.q71G .loot{animation:none!important;opacity:1!important;transform:none!important;flex:0 1 6.4rem;min-width:0;padding:.25rem .2rem;font-size:.7rem;gap:0}
+.q71G .loot b{font-size:.74rem;line-height:1.1;overflow-wrap:anywhere}
+.q71G .loot .small{font-size:.58rem;line-height:1.1}
+.q71G .loot canvas{width:44px!important;height:44px!important}
+.q71G .loot .lic{font-size:1.3rem;line-height:1.2}
+.q71G .loot .btn.mini{padding:.12rem .4rem;font-size:.6rem;margin-top:.15rem}
+.q71G .loot img.dimg{width:44px;height:auto}
+@keyframes q71Pop{0%{transform:scale(1)}30%{transform:scale(1.05) rotate(-1deg)}60%{transform:scale(.98) rotate(1deg)}100%{transform:scale(1)}}
+.chestCard.q71Pop{animation:q71Pop .35s ease-out}
+
+/* ---------- Ränder & Flächen folgen dem Menü-Stil ---------- */
+/* Eck-Beschläge: ohne eigene Seltenheitsfarbe in der Stil-Farbe statt immer Gold */
+body.themed :is(.mine,.rSec,.pity,.gmLuck,.amPanel,.swCard,.runeCard,.dailyInfo)::after{--fc:color-mix(in srgb,var(--rc,var(--rr,var(--bd2,#d8a24a))) 70%,#fff3cf)}
+body.themed :is(.ocard,.chestCard,.premCard,.soCard,.armHero,.bxHero,.mgHero,.card,.petCard)::after{--fc:color-mix(in srgb,var(--rc,var(--pc,var(--bd2,#d8a24a))) 70%,#fff3cf)}
+/* Text nicht unter die Eck-Beschläge schieben */
+body.themed :is(.pity,.gmLuck,.dailyInfo){padding:.4rem 1rem .45rem}
+/* Glücksfunke: Rahmen in Stil-Farbe statt fest Gold */
+body.themed .pity{border-color:var(--bd2);background:linear-gradient(90deg,color-mix(in srgb,var(--bg1) 85%,transparent),color-mix(in srgb,var(--bg2) 85%,transparent))}
+/* Karten: Grund in den Stil-Farben statt immer Holzbraun */
+body.themed .ocard{background:linear-gradient(var(--bg1),var(--bg2))}
+body.themed .ocard.r4{background:linear-gradient(160deg,rgba(100,16,28,.5),rgba(24,8,12,.6)),var(--bg2)}
+body.themed .ocard.r2{background:linear-gradient(160deg,rgba(40,28,100,.45),rgba(12,10,30,.6)),var(--bg2)}
+body.themed .chestCard{background:radial-gradient(circle at 50% 35%,var(--rt),rgba(0,0,0,0) 75%),linear-gradient(var(--bg1),var(--bg2))}
+body.themed.th-halle .ocard{background-color:transparent}

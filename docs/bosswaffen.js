@@ -205,7 +205,7 @@ UI.set = g => {
     box.innerHTML = `<div class="setHead">{set} Set „${B.setName}“ ${on && it.uid === save.equip ? '<span class="setOn">AKTIV</span>' : ''}</div>
       <div class="setRow"><canvas class="ocv" width="64" height="64" data-o="${o.id}"></canvas><span>{blade} <b>${WTYPES[it.type].name}</b><br>+ {helmet} <b>${o.name}</b>${own ? '' : ' <span class="small">(noch nicht im Besitz)</span>'}</span></div>
       <div class="setTxt">Bonus: ${setBonusTxt(B.rar)}</div>
-      <div class="small">${B.ritual ? 'Ritual-Waffe aus der Blutkammer · Blutpakt: Treffer heilen 2 % Leben · Blutrausch: jeder Kill +4 % Schaden (bis 10×)' : `Boss-Waffe von ${bwBossName(B.ref)} · langsamer Angriff, dafür riesiger Schaden`}</div>
+      <div class="small">${B.alien ? 'Alien-Waffe aus dem Pyramidenschiff · Traktorstrahl bei jedem Treffer · Antigrav: verlangsamt · Sternenstrahl: alle paar Treffer schlägt das Mutterschiff mit Schockwelle ein' : B.ritual ? 'Ritual-Waffe aus der Blutkammer · Blutpakt: Treffer heilen 2 % Leben · Blutrausch: jeder Kill +4 % Schaden (bis 10×)' : `Boss-Waffe von ${bwBossName(B.ref)} · langsamer Angriff, dafür riesiger Schaden`}</div>
       ${own && !on ? `<button class="btn green mini" id="setWear">{helmet} ${o.name} anziehen</button>` : ''}`;
     const wd = $('pageBody').querySelector('.statgrid'); if (wd) wd.after(box); else $('pageBody').appendChild(box);
     paintCanvases(box, true);
@@ -228,14 +228,14 @@ UI.set = g => {
 }
 /* Sets-Übersicht */
 function openSets() {
-  const rows = BW_KEYS.concat(typeof RIT_KEYS !== 'undefined' ? RIT_KEYS : []).map(k => {
+  const rows = BW_KEYS.concat(typeof RIT_KEYS !== 'undefined' ? RIT_KEYS : [], typeof ALN_KEYS !== 'undefined' ? ALN_KEYS : []).map(k => {
     const B = BW[k], o = OUTFIT[B.outfit], haveW = save.inv.some(i => i.type === k), haveO = save.outfits.includes(B.outfit), on = activeSet() === B;
-    const sh = (save.bshards || {})[k] || 0, need = B.ritual ? 0 : bwNeed(B.ref);
+    const sh = (save.bshards || {})[k] || 0, need = B.ritual || B.alien ? 0 : bwNeed(B.ref);
     return `<div class="setLine${on ? ' on' : ''}" style="--rc:${RARITY[B.rar].col}">
       <div class="setPair">${weaponCanvas({ type: k, rar: B.rar }, 52)}<b>+</b><canvas class="ocv" width="52" height="52" data-o="${o.id}"></canvas></div>
       <div class="setInfo"><b style="color:${RARITY[B.rar].col}">${B.setName}</b>${on ? ' <span class="setOn">AKTIV</span>' : ''}<br>
         <span class="small">${haveW ? '{check}' : '{lock}'} ${WTYPES[k].name} · ${haveO ? '{check}' : '{lock}'} ${o.name}</span><br>
-        <span class="setTxt">${setBonusTxt(B.rar)}</span><br><span class="small">${B.ritual ? 'Fundort: Blutkammer hinter dem Pentagramm' : `Boss: ${bwBossName(B.ref)} · {bshard} ${Math.min(sh, need)}/${need}`}</span></div></div>`;
+        <span class="setTxt">${setBonusTxt(B.rar)}</span><br><span class="small">${B.alien ? 'Fundort: Pyramidenschiff (Kornkreis in Kapitel 2)' : B.ritual ? 'Fundort: Blutkammer hinter dem Pentagramm' : `Boss: ${bwBossName(B.ref)} · {bshard} ${Math.min(sh, need)}/${need}`}</span></div></div>`;
   }).join('');
   showPanel('{set} Sets: Waffe + Outfit', `<div class="hint">Trägst du eine <b>Boss-Waffe</b> zusammen mit dem passenden <b>Outfit</b>, bekommst du einen Set-Bonus. Boss-Waffen lassen Bosse selten fallen – oder du sammelst <b>Boss-Splitter</b> {bshard} und schmiedest sie in der <b>Schmiede</b>.</div>${rows}`,
     [{ label: '{forge} Zur Schmiede', cls: 'gold', fn: () => { hidePanel(); openForge(); } }, { label: 'Schließen', fn: hidePanel }]);

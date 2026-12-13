@@ -27,7 +27,7 @@ function pfEquipSet(k) {
   openSets = function () {
     const r = _os.apply(this, arguments);
     try {
-      const keys = BW_KEYS.concat(typeof RIT_KEYS !== 'undefined' ? RIT_KEYS : []);
+      const keys = BW_KEYS.concat(typeof RIT_KEYS !== 'undefined' ? RIT_KEYS : [], typeof ALN_KEYS !== 'undefined' ? ALN_KEYS : []);
       $('panelBody').querySelectorAll('.setLine').forEach((row, i) => {
         const k = keys[i], B = k && BW[k]; if (!B) return;
         const on = activeSet() === B, ready = pfSetReady(k), info = row.querySelector('.setInfo');

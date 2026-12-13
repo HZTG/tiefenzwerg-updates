@@ -1,14 +1,19 @@
 {
-  "versionCode": 80,
-  "versionName": "7.0",
+  "versionCode": 81,
+  "versionName": "7.1",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5507889,
+  "size": 5539945,
   "date": "2026-12-13",
   "notes": [
-    "Magnus-Sieg: Er wird zurück in die Bong gesogen, die Bong prallt quer durch die Map gegen die Wände und zerspringt in Scherben",
-    "Bugfix: Magnus ließ sich manchmal mit einem Treffer besiegen – seine Lebenspunkte wachsen jetzt mit deiner Stärke im Lauf, einzelne Riesentreffer sind gedeckelt",
-    "Bugfix: Qualm-Aura sah mit Custom-Skins (Atze/Svea) kaputt aus – jetzt ein weicher Bodennebel um die Füße",
-    "Die Gemälde in Magnus' Arena sind dezenter in den Boden eingearbeitet"
+    "Neues Geheimlevel in Kapitel 2: Kornkreis mit Pyramide – Aliens entführen dich ins Pyramidenschiff! Besiege Graulinge, Spähsonden und Sternpharao Zeth'ka, um zurückzukehren",
+    "3 Alien-Waffen (Plasmaklinge, Zepter des Sternpharaos, Mini-Untertasse) mit großer Traktorstrahl- und Mutterschiff-Animation",
+    "Neue Rüstung Sternwanderer (Glaskuppel-Helm, Mini-UFO) als Set mit den Alien-Waffen",
+    "Menüs: Stil von 7.0 bleibt, Seitenwechsel deutlich schneller, keine Ruckler mehr",
+    "Ränder passend zu jedem Stil (Walhall, Helnebel, Sternenbrücke, Zwergenstahl, Levelfarben), Schrift passt auch auf kleinen Handys",
+    "Truhen schnell hintereinander öffnen: Beute erscheint oben als Leiste statt im Weg",
+    "Rüstung ist jetzt optional – Standard ohne Rüstung, in der Schmiede wählbar",
+    "Magnus: kein NaN-Schaden mehr, wenn man in ihm steht",
+    "Intro: Bong-Kopf richtig platziert, der Handlanger zündet an und zieht richtig"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
