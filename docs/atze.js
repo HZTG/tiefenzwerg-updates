@@ -7,7 +7,7 @@ const TT = { name: 'Tiefton-Atze', rar: 4, desc: 'Persönlicher Skin – Bassist
 const TT_OPTS = [
   ['hair', 'Frisur', ['Vokuhila', 'Kurz & zerzaust']],
   ['hc', 'Haarfarbe', ['Platinblond', 'Honigblond', 'Dunkelblond', 'Braun', 'Kupferrot', 'Schwarz', 'Pink', 'Türkis', 'Lila', 'Regenbogen']],
-  ['hat', 'Kopf', ['Nichts', 'Pelzmütze mit Schwanz', 'Häkel-Barett', 'Kopfhörer']],
+  ['hat', 'Kopf', ['Nichts', 'Pelzmütze mit Schwanz', 'Häkel-Barett', 'Kopfhörer', 'Strickmütze mit Bommel', 'Fischerhut', 'Cap rückwärts']], // 7.3: +3
   ['top', 'Oberteil', ['Wirbel-Fleece', 'Schwarzer Hoodie', 'Trikot', 'Lederjacke', 'Hawaiihemd', 'Strickpulli']],
   ['gl', 'Brille', ['Runde Goldbrille', 'Keine']],
   ['beard', 'Bart', ['Schnurrbart + Bärtchen', 'Nur Schnurrbart', 'Schnurrbart + Stoppeln']],
@@ -322,7 +322,7 @@ function drawAtze(g, x, y, face, sc, st, V) {
     g.moveTo(rx + nx * w, ry + ny * w); g.quadraticCurveTo(mx + nx * w * 0.85, my + ny * w * 0.85, tx, ty); g.quadraticCurveTo(mx - nx * w * 0.85, my - ny * w * 0.85, rx - nx * w, ry - ny * w); g.closePath(); };
   const wind = (i, a) => (Math.sin(t * 2.1 + i * 1.7) * 1.15 + Math.sin(t * 3.4 + i * 0.9) * 0.55) * a + (mv ? walk * 0.8 * a : 0) + (jam ? (ttKick(t - 0.12 - i * 0.012) * 2.4 - 0.6) * a : 0);
   {
-    const under = V.hat === 2, parts = [], hl = [];
+    const under = V.hat === 2 || V.hat >= 4, parts = [], hl = [];
     parts.push(() => { g.moveTo(-8.6, -11); g.bezierCurveTo(-10, -19, -5, -24.8, 1.2, -24.6); g.bezierCurveTo(7.4, -24.4, 10.8, -20.4, 10.2, -15.4); g.quadraticCurveTo(6.4, -18.4, 0.6, -18.2); g.quadraticCurveTo(-4.6, -18, -6.6, -14.4); g.quadraticCurveTo(-7.4, -12.6, -7.6, -10.4); g.closePath(); });
     // [Wurzel x,y, Spitze x,y, Breite, Biegung x,y, Windstärke]
     const spikes = [[-3.4, -22.6, -9, -27, 2.3, -1.2, -0.8, 1], [-0.4, -23.8, -2.6, -29, 2.3, -1, -0.4, 1.1], [2.8, -23.8, 4.4, -29.2, 2.2, 0.9, -0.6, 1.1], [5.8, -22.6, 9.6, -26.4, 2.1, 1, -0.6, 1], [-6.4, -20.2, -11.8, -21.6, 2, -0.6, -1, 0.9], [-8, -16, -11.6, -13, 1.7, -1, 0, 0.7]];
@@ -381,6 +381,34 @@ function drawAtze(g, x, y, face, sc, st, V) {
     g.beginPath(); g.ellipse(10.4, -13, 1.5, 4, 0, 0, TAU); g.lineWidth = 1; fs(g, '#1c2034', OL);
     g.beginPath(); g.ellipse(-6.4, -12, 3.8, 5, -0.1, 0, TAU); g.lineWidth = 1.2; fs(g, lin(-9, -16, -4, -7, '#3a3e58', '#141826'), OL);
     g.beginPath(); g.ellipse(-7, -12, 2, 3.2, -0.1, 0, TAU); g.fillStyle = 'rgba(255,255,255,.12)'; g.fill(); g.lineWidth = 1.3;
+  } else if (V.hat === 4) { // 7.3: Strickmütze mit Bommel
+    const dome = () => { g.beginPath(); g.moveTo(-9.8, -18.6); g.bezierCurveTo(-10.4, -33, 11.6, -33.4, 11, -18.6); g.closePath(); };
+    dome(); g.lineWidth = 1.3; fs(g, lin(-8, -32, 8, -18, '#3a7a58', '#1f4a34'), OL);
+    g.save(); dome(); g.clip(); g.strokeStyle = 'rgba(0,0,0,.22)'; g.lineWidth = 0.5; for (let i = 0; i < 10; i++) ln(g, -9 + i * 2.2, -31, -9.4 + i * 2.25, -18.6);
+    g.fillStyle = '#f2e6c8'; g.fillRect(-12, -26.4, 24, 1.8); g.fillStyle = 'rgba(255,255,255,.16)'; ell(g, -3, -28.6, 4, 1.6); g.restore();
+    rr(g, -10.6, -21, 22.6, 4.8, 2); g.lineWidth = 1.2; fs(g, lin(0, -21, 0, -16, '#2f6a4a', '#1a3a2a'), OL);
+    g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 0.5; for (let i = 0; i < 12; i++) ln(g, -9.4 + i * 1.9, -20.4, -9.4 + i * 1.9, -16.8);
+    const bx = 0.6 + Math.sin(t * 3) * 0.8, by = -32.6 + Math.abs(Math.sin(t * 6)) * -0.4;
+    g.beginPath(); g.arc(bx, by, 3.6, 0, TAU); g.lineWidth = 1.1; fs(g, '#f2e6c8', OL);
+    g.strokeStyle = 'rgba(160,140,100,.7)'; g.lineWidth = 0.45; for (let i = 0; i < 8; i++) { const a = i * TAU / 8; ln(g, bx + Math.cos(a) * 1.2, by + Math.sin(a) * 1.2, bx + Math.cos(a) * 3.2, by + Math.sin(a) * 3.2); }
+    g.lineWidth = 1.3;
+  } else if (V.hat === 5) { // 7.3: Fischerhut
+    g.beginPath(); g.moveTo(-8.6, -19.4); g.quadraticCurveTo(-8.4, -28.8, 0.8, -29.2); g.quadraticCurveTo(9.8, -28.8, 10.2, -19.4); g.closePath(); g.lineWidth = 1.3; fs(g, lin(0, -29, 0, -19, '#e8dcb8', '#c8b88e'), OL);
+    g.strokeStyle = 'rgba(120,100,60,.45)'; g.lineWidth = 0.45; g.beginPath(); g.moveTo(-5, -26); g.quadraticCurveTo(0.8, -28, 6.6, -26); g.stroke();
+    rr(g, -8.8, -22.2, 19.2, 2.8, 1); g.lineWidth = 1; fs(g, '#2a2e44', OL);
+    g.beginPath(); g.moveTo(-14.6, -16.4); g.quadraticCurveTo(-12, -20.4, -8.8, -19.6); g.lineTo(10.4, -19.6); g.quadraticCurveTo(14, -20.4, 16.2, -16.4); g.quadraticCurveTo(0.8, -18.6, -14.6, -16.4); g.closePath(); g.lineWidth = 1.2; fs(g, lin(0, -20, 0, -16, '#d8caa0', '#a8966a'), OL);
+    g.strokeStyle = 'rgba(80,60,30,.5)'; g.lineWidth = 0.4; g.setLineDash([0.7, 0.7]); g.beginPath(); g.moveTo(-13, -17.2); g.quadraticCurveTo(0.8, -19.2, 14.6, -17.2); g.stroke(); g.setLineDash([]);
+    g.fillStyle = 'rgba(255,255,255,.2)'; ell(g, -3, -26.4, 3.6, 1.4); g.lineWidth = 1.3;
+  } else if (V.hat === 6) { // 7.3: Cap rückwärts
+    g.beginPath(); g.moveTo(-9.4, -18.4); g.bezierCurveTo(-10, -31.4, 11.2, -31.6, 10.8, -18.4); g.closePath(); g.lineWidth = 1.3; fs(g, lin(-8, -30, 8, -18, '#d23a2a', '#8a1a14'), OL);
+    g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(0.8, -29.6); g.lineTo(0.8, -18.6); g.moveTo(-4.6, -28); g.quadraticCurveTo(-5.4, -23, -4.8, -18.6); g.moveTo(6.2, -28); g.quadraticCurveTo(7, -23, 6.4, -18.6); g.stroke();
+    g.beginPath(); g.arc(0.8, -29.4, 1.1, 0, TAU); g.lineWidth = 0.8; fs(g, '#8a1a14', OL);
+    // Schirm nach hinten
+    g.beginPath(); g.moveTo(-9, -20.6); g.quadraticCurveTo(-14.6, -21.6, -16.2, -18.4); g.quadraticCurveTo(-13, -17.6, -9.2, -18.2); g.closePath(); g.lineWidth = 1.1; fs(g, '#18181a', OL);
+    // Verschluss-Öffnung vorn mit Haaren
+    g.beginPath(); g.ellipse(2.4, -20.4, 3.6, 1.8, 0, Math.PI, TAU); g.fillStyle = HM; g.fill(); g.lineWidth = 0.7; g.strokeStyle = OL; g.stroke();
+    g.fillStyle = '#f2f2f2'; g.fillRect(-1.2, -19.6, 7.2, 1.1); g.strokeStyle = OL; g.lineWidth = 0.4; g.strokeRect(-1.2, -19.6, 7.2, 1.1);
+    g.fillStyle = 'rgba(255,255,255,.2)'; ell(g, -3.4, -27, 3.4, 1.4); g.lineWidth = 1.3;
   }
   g.restore(); // Kopf
 

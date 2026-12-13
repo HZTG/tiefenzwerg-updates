@@ -1,13 +1,15 @@
 {
-  "versionCode": 86,
-  "versionName": "7.2",
+  "versionCode": 87,
+  "versionName": "7.3",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5596695,
+  "size": 5663596,
   "date": "2026-12-13",
   "notes": [
-    "Neues Minispiel: Hermes’ Botenlauf – Jump & Run mit 12 Leveln in 3 Welten, Bossen, Power-ups & Schriftrollen",
-    "Belohnungen: Juwelen, Truhen, Runen, Gold, Glücksmünzen + Flügelhut, Botentasche, Federwirbel & Begleiter Botentaube",
-    "Minispiele & Bosse: Auswahl oben im Menü deutlich sichtbar (Knöpfe im Lager wieder entfernt)"
+    "Botenlauf: 2 neue Welten (Poseidons Küste, Götterschmiede), 2 neue Bosse, neue Gegner, Story um den Bündnisbrief, Belohnungs-Pfad, Medaillen & Parkour-Vorschau",
+    "Begleiter haben jetzt eigene Fähigkeiten im Kampf",
+    "Neuer Automat: Thors Donnerwalzen mit Outfits, Waffen und Kosmetik",
+    "Rangliste: Liste aller Zwerge mit Suche + Erinnerung zum Eintragen",
+    "Papierschwert schlägt und wirft Papierflieger, Farbspritzer als echte Kleckse, Götterbaum-Icon, 3 neue Atze-Hüte, Pentagramm-Fehler behoben"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",

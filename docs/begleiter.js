@@ -159,7 +159,7 @@ setInterval(() => { if (state === 'menu' && (curTab === 'wardrobe' || curTab ===
     gOut.className = 'wGroup'; gSkin.className = 'wGroup'; gPet.className = 'wGroup';
     for (const k of kids) (k === cosSec ? gSkin : gOut).appendChild(k);
     const nPet = PET_ORDER.filter(petOwned).length;
-    gPet.innerHTML = rich(`<div class="hint center">Begleiter laufen oder fliegen im Kampf hinter dir her und stehen im Lager neben dir. Du kannst einen Begleiter zusätzlich zu Outfit und Skin mitnehmen – nur fürs Aussehen.</div>
+    gPet.innerHTML = rich(`<div class="hint center">Begleiter laufen oder fliegen im Kampf hinter dir her und stehen im Lager neben dir. Du kannst einen Begleiter zusätzlich zu Outfit und Skin mitnehmen – jeder Begleiter hat eine eigene Fähigkeit, die dich im Kampf stärkt.</div>
       <div class="petHave">{star} ${nPet} / ${PET_ORDER.length} Begleiter gesammelt</div>
       <div class="ogrid petGrid">${PET_ORDER.map(petCard).join('')}${'<div class="ocard petCard petSoon"><b class="petQ">?</b><span class="small">Neuer Begleiter – bald</span></div>'.repeat(PET_SOON)}</div>`);
     const nSkin = cos ? cos.querySelectorAll('.cosCard:not(.miss)').length : 0;

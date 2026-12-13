@@ -32,7 +32,7 @@ const hmKey = (w, l) => w + '-' + l;
 function hmDone(w, l) { const L = hmSave().lv[hmKey(w, l)]; return !!(L && L.done); }
 function hmUnlocked(w, l) { if (w === 0 && l === 0) return true; if (l > 0) return hmDone(w, l - 1); return hmDone(w - 1, 3); }
 function hmStars(w, l) { const L = hmSave().lv[hmKey(w, l)]; return L && L.s ? L.s.filter(Boolean).length : 0; }
-function hmAllStars() { let n = 0; for (let w = 0; w < 3; w++) for (let l = 0; l < 4; l++) n += hmStars(w, l); return n; }
+function hmAllStars() { let n = 0; for (let w = 0; w < HM_WORLDS.length; w++) for (let l = 0; l < 4; l++) n += hmStars(w, l); return n; }
 
 /* ---------- Level-Bausteine (von unten ausgerichtet) ----------
    # Boden  = Ziegel (zerbrechlich)  ? Münzblock  ! Power-Block  W Flügel-Block  * Nektar-Block
@@ -80,7 +80,7 @@ function hmBuild(w, l) {
   // mindestens 3 Bausteine mit Schriftrolle, gut verteilt
   for (const at of [1, Math.floor(n / 2), n - 2]) if (!picks.slice(Math.max(0, at - 1), at + 2).some(k => sChunks.includes(k))) picks[at] = sChunks[Math.floor(rng() * sChunks.length)];
   picks.forEach((k, i) => { seq.push(k); if (i === Math.floor(n / 2)) seq.push('check'); });
-  seq.push(l === 3 ? 'arena' : 'goal');
+  seq.push(l === 3 ? (HM_CH['arena' + w] ? 'arena' + w : 'arena') : 'goal');
   const rows = []; for (let r = 0; r < HM_ROWS; r++) rows.push([]);
   for (const k of seq) {
     const C = HM_CH[k], wdt = C[0].length, off = HM_ROWS - C.length;
@@ -291,11 +291,12 @@ function hmOpen(w, l) {
   const fit = () => { const s = Math.min(innerWidth / HM_VW, innerHeight / HM_VH); HM.cv.style.width = HM_VW * s + 'px'; HM.cv.style.height = HM_VH * s + 'px'; };
   fit(); HM.fit = fit; addEventListener('resize', fit);
   HM.keys = {}; HM.ptrs = new Map();
-  HM.kd = e => { const k = e.key; if (k === 'ArrowLeft' || k === 'a') HM.keys.l = 1; if (k === 'ArrowRight' || k === 'd') HM.keys.r = 1; if (k === ' ' || k === 'ArrowUp' || k === 'w') { if (!HM.keys.j) HM.jPress = true; HM.keys.j = 1; } if (k === 'x' || k === 'f') HM.bPress = true; if (k === 'Escape' || k === 'p') hmPause(); };
+  HM.kd = e => { const k = e.key; if (HM.S && HM.S.phase === 'story') { if (k === ' ' || k === 'Enter') hmStoryTap(HM.S); return; } if (k === 'ArrowLeft' || k === 'a') HM.keys.l = 1; if (k === 'ArrowRight' || k === 'd') HM.keys.r = 1; if (k === ' ' || k === 'ArrowUp' || k === 'w') { if (!HM.keys.j) HM.jPress = true; HM.keys.j = 1; } if (k === 'x' || k === 'f') HM.bPress = true; if (k === 'Escape' || k === 'p') hmPause(); };
   HM.ku = e => { const k = e.key; if (k === 'ArrowLeft' || k === 'a') HM.keys.l = 0; if (k === 'ArrowRight' || k === 'd') HM.keys.r = 0; if (k === ' ' || k === 'ArrowUp' || k === 'w') HM.keys.j = 0; };
   addEventListener('keydown', HM.kd); addEventListener('keyup', HM.ku);
   const pt = e => { const r = HM.cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * HM_VW, y: (e.clientY - r.top) / r.height * HM_VH }; };
   HM.cv.addEventListener('pointerdown', e => { e.preventDefault(); const q = pt(e); const S = HM.S; if (!S) return;
+    if (S.phase === 'story') { hmStoryTap(S); return; }
     if (q.y < 80 && q.x > HM_VW - 80) { hmPause(); return; }
     if (S.paused) { if (q.y > 380 && q.y < 450 && Math.abs(q.x - HM_VW / 2) < 150) { hmQuit(); return; } S.paused = false; return; }
     if (S.phase === 'intro') { S.phase = 'play'; return; }
@@ -436,8 +437,8 @@ function hmUpdate(dt) {
     const B = hmEntBox(e); if (!B) continue;
     const cx = p.x, cy = p.y - p.h / 2, d = Math.hypot(B.x - cx, B.y - cy);
     if (d < B.r + 15) {
-      if (p.nectar > 0 && e.k !== 'lavab') { hmKill(S, e, 'bolt'); continue; }
-      const stompable = e.k === 'walk' || e.k === 'bird' || e.k === 'ghost';
+      if (p.nectar > 0 && e.k !== 'lavab' && !e.inv) { hmKill(S, e, 'bolt'); continue; }
+      const stompable = e.k === 'walk' || e.k === 'bird' || e.k === 'ghost' || e.stomp;
       if (stompable && p.vy > 0 && p.y - 10 < B.y) { hmKill(S, e, 'stomp'); p.vy = -HM_JV * (hmIn('j') ? 0.85 : 0.6); p.jumps = 1; continue; }
       hmHurt(S);
     }
@@ -448,13 +449,20 @@ function hmUpdate(dt) {
     b.t += dt; b.vy += 1500 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
     const c = Math.floor(b.x / HM_T), r = Math.floor(b.y / HM_T);
     if (hmSolid(hmTile(L, c, r))) { if (b.vy > 0 && hmSolid(hmTile(L, c, Math.floor((b.y - b.vy * dt) / HM_T))) === false) { b.y = r * HM_T - 1; b.vy = -380; } else b.t = 9; }
-    for (const e of L.ents) { if (e.dead) continue; const B = hmEntBox(e); if (B && Math.hypot(B.x - b.x, B.y - b.y) < B.r + 8) { if (e.k !== 'lavab') hmKill(S, e, 'bolt'); b.t = 9; break; } }
+    for (const e of L.ents) { if (e.dead) continue; const B = hmEntBox(e); if (B && Math.hypot(B.x - b.x, B.y - b.y) < B.r + 8) { if (e.k !== 'lavab' && !e.inv) hmKill(S, e, 'bolt'); b.t = 9; break; } }
     if (L.boss && !L.boss.dead && Math.abs(b.x - L.boss.x) < 40 && Math.abs(b.y - (L.boss.y - 36)) < 40) { hmBossHit(S, 0.34); b.t = 9; }
   }
   S.bolts = S.bolts.filter(b => b.t < 1.6 && b.x > S.cam - 40 && b.x < S.cam + HM_VWW + 40);
   // Power-ups
   for (const q of S.pows) {
-    q.t += dt; if (q.rise > 0) { const d = Math.min(q.rise, 60 * dt); q.rise -= d; q.y -= d; continue; }
+    q.t += dt; if (q.rise > 0) { const d = Math.min(q.rise, 60 * dt); q.rise -= d; q.y -= d; if (q.rise <= 0) { q.vx = (p.x < q.x ? -1 : 1) * 95; q.vy = -260; } continue; }
+    // nach dem Aufsteigen: rutscht/hüpft vom Block herunter zum Spieler (immer erreichbar)
+    q.vy = Math.min((q.vy || 0) + HM_G * 0.8 * dt, 700); q.x += q.vx * dt;
+    { const c = Math.floor((q.x + Math.sign(q.vx) * 12) / HM_T), r = Math.floor((q.y) / HM_T); if (hmSolid(hmTile(L, c, r))) q.vx = -q.vx; }
+    q.y += q.vy * dt;
+    { const c = Math.floor(q.x / HM_T), r = Math.floor((q.y + 12) / HM_T), ch = hmTile(L, c, r);
+      if (q.vy > 0 && (hmSolid(ch) || ch === '-')) { q.y = r * HM_T - 12; q.vy = q.k === 'nectar' ? -520 : 0; q.vx = (p.x < q.x ? -1 : 1) * 80; } /* am Boden: zum Spieler rutschen */ }
+    if (q.y > HM_ROWS * HM_T + 40) { q.got = true; continue; }
     if (Math.abs(q.x - p.x) < 24 && Math.abs(q.y - (p.y - 20)) < 32) {
       q.got = true; sfx('hmpow'); S.shake = 0.2;
       if (q.k === 'laurel') { p.laurel = true; hmText(S, q.x, q.y - 20, 'Lorbeerkranz!', '#8aff8a', true); }
@@ -529,7 +537,7 @@ function hmWin(S) {
   prev.done = 1; prev.s = [0, 1, 2].map(i => prev.s[i] || S.got[i]); prev.best = prev.best ? Math.min(prev.best, S.time) : S.time; H.lv[key] = prev;
   H.runs++; H.coins += S.coins; H.kills += S.kills; if (S.l === 3) H.bossW++;
   // Welt-Belohnungen (Kosmetik) und Begleiter
-  const WR = ['hm_fluegelhut', 'hm_botentasche', 'hm_federwirbel'];
+  const WR = ['hm_fluegelhut', 'hm_botentasche', 'hm_federwirbel', 'hm_muschelkrone', 'hm_elsternfluegel'];
   if (S.l === 3 && !save.cosm.includes(WR[S.w])) { save.cosm.push(WR[S.w]); rw.cosm.push(WR[S.w]); }
   if (hmAllStars() >= 36 && !save.pets.includes('botentaube')) { save.pets.push('botentaube'); rw.pet = 'botentaube'; }
   save.gold += rw.gold; save.gems += rw.gems; save.runes += rw.runes; save.slotCoins = (save.slotCoins || 0) + rw.tok; if (rw.chest >= 0) save.pending.push(rw.chest);
@@ -540,7 +548,7 @@ function hmWin(S) {
 }
 function hmCard(S) {
   if (!HM.on || HM.S !== S) return;
-  const rw = S.rw, next = S.l < 3 ? [S.w, S.l + 1] : S.w < 2 ? [S.w + 1, 0] : null;
+  const rw = S.rw, next = S.l < 3 ? [S.w, S.l + 1] : S.w < HM_WORLDS.length - 1 ? [S.w + 1, 0] : null;
   const KN = { hm_fluegelhut: 'Flügelhut (Kopf)', hm_botentasche: 'Botentasche (Rücken)', hm_federwirbel: 'Federwirbel (Aura)' };
   const chips = [`{gold} +${fmt(rw.gold)}`, rw.gems ? `{gem} +${rw.gems}` : '', rw.runes ? `{rune} +${rw.runes}` : '', rw.tok ? `{lcoin} +${rw.tok}` : '', rw.chest >= 0 ? `{chest} Truhe` : ''].filter(Boolean).map(c => `<span class="chip">${c}</span>`).join('');
   const card = $('hmCard');

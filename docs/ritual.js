@@ -453,8 +453,7 @@ for (const [k, base, name, desc, tint, fx] of RIT_DEF) {
     g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= 0.55; g.drawImage(glowSpr(B.tint), -26, -26, 52, 52); g.restore();
     const bw = BW[type]; delete BW[type];
     try { _dws(g, type, metal, elemCol); } finally { BW[type] = bw; }
-    g.save(); g.translate(-11, 11); g.strokeStyle = OL; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 5.2, 0, TAU); g.stroke(); g.fillStyle = '#3a0610'; g.fill();
-    g.strokeStyle = '#ff3a50'; g.lineWidth = 1.1; g.beginPath(); for (const i of RIT_ORDER) { const [x, y] = ritPts(0, 0, 4.3)[i]; g.lineTo(x, y); } g.stroke(); g.restore();
+    // (7.3: frei schwebendes Pentagramm-Siegel entfernt – es hing neben der Klinge in der Luft)
   };
 }
 
