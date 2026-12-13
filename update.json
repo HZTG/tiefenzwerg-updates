@@ -1,15 +1,11 @@
 {
-  "versionCode": 88,
-  "versionName": "7.4",
+  "versionCode": 89,
+  "versionName": "7.4.1",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 6959511,
+  "size": 6973629,
   "date": "2026-12-13",
   "notes": [
-    "Neues App-Icon: Yggdrasil mit Nordlicht, Zwerg und Ratatöskr",
-    "Ratatöskr als Maskottchen im Lager – tipp ihn an für Tipps und Klatsch aus Yggdrasil",
-    "Neuer Begleiter Ratatöskr: sammle 10 Goldeicheln in den Minen, Fähigkeit Eichelhagel",
-    "Ratatöskr flitzt manchmal durch die Räume und lässt Goldeicheln fallen",
-    "Ratatöskr kommentiert jeden Lauf auf dem Ergebnis-Bildschirm"
+    "App-Icon jetzt in der eckigen Version"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
