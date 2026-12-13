@@ -59,3 +59,24 @@ body.themed.th-halle .ocard{background-color:transparent}
 .t712Btns{display:flex;gap:.5rem}
 @keyframes t712Blink{50%{opacity:.55}}
 .peOv .t712Loot canvas{position:static!important;inset:auto!important;width:44px!important;height:44px!important}
+/* 7.1.4: Bosse & Minispiele rechts im Lager */
+.rail714{position:absolute;right:.45rem;top:6.4rem;display:flex;flex-direction:column;gap:.45rem;z-index:2}
+.r714{position:relative;display:flex;flex-direction:column;align-items:center;gap:.05rem;width:3.5rem;padding:.26rem 0 .22rem;border-radius:.8rem;border:2px solid;
+  background:linear-gradient(#3a2418,#1d120c);box-shadow:0 3px 0 rgba(0,0,0,.5),0 0 10px rgba(0,0,0,.4);color:#fff}
+.r714:active{transform:translateY(2px)}
+.r714 .ri img.ii{height:1.4rem}
+.r714 small{font-size:.58rem;font-weight:900;white-space:nowrap}
+.r714.boss{border-color:#ff5a48;background:linear-gradient(#5a1c16,#260b08)}
+.r714.boss small{color:#ffb4a8}
+.r714.minis{border-color:#b88cff;background:linear-gradient(#3a2258,#180d28)}
+.r714.minis small{color:#dcc8ff}
+.r714.glow.boss{animation:r714r 1.3s ease-in-out infinite}
+.r714.glow.minis{animation:r714m 1.3s ease-in-out infinite}
+@keyframes r714r{50%{box-shadow:0 3px 0 rgba(0,0,0,.5),0 0 18px 4px rgba(255,90,72,.75);transform:scale(1.06)}}
+@keyframes r714m{50%{box-shadow:0 3px 0 rgba(0,0,0,.5),0 0 18px 4px rgba(184,140,255,.75);transform:scale(1.06)}}
+.navbar .hot714{position:relative}
+.navbar .hot714::before{content:'';position:absolute;inset:2px 3px auto 3px;height:2.1rem;border-radius:.6rem;z-index:-1}
+.navbar .hot-boss::before{background:radial-gradient(rgba(255,90,72,.55),transparent 70%)}
+.navbar .hot-minis::before{background:radial-gradient(rgba(184,140,255,.55),transparent 70%)}
+.navbar .hot-boss{color:#ffb4a8}
+.navbar .hot-minis{color:#dcc8ff}

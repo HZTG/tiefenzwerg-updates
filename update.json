@@ -1,12 +1,11 @@
 {
-  "versionCode": 84,
-  "versionName": "7.1.3",
+  "versionCode": 85,
+  "versionName": "7.1.4",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5567154,
+  "size": 5568682,
   "date": "2026-12-13",
   "notes": [
-    "Max: gleiche Absicherung wie Magnus – kein Riesentreffer räumt ihn auf einen Schlag ab",
-    "Tagesboss passt sich jetzt auch starken Zwergen an"
+    "Bosse & Minispiele leichter finden: große Knöpfe rechts im Lager + farbig in der Leiste"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
