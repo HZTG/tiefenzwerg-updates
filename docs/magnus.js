@@ -366,10 +366,15 @@ function qmMag() { return enemies.find(e => e.type === 'qmag' && e.hp > 0); }
 function qmBong() { return { x: W / 2, y: R.y + 178, sc: 0.9 }; }
 function qmBowl() { const b = qmBong(); return { x: b.x + 18 * b.sc - Math.sin(0.75) * 41 * b.sc, y: b.y - 34 * b.sc - Math.cos(0.75) * 41 * b.sc }; }
 function qmMouth() { const b = qmBong(); return { x: b.x, y: b.y - 150 * b.sc }; }
-function qmEasels() { return [{ x: R.x + 98, y: R.y + 330, k: 'pirat' }, { x: R.x + R.w - 98, y: R.y + 330, k: 'auge' }]; }
+function qmEasels() { return [{ x: R.x + 84, y: R.y + 330, k: 'pirat' }, { x: R.x + R.w - 84, y: R.y + 330, k: 'auge' }]; }
 function qmArena() {
   const B = CHAPTERS[0];
   return Object.assign({}, B, { name: 'Magnus’ Qualm-Atelier', short: 'Qualm-Atelier', floor: '#2a1e30', wall: '#120a18', rock: '#4a3a52', accent: '#7dffa0', glow: '#b6ffcc', dark: 'rgba(12,4,20,0.42)', boss: 'Magnus' });
+}
+/* tatsächlicher Schaden pro Sekunde des Spielers (inkl. Lauf-Upgrades & Boss-Bonus) */
+function qmPDps() {
+  const WT = WTYPES[p.wtype] || {};
+  return Math.max(1, p.atk * p.atkSpd * (1 + Math.min(1, p.crit) * ((p.critMul || 2) - 1)) * (WT.count || 1) * (WT.aoe ? 1.25 : 1) * 1.35 * (p.bossMul || 1));
 }
 function qmStart() {
   const S = qmState(); S.fights++; persist();
@@ -405,6 +410,7 @@ function qmStart() {
     floorCanvas = renderFloor();
     p.x = W / 2; p.y = R.y + R.h - 90;
     const e = spawnEnemy('qmag', W / 2, R.y + 330, 1.0);
+    B.dps0 = B.dpsBase = qmPDps(); B.hp = Math.max(B.hp, B.dps0 * 44 * (1 + (B.lvl - 1) * 0.06)); B.hpBase = B.hp;
     e.maxHp = e.hp = B.hp; e.dmg = B.dmg * 0.075; e.ph = 1; e.face = 1; e.anim = 0; e.name = QM.p1; e.t = 99; e.state = 'intro'; e.pose = 'idle';
     e.alpha = 0; e.sleep = true; e.boss = false; B.intro = { t: 0, caps: [], said: {}, high: 0, bolts: [] };
     return r;
@@ -524,7 +530,11 @@ function qmPaintFloor(g) {
   // Kreide-Kreis
   g.save(); g.globalAlpha = 0.22; g.strokeStyle = '#d8ffe0'; g.lineWidth = 2.6; g.setLineDash([12, 8]); g.beginPath(); g.ellipse(W / 2, Y0 + Hd * 0.52, 190, 150, 0, 0, TAU); g.stroke(); g.setLineDash([]); g.restore();
   // die zwei großen Werke, in den Boden gemalt
-  for (const E of qmEasels()) { const img = qmMuralImg(E.k); g.save(); g.translate(E.x, E.y); g.rotate(E.k === 'pirat' ? -0.06 : 0.05); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(-72, -84, 150, 176); g.drawImage(img, -75, -88, 150, 176); g.restore(); }
+  for (const E of qmEasels()) { // dezent: kleiner, verblasst und mit weichen Rändern in den Boden eingearbeitet
+    const img = qmMuralImg(E.k), w = 104, h = 122, c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2; const q = c.getContext('2d');
+    q.drawImage(img, 0, 0, c.width, c.height); q.globalCompositeOperation = 'destination-in';
+    const gr = q.createRadialGradient(w, h, Math.min(w, h) * 0.55, w, h, Math.max(w, h) * 1.05); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = gr; q.fillRect(0, 0, c.width, c.height);
+    g.save(); g.translate(E.x, E.y); g.rotate(E.k === 'pirat' ? -0.06 : 0.05); g.globalAlpha = 0.38; g.drawImage(c, -w / 2, -h / 2, w, h); g.restore(); }
   // Teppich unter der Bong
   const bo = qmBong(); g.save(); g.translate(bo.x, bo.y); g.fillStyle = '#3a1a2e'; g.beginPath(); g.ellipse(0, 0, 96, 32, 0, 0, TAU); g.fill();
   for (let i = 0; i < 3; i++) { g.strokeStyle = ['#ffd23a', '#ff4fd8', '#7dffa0'][i]; g.lineWidth = 2 - i * 0.4; g.beginPath(); g.ellipse(0, 0, 88 - i * 8, 28 - i * 3, 0, 0, TAU); g.stroke(); }
@@ -775,6 +785,7 @@ AI.qmauge = function (e, dt, sm) {
     if (B && e && e.type === 'qmag') {
       if (e.state === 'intro' || e.state === 'transform' || e.state === 'cut') { if (Math.random() < 0.08) addText(e.x, e.y - 100, 'IMMUN', '#cfd6dc', false); return; }
       if (e.vuln > 0) { d *= 1.6; if (Math.random() < 0.12) addText(e.x + rand(-20, 20), e.y - 90, '×1,6!', '#ffd23a', false); }
+      d = Math.min(d, e.maxHp * (e.vuln > 0 ? 0.07 : 0.045)); // kein Riesentreffer räumt eine ganze Phase ab
       const before = e.hp; let r;
       if (e.ph === 1) { const buf = e.maxHp * 20; e.hp += buf; r = _dm(e, d, crit, silent); e.hp -= buf; if (e.hp < e.maxHp * 0.5) e.hp = e.maxHp * 0.5 - 0.01; }
       else r = _dm(e, d, crit, silent);
@@ -789,9 +800,9 @@ AI.qmauge = function (e, dt, sm) {
     const r = _ke(e);
     if (B && e.type === 'qmag') {
       enemies = enemies.filter(o => o.type !== 'qmpirat' && o.type !== 'qmauge');
-      B.corpse = { x: e.x, y: e.y, face: e.face || 1, ph: e.ph, t: 0 };
+      B.corpse = { x: e.x, y: e.y, face: e.face || 1, ph: e.ph, t: 0, said: {}, shards: [], puffs: [], hit: [] };
       B.rings = []; B.clouds = []; hazards = []; ebullets = []; B.zug = null; B.suck = 0; B.wish = null; B.won = true; B.time = roomTime;
-      B.hitFx = 1.3; B.haze = 0; B.high = 0;
+      B.hitFx = 0.7; B.haze = 0; B.high = 0;
       addText(e.x, e.y - 130, 'Hust… zu viel… Kunst…', '#b6ffcc', true);
     }
     return r;
@@ -819,6 +830,8 @@ function qmHazeHit(B, amt) { B.haze = Math.min(1.4, B.haze + amt); B.hitFx = Mat
 function qmTick(dt) {
   const B = qmB(); if (!B) return;
   if (B.intro) { qmIntroEnd(); return; }
+  { const e = qmMag(), cur = qmPDps(); // wird der Zwerg im Lauf stärker, wächst Magnus mit (bis ×3)
+    if (e && B.dps0 && cur > B.dps0 * 1.04) { const k = Math.min(cur, B.dpsBase * 3) / B.dps0; if (k > 1) { e.maxHp *= k; e.hp *= k; B.hp = e.maxHp; } B.dps0 = Math.max(B.dps0, Math.min(cur, B.dpsBase * 3)); } }
   // Rauchwolken
   B.inCloud = false;
   for (let i = B.clouds.length - 1; i >= 0; i--) { const c = B.clouds[i]; c.t += dt; if (c.t > c.life) { B.clouds.splice(i, 1); continue; }
@@ -842,7 +855,7 @@ function qmTick(dt) {
   B.artGlow[0] = Math.max(0, B.artGlow[0] - dt); B.artGlow[1] = Math.max(0, B.artGlow[1] - dt);
   const e = qmMag(); if (!e || (e.state !== 'zug' && e.state !== 'transform')) { B.bub = Math.max(0.15, B.bub - dt * 0.6); B.glow = Math.max(0, B.glow - dt * 2); }
   if (e && e.state === 'transform') e.sleep = e.alpha === 0; else if (e) e.sleep = false;
-  if (B.corpse) B.corpse.t += dt;
+  if (B.corpse) qmWinTick(B, dt);
 }
 /* CSS-Filter: verschwommen, regenbogenbunt, übersättigt */
 let qmFiltS = '';
@@ -913,8 +926,8 @@ function qmDrawLiveFloor(B) {
     g.fillStyle = on ? qmPsy(i) : '#3a3440'; g.beginPath(); g.ellipse(x, y, 2.4, 3.2, 0, 0, TAU); g.fill();
     if (on) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5; g.drawImage(glowSpr(qmPsy(i)), x - 9, y - 9, 18, 18); g.restore(); } }
   // Staffeleien mit Magnus' Kunst
-  qmEasels().forEach((E, i) => { const gl = B.artGlow[i] || 0, pulse = 0.12 + Math.sin(time * 1.5 + i * 2) * 0.05; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = pulse + gl * 0.6; g.drawImage(glowSpr(i ? '#ff9af0' : '#fff2c0'), E.x - 95, E.y - 105, 190, 210); g.restore();
-    if (gl > 0) { g.save(); g.globalAlpha = gl; g.strokeStyle = '#fff8e0'; g.lineWidth = 3; g.setLineDash([8, 6]); g.lineDashOffset = -time * 60; g.strokeRect(E.x - 75, E.y - 88, 150, 176); g.setLineDash([]); g.restore(); } });
+  qmEasels().forEach((E, i) => { const gl = B.artGlow[i] || 0, pulse = 0.03 + Math.sin(time * 1.5 + i * 2) * 0.02; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = pulse + gl * 0.6; g.drawImage(glowSpr(i ? '#ff9af0' : '#fff2c0'), E.x - 70, E.y - 80, 140, 160); g.restore();
+    if (gl > 0) { g.save(); g.globalAlpha = gl; g.strokeStyle = '#fff8e0'; g.lineWidth = 3; g.setLineDash([8, 6]); g.lineDashOffset = -time * 60; g.strokeRect(E.x - 54, E.y - 63, 108, 126); g.setLineDash([]); g.restore(); } });
   // die Riesen-Bong
   const bo = qmBong(), C = B.cut;
   qmDrawBongLive(g, bo, B, C);
@@ -923,12 +936,21 @@ function qmDrawLiveFloor(B) {
   if (e && e.state === 'aim') { const len = 300, w = 54, al = 0.18 + Math.sin(time * 24) * 0.08;
     g.save(); g.translate(e.x, e.y + 10); g.rotate(e.ang); g.fillStyle = `rgba(255,60,70,${al})`; g.fillRect(0, -w / 2, len, w);
     g.strokeStyle = 'rgba(255,90,90,.75)'; g.lineWidth = 2; g.setLineDash([10, 7]); g.lineDashOffset = -time * 90; g.strokeRect(0, -w / 2, len, w); g.setLineDash([]); g.restore(); }
-  if (B.corpse) qmDrawCorpse(B.corpse);
+  if (B.corpse) qmDrawWinFloor(B.corpse);
 }
 function qmDrawBongLive(g, bo, B, C) {
   const inside = C && C.inBong ? (gg, wl) => { gg.save(); gg.translate(Math.sin(time * 2.2) * 10, wl + 14 + Math.sin(time * 3) * 3); gg.rotate(time * 2.4); gg.scale(0.36, 0.36);
       try { drawDwarf(gg, 0, 0, 1, 1, outfitObj(), { t: time, weapon: null }); } catch (er) { }
       gg.restore(); } : null;
+  const W_ = B.corpse; if (W_ && W_.t >= QW.fly) return; // die Bong ist weggeflogen
+  if (W_ && W_.t >= QW.suck) { // Sog & Rütteln
+    const k = clamp((W_.t - QW.suck) / (QW.inB - QW.suck), 0, 1), rt = W_.t >= QW.inB ? clamp((W_.t - QW.inB) / (QW.fly - QW.inB), 0, 1) : 0;
+    const sh = (k * 1.5 + rt * 5) * Math.sin(time * 60), rot = rt * 0.09 * Math.sin(time * 47);
+    const ins = W_.t >= QW.inB ? (gg, wl) => qmMiniInBong(gg, wl) : null;
+    g.save(); g.translate(bo.x + sh, bo.y - rt * Math.abs(Math.sin(time * 30)) * 6); g.rotate(rot);
+    qmDrawBong(g, 0, 0, bo.sc * (1 + rt * 0.04 * Math.sin(time * 40)), { t: time, glow: 0.6 + k * 0.4 + rt, bub: 0.6 + k * 0.4 + rt, smoke: 0.4 + rt * 0.6, inside: ins });
+    g.restore(); return;
+  }
   qmDrawBong(g, bo.x, bo.y, bo.sc, { t: time, glow: B.glow, bub: B.bub, smoke: B.glow * 0.8, inside });
 }
 {
@@ -939,6 +961,7 @@ function qmDrawBongLive(g, bo, B, C) {
     _dr.apply(this, arguments);
     const B = qmB(); if (!B) return;
     if (state === 'qmintro' && B.intro) qmIntroWorld(B);
+    if (B.corpse) qmDrawWinTop(B.corpse);
     for (const c of B.clouds) qmDrawCloud(ctx, c);
     for (const q of B.rings) qmDrawRing(ctx, q);
     qmDrawDisco(ctx);
@@ -1010,14 +1033,101 @@ function qmDrawAugeE(e) {
   qmMiniBar(e, e.y - 32, '#ff6a8a');
 }
 function qmMiniBar(e, y, col) { const w = 34, f = clamp(e.hp / e.maxHp, 0, 1); ctx.fillStyle = 'rgba(0,0,0,.65)'; rr(ctx, e.x - w / 2 - 1, y, w + 2, 5, 2); ctx.fill(); ctx.fillStyle = col; rr(ctx, e.x - w / 2, y + 1, Math.max(1, w * f), 3, 1.5); ctx.fill(); }
-function qmDrawCorpse(C) {
-  const k = clamp(C.t / 1.6, 0, 1);
+/* ================= Sieg: Magnus wird zurück in die Bong gesogen, die Bong fliegt durch die Map und zerspringt ================= */
+const QW = { suck: 1.0, inB: 2.4, fly: 3.2, crash: 5.6, end: 8.2 };
+Object.assign(SFX, { qmsuck: [180, 900, 0.5, 'sine', 0.05], qmblubb: [160, 420, 0.12, 'sine', 0.06], qmklonk: [420, 150, 0.12, 'triangle', 0.07], qmklirr: [2600, 700, 0.22, 'square', 0.04] });
+function qmEaseIO(k) { return k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; }
+function qmMiniInBong(g, wl) { // klein-Magnus wirbelt im Bong-Wasser
+  g.save(); g.translate(Math.sin(time * 2.6) * 9, wl + 12 + Math.sin(time * 3.4) * 3); g.rotate(time * 3); g.scale(0.17, 0.17);
+  try { drawMagnusFig(g, { t: time, pose: 'cough', ph: 2, cough: true, tail: 1, noSword: true }); } catch (e) { }
+  g.restore();
+}
+function qmWinPath(C) { // Bahn der fliegenden Bong: von der Mitte gegen beide Wände und dann krachend auf den Boden
+  if (C.path) return C.path;
+  const bo = qmBong();
+  C.path = [{ x: bo.x, y: bo.y, h: 150 }, { x: R.x + 46, y: R.y + R.h * 0.44, h: 80 }, { x: R.x + R.w - 46, y: R.y + R.h * 0.6, h: 70 }, { x: R.x + 70, y: R.y + R.h * 0.72, h: 95 }, { x: W / 2 + 34, y: R.y + R.h * 0.5, h: 0 }];
+  return C.path;
+}
+function qmWinBongPos(C) { // Position (Boden), Höhe z und Drehung der Bong im Flug
+  const P = qmWinPath(C), n = P.length - 1, u = clamp((C.t - QW.fly) / (QW.crash - QW.fly), 0, 0.9999) * n, i = Math.floor(u), f = u - i, A = P[i], B_ = P[i + 1];
+  return { x: A.x + (B_.x - A.x) * f, y: A.y + (B_.y - A.y) * f, z: Math.sin(f * Math.PI) * A.h + (i === 0 ? (1 - f) * 0 : 0), seg: i, rot: (C.t - QW.fly) * 9 };
+}
+function qmWinTick(B, dt) {
+  const C = B.corpse, t0 = C.t; C.t += dt; const t = C.t, bo = qmBong(), M = qmMouth();
+  const at = (k, f) => { if (t0 < k && t >= k) f(); };
+  if (run && run.winT > 0 && t < QW.end) run.winT = Math.max(run.winT, 0.25); // Ergebnis erst nach der Szene
+  at(QW.suck, () => { addText(C.x, C.y - 140, 'NEIN! Nicht zurück in die Bong!', '#ffd0f0', true); sfx('qmsuck'); });
+  if (t >= QW.suck && t < QW.inB && Math.random() < dt * 40) { const a = rand(0, TAU), r = rand(50, 140); parts.push({ x: M.x + Math.cos(a) * r, y: M.y + Math.sin(a) * r * 0.7, vx: -Math.cos(a) * r * 2.2, vy: -Math.sin(a) * r * 1.6, life: 0.45, max: 0.45, col: pick(['rgba(160,255,190,.8)', 'rgba(255,160,240,.7)', 'rgba(140,200,255,.7)']), size: rand(3, 6) }); }
+  at(QW.inB - 0.35, () => { addText(M.x, M.y - 20, '*SCHLUUURF*', '#9dffb4', true); shake = Math.max(shake, 6); });
+  at(QW.inB, () => { addText(bo.x, bo.y - 70, 'BLUBB! BLUBB! BLUBB!', '#9dffb4', true); sfx('qmblubb'); });
+  if (t >= QW.inB && t < QW.fly && Math.random() < dt * 6) sfx('qmblubb');
+  at(QW.fly, () => { obstacles = []; shake = Math.max(shake, 12); sfx('boom'); addText(bo.x, bo.y - 120, 'WOOOSH!', '#ffffff', true); for (let k = 0; k < 16; k++) { const a = rand(0, TAU); parts.push({ x: bo.x, y: bo.y, vx: Math.cos(a) * 200, vy: Math.sin(a) * 120, life: 0.6, max: 0.6, col: pick(QM_SMOKE), size: rand(5, 10) }); } });
+  if (t >= QW.fly && t < QW.crash) {
+    const q = qmWinBongPos(C);
+    if (q.seg > 0 && !C.hit[q.seg]) { C.hit[q.seg] = 1; const w = qmWinPath(C)[q.seg]; shake = Math.max(shake, 8); sfx('qmklonk'); addText(w.x + (w.x < W / 2 ? 30 : -30), w.y - 40, pick(['KLONK!', 'BONK!', 'DONG!']), '#ffe08a', true); for (let k = 0; k < 10; k++) parts.push({ x: w.x, y: w.y - 30, vx: rand(-160, 160), vy: rand(-180, 40), life: 0.5, max: 0.5, col: k % 2 ? '#ffffff' : '#bff5d4', size: rand(2, 4) }); }
+    if (Math.random() < dt * 30) parts.push({ x: q.x + rand(-8, 8), y: q.y - q.z - 60 + rand(-10, 10), vx: rand(-20, 20), vy: rand(-30, 10), life: 0.8, max: 0.8, col: qmPsy(Math.floor(t * 12)), size: rand(4, 8) });
+  }
+  at(QW.crash, () => { // KLIRR!
+    const P = qmWinPath(C), c = P[P.length - 1]; C.cx = c.x; C.cy = c.y;
+    shake = Math.max(shake, 20); hitStop = 0.08; sfx('qmklirr'); sfx('boom'); B.hitFx = 0.9;
+    addText(c.x, c.y - 90, '*KLIRRR!*', '#e8fff4', true);
+    for (let k = 0; k < 34; k++) { const a = rand(0, TAU), sp = rand(70, 290); C.shards.push({ x: c.x, y: c.y, z: rand(10, 60), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.6, vz: rand(120, 320), rot: rand(0, TAU), vr: rand(-14, 14), s: k < 6 ? rand(11, 16) : rand(5, 11), k: randi(0, 2), tint: Math.random() < 0.2 }); }
+    for (let k = 0; k < 18; k++) { const a = rand(0, TAU); C.puffs.push({ x: c.x + Math.cos(a) * 10, y: c.y - 30 + Math.sin(a) * 6, vx: Math.cos(a) * rand(30, 90), vy: Math.sin(a) * rand(10, 40) - rand(20, 60), r: rand(14, 26), life: rand(1.6, 2.6), t: 0, col: k % 3 ? QM_SMOKE[k % 4] : QM_PSY[k % 6] }); }
+    for (let k = 0; k < 24; k++) { const a = rand(0, TAU); parts.push({ x: c.x, y: c.y - 10, vx: Math.cos(a) * rand(60, 220), vy: Math.sin(a) * rand(40, 140) - 60, life: 0.7, max: 0.7, col: pick(['rgba(110,220,170,.85)', 'rgba(200,255,230,.9)']), size: rand(2, 5) }); }
+    effects.push({ type: 'ring', x: c.x, y: c.y - 10, r: 120, life: 0.45, max: 0.45, col: '200,255,220' });
+  });
+  at(QW.crash + 0.5, () => addText(C.cx, C.cy - 150, 'Ich… komm… wieder… *hust*', '#b6ffcc', true));
+  for (const s of C.shards) { if (s.z > 0 || s.vz > 0) { s.vz -= 900 * dt; s.z += s.vz * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.rot += s.vr * dt; if (s.z <= 0) { s.z = 0; if (Math.abs(s.vz) > 120) { s.vz *= -0.3; s.vx *= 0.45; s.vy *= 0.45; } else { s.vz = 0; s.vx = 0; s.vy = 0; s.vr = 0; } } } }
+  for (let i = C.puffs.length - 1; i >= 0; i--) { const q = C.puffs[i]; q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 1 - dt * 1.2; q.r += dt * 16; if (q.t > q.life) C.puffs.splice(i, 1); }
+}
+function qmDrawWinFloor(C) {
+  const t = C.t, g = ctx;
   // das Papierschwert bleibt im Boden stecken
-  ctx.save(); ctx.translate(C.x + 26, C.y + 30); ctx.rotate(-Math.PI / 2 - 0.18); ctx.scale(0.9, 0.9); qmSword(ctx, 58 * Math.min(1, C.t * 3), false, time); ctx.restore();
-  if (k < 1) { ctx.save(); ctx.globalAlpha = 1 - k; ctx.translate(C.x, C.y + 24 - k * 30); ctx.scale(C.face * 1.05 * (1 - k * 0.6), 1.05 * (1 - k * 0.6)); ctx.rotate(Math.sin(time * 20) * 0.05);
-    drawMagnusFig(ctx, { t: time, pose: 'cough', ph: C.ph, cough: true, tail: 1, noSword: true }); ctx.restore(); }
-  if (C.t < 3) { ctx.save(); ctx.globalAlpha = clamp(1.4 - C.t / 2.2, 0, 0.7); for (let i = 0; i < 8; i++) { const a = i * 0.8 + C.t * 0.6; ctx.fillStyle = QM_SMOKE[i % 4]; ctx.beginPath(); ctx.arc(C.x + Math.cos(a) * 30 * k, C.y - 30 - C.t * 20 + Math.sin(a) * 16 * k, 10 + k * 16, 0, TAU); ctx.fill(); } ctx.restore(); }
-  if (C.t > 0.8 && C.t < 3.2) { ctx.globalAlpha = 0.9; drawRich(ctx, '*puff*', C.x, C.y - 70 - C.t * 10, '900 16px system-ui, sans-serif', '#c8ffd4', 'center'); ctx.globalAlpha = 1; }
+  g.save(); g.translate(C.x + 26, C.y + 30); g.rotate(-Math.PI / 2 - 0.18); g.scale(0.9, 0.9); qmSword(g, 58 * Math.min(1, t * 3), false, time); g.restore();
+  // Pfütze & Scherben, wo die Bong zerschellt ist
+  if (t >= QW.crash) { const k = clamp((t - QW.crash) / 0.6, 0, 1); g.save(); g.globalAlpha = 0.5; g.fillStyle = 'rgba(90,210,150,.6)'; g.beginPath(); g.ellipse(C.cx, C.cy + 4, 20 + k * 58, 7 + k * 20, 0, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(220,255,235,.5)'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(C.cx, C.cy + 4, 16 + k * 50, 5 + k * 16, 0, 0, TAU); g.stroke(); g.restore(); }
+  for (const s of C.shards) if (s.z <= 2) qmDrawShard(g, s, 0);
+  // fliegende Bong: Schatten am Boden
+  if (t >= QW.fly && t < QW.crash) { const q = qmWinBongPos(C); g.save(); g.globalAlpha = 0.35 * (1 - Math.min(1, q.z / 260)); g.fillStyle = '#000'; g.beginPath(); g.ellipse(q.x, q.y + 2, 30 - q.z * 0.05, 9 - q.z * 0.015, 0, 0, TAU); g.fill(); g.restore(); }
+}
+function qmDrawShard(g, s, lift) {
+  g.save(); g.translate(s.x, s.y - s.z - lift); g.rotate(s.rot); g.scale(s.s / 6, s.s / 6);
+  g.beginPath(); if (s.k === 0) { g.moveTo(-5, -3); g.lineTo(6, -1); g.lineTo(-1, 5); } else if (s.k === 1) { g.moveTo(-4, -5); g.lineTo(5, -2); g.lineTo(3, 4); g.lineTo(-5, 2); } else { g.moveTo(0, -6); g.lineTo(3, 3); g.lineTo(-3, 4); }
+  g.closePath(); g.fillStyle = s.tint ? 'rgba(255,140,225,.75)' : 'rgba(185,250,215,.72)'; g.fill(); g.strokeStyle = 'rgba(20,45,30,.95)'; g.lineWidth = 1.3; g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-2, -2); g.lineTo(2, -1); g.stroke();
+  g.restore();
+}
+function qmDrawWinTop(C) {
+  const t = C.t, g = ctx, M = qmMouth();
+  // 1) Magnus taumelt & hustet
+  if (t < QW.suck) { g.save(); g.translate(C.x + Math.sin(time * 22) * 1.5, C.y + 24); g.scale(C.face * 1.2, 1.2); g.rotate(Math.sin(time * 9) * 0.06);
+    drawMagnusFig(g, { t: time, pose: 'cough', ph: C.ph, cough: true, tail: 1, noSword: true }); g.restore(); }
+  // 2) wird gestreckt und spiralförmig zurück in die Bong gesogen
+  else if (t < QW.inB) {
+    const k = qmEaseIO(clamp((t - QW.suck) / (QW.inB - QW.suck), 0, 1)), sw = Math.sin(k * Math.PI) * 46 * (1 - k), x = C.x + (M.x - C.x) * k + Math.cos(k * 14) * sw, y = C.y + 24 + (M.y + 10 - C.y - 24) * k + Math.sin(k * 14) * sw * 0.5;
+    // Rauchschlauch zur Bong-Öffnung
+    g.save(); g.lineCap = 'round'; for (let i = 0; i < 3; i++) { g.globalAlpha = 0.25 + 0.15 * i; g.strokeStyle = i === 2 ? '#e6fff0' : QM_SMOKE[i]; g.lineWidth = (18 - i * 6) * (1 - k * 0.6);
+      g.beginPath(); g.moveTo(x, y - 50 * (1 - k)); g.quadraticCurveTo((x + M.x) / 2 + Math.sin(time * 9) * 20, (y + M.y) / 2 - 30, M.x, M.y); g.stroke(); } g.restore();
+    const sc = 1.2 * (1 - k * 0.93); g.save(); g.translate(x, y); g.rotate(k * k * 9 * C.face); g.scale(C.face * sc * (1 - k * 0.4), sc * (1 + k * 0.9)); g.globalAlpha = k > 0.92 ? (1 - k) / 0.08 : 1;
+    drawMagnusFig(g, { t: time, pose: 'cough', ph: C.ph, cough: true, tail: 1, noSword: true }); g.restore();
+  }
+  // 3) die Bong fliegt quer durch die Map
+  if (t >= QW.fly && t < QW.crash) {
+    const q = qmWinBongPos(C), bo = qmBong();
+    g.save(); g.translate(q.x, q.y - q.z - 62); g.rotate(q.rot);
+    qmDrawBong(g, 0, 62, bo.sc * 0.85, { t: time, glow: 1, bub: 1, smoke: 1, inside: (gg, wl) => qmMiniInBong(gg, wl) });
+    g.restore();
+  }
+  // 4) Scherben in der Luft, bunter Knall, Geist von Magnus
+  for (const s of C.shards) if (s.z > 2) qmDrawShard(g, s, 0);
+  if (t >= QW.crash) {
+    const k = t - QW.crash;
+    if (k < 0.25) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - k / 0.25) * 0.9; g.drawImage(glowSpr('#e8fff4'), C.cx - 150, C.cy - 140, 300, 260); g.restore(); }
+    for (const q of C.puffs) { g.globalAlpha = Math.min(1, (1 - q.t / q.life) * 1.4) * 0.8; g.drawImage(qmPuffSpr(q.col), q.x - q.r, q.y - q.r, q.r * 2, q.r * 2); } g.globalAlpha = 1;
+    if (k > 0.3 && k < 2.8) { const a = clamp(1 - (k - 0.3) / 2.5, 0, 1); g.save(); g.globalAlpha = a * 0.75; g.translate(C.cx + Math.sin(k * 3) * 14, C.cy - 30 - (k - 0.3) * 55); g.scale(0.55, 0.55);
+      drawMagnusFig(g, { t: time, pose: 'idle', ph: 2, tail: 1, noSword: true }); g.restore(); }
+  }
 }
 
 /* ================= HUD & Rausch-Overlay ================= */
@@ -1286,6 +1396,34 @@ function qmFloorPuff(x, y) { if (qmPuffs.length > 18) qmPuffs.shift(); qmPuffs.p
 }
 
 /* ================= Kosmetik: Papier-Rüstung & Qualm-Aura ================= */
+/* Qualm-Aura: weicher Bodennebel um die Füße, ein paar dünne Regenbogen-Fäden – bleibt unterhalb vom Gesicht */
+const qmPuffC = {};
+function qmPuffSpr(col) {
+  if (qmPuffC[col]) return qmPuffC[col];
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, col); gr.addColorStop(0.55, col + 'aa'); gr.addColorStop(1, col + '00'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  return (qmPuffC[col] = c);
+}
+function qmAuraRing(g, t, front) {
+  const A = g.globalAlpha;
+  if (!front) {
+    // Regenbogen-Schimmer am Boden
+    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = A * 0.32; g.drawImage(glowSpr(QM_PSY[Math.floor(t * 1.2) % 6]), -22, 6, 44, 18); g.restore();
+    // dünne Rauchfäden, die hinter dem Körper aufsteigen
+    g.save(); g.lineCap = 'round';
+    for (let i = 0; i < 3; i++) { const ph = (t * 0.32 + i / 3) % 1, x0 = (i - 1) * 9; g.globalAlpha = A * 0.45 * Math.sin(ph * Math.PI); g.strokeStyle = QM_PSY[(i * 2 + Math.floor(t * 0.8)) % 6]; g.lineWidth = 1.6 - ph;
+      g.beginPath(); for (let k = 0; k <= 8; k++) { const q = k / 8, y = 14 - q * (10 + ph * 16); g.lineTo(x0 + Math.sin(t * 2.2 + i * 2 + q * 5) * (2 + q * 3), y); } g.stroke(); }
+    g.restore();
+  }
+  // Nebelring: 10 weiche Wolken kreisen um die Füße (hintere Hälfte hinten, vordere vorne)
+  for (let i = 0; i < 10; i++) {
+    const a = t * 0.55 + i * TAU / 10, sn = Math.sin(a); if ((sn > 0) !== front) continue;
+    const r = 7 + ((i * 7) % 4) + Math.sin(t * 1.7 + i) * 1.5, x = Math.cos(a) * 17, y = 15 + sn * 4.5 - Math.abs(Math.sin(t * 1.1 + i * 1.3)) * 2;
+    g.globalAlpha = A * (front ? 0.42 : 0.55); g.drawImage(qmPuffSpr(QM_SMOKE[i % 4]), x - r, y - r * 0.7, r * 2, r * 1.4);
+  }
+  if (front && (typeof GFX === 'undefined' || GFX.particles !== 0)) for (let i = 0; i < 2; i++) { const ph = (t * 0.5 + i / 2) % 1; g.globalAlpha = A * Math.sin(ph * Math.PI) * 0.7; qmLeaf(g, Math.sin(i * 2.1 + t) * 18, 15 - ph * 14, 0.3, Math.sin(t * 2 + i), QM_PSY[(i * 3 + Math.floor(t)) % 6]); }
+  g.globalAlpha = A;
+}
 Object.assign(COSM, {
   papierruestung: { m: 'loki', boss: 'magnus', rar: 4, name: 'Papier-Rüstung', desc: 'Magnus’ Origami-Panzer: Papierschuppen, Hörner, Bandana & Papierschwert',
     back(g, t) {
@@ -1307,12 +1445,8 @@ Object.assign(COSM, {
       for (const sd of [-1, 1]) { g.save(); g.translate(sd * 9, -30); g.scale(sd, 1); g.beginPath(); g.moveTo(-1.5, 2); g.lineTo(12, -9); g.lineTo(2, -3.4); g.closePath(); g.lineWidth = 0.9; fs(g, '#fbfbf8', OL); g.fillStyle = 'rgba(0,0,0,.12)'; g.beginPath(); g.moveTo(-1.5, 2); g.lineTo(12, -9); g.lineTo(1.4, 0); g.closePath(); g.fill(); g.restore(); }
     } },
   qmaura: { m: 'loki', boss: 'magnus', rar: 4, name: 'Qualm-Aura', desc: 'Grüner Qualm wabert um deine Füße – mit Regenbogen-Schimmer',
-    back(g, t) {
-      g.save(); g.globalAlpha = 0.5; g.fillStyle = QM_SMOKE[2]; g.beginPath(); g.ellipse(0, 15, 21, 6, 0, 0, TAU); g.fill(); g.restore();
-      for (let i = 0; i < 9; i++) { const ph = (t * 0.45 + i / 9) % 1, a = i * 0.8 + t * 0.3; g.globalAlpha = 0.75 * Math.sin(ph * Math.PI); g.fillStyle = QM_SMOKE[i % 4]; g.beginPath(); g.arc(Math.cos(a) * 17, 14 - ph * 36 + Math.sin(a) * 3, 5 + ph * 8, 0, TAU); g.fill(); g.globalAlpha *= 0.55; g.strokeStyle = QM_PSY[(i + Math.floor(t * 2)) % 6]; g.lineWidth = 1.2; g.stroke(); }
-      g.globalAlpha = 1; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5; g.drawImage(glowSpr(QM_PSY[Math.floor(t * 1.5) % 6]), -24, -10, 48, 36); g.restore();
-    },
-    front(g, t) { if (GFX.particles === 0) return; for (let i = 0; i < 3; i++) { const ph = (t * 0.6 + i / 3) % 1; g.globalAlpha = Math.sin(ph * Math.PI) * 0.8; qmLeaf(g, Math.sin(i * 2.1 + t) * 16, 12 - ph * 40, 0.45, Math.sin(t * 2 + i), QM_PSY[(i * 2 + Math.floor(t)) % 6]); } g.globalAlpha = 1; } },
+    back(g, t) { qmAuraRing(g, t, false); },
+    front(g, t) { qmAuraRing(g, t, true); } },
 });
 KS_SLOT.qmaura = 'aura';
 { const _ks = ksSource; ksSource = function (id) { const C = COSM[id]; if (C && C.boss === 'magnus') return '{skull} Belohnung vom Magnus-Boss'; return _ks.apply(this, arguments); }; }

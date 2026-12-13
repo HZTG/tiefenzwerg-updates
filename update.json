@@ -1,17 +1,14 @@
 {
-  "versionCode": 79,
-  "versionName": "6.9",
+  "versionCode": 80,
+  "versionName": "7.0",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5503068,
+  "size": 5507889,
   "date": "2026-12-13",
   "notes": [
-    "Neuer Boss: Magnus Qualmus, der Bong-Dschinn – mit epischem Auftritt (ein Kreide-Pirat raucht die Bong, ein Qualm-Strudel, dann BOOM)",
-    "Zwei Phasen: Papier-Ronin mit Papierschwert & Papier-Rüstung, danach verwandelt er sich in der Bong zum Dschinn mit drei Wünschen",
-    "Gemalte Kunst-Arena: Wandbilder werden lebendig – Kreide-Piraten & Wirbel-Augen helfen Magnus",
-    "Benebelt-Effekt: Rauchtreffer lassen das Bild in schönen Farben verschwimmen",
-    "Verlierst du, raucht Magnus die Bong und zieht dich dramatisch hinein",
-    "Neue Belohnungen: Papierschwert, Papier-Rüstung, Blubber-Bong, Mini-Dschinn-Begleiter, Qualm-Aura",
-    "Boss-Tab: Auswahl zwischen Max und Magnus"
+    "Magnus-Sieg: Er wird zurück in die Bong gesogen, die Bong prallt quer durch die Map gegen die Wände und zerspringt in Scherben",
+    "Bugfix: Magnus ließ sich manchmal mit einem Treffer besiegen – seine Lebenspunkte wachsen jetzt mit deiner Stärke im Lauf, einzelne Riesentreffer sind gedeckelt",
+    "Bugfix: Qualm-Aura sah mit Custom-Skins (Atze/Svea) kaputt aus – jetzt ein weicher Bodennebel um die Füße",
+    "Die Gemälde in Magnus' Arena sind dezenter in den Boden eingearbeitet"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
