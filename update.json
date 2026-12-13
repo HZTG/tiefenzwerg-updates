@@ -1,18 +1,16 @@
 {
-  "versionCode": 82,
-  "versionName": "7.1.1",
+  "versionCode": 83,
+  "versionName": "7.1.2",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5557624,
+  "size": 5566359,
   "date": "2026-12-13",
   "notes": [
-    "Svea: Outfit komplett anpassbar – Korsett (Form & Farbe), Röcke & Lederhose, Rüstungen, Umhang/Fell/Köcher/Schild",
-    "Neuer Begleiter: Blubbi der Kugelfisch – plustert sich auf",
-    "Blubber-Bong pustet große Nebelwolken",
-    "Truhen: viele Legendäre = nur eine Enthüllung, kleine Beute-Leiste statt Zusammenfassung",
-    "Kapitel 2 passt sich deiner Stärke an (für Starke deutlich härter)",
-    "Max & Magnus treffen starke Zwerge viel härter",
-    "Bong nicht mehr von der Bossleiste verdeckt",
-    "Absturz-Fixes (Walhall-Wiederbelebung, Pyramidenschiff)"
+    "Truhen: coole Öffnungs-Animation, antippen → sofort die nächste Truhe (kein Menü dazwischen)",
+    "Blubber-Bong-Rauch jetzt auch in der Waffen-Vorschau",
+    "Papier-Rüstung im neuen Rüstungs-Platz – auch für Svea & Atze",
+    "Automatische Heilung bei hohen Upgrades gebremst, Heilen pro Kill begrenzt",
+    "Aliens zäher, härter, schneller + eine Welle mehr",
+    "Ausgeglichener: Kapitel 1 & Yggdrasils Tiefe passen sich starken Zwergen an"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",

@@ -75,3 +75,35 @@ function bnDraw(top) {
   const _dorb = drawOrbs;
   drawOrbs = function () { _dorb.apply(this, arguments); try { bnDraw(true); } catch (e) { } };
 }
+/* 7.1.2: Nebel auch in der Wurf-Vorschau im Waffen-Detail */
+const BNW = { puffs: [], last: 0 };
+function bnwPuff(x, y, vx, vy, r0, r1, life, col) { if (BNW.puffs.length > 60) BNW.puffs.shift(); BNW.puffs.push({ x, y, vx, vy, r0, r1, life, t: 0, col: col || QM_SMOKE[(Math.random() * 4) | 0], rot: Math.random() * TAU, sp: rand(-0.6, 0.6), sq: rand(0.55, 0.8), psy: Math.random() < 0.3 ? (Math.random() * 6) | 0 : -1 }); }
+if (typeof whFire === 'function') {
+  const _wf = whFire;
+  whFire = function () { const r = _wf.apply(this, arguments);
+    try { if (WH.it && WTYPES[WH.it.type].blub) { const a = Math.atan2(WH_TG.y - WH_DW.y, WH_TG.x - WH_DW.x), hx = WH_DW.x + 12, hy = WH_DW.y - 18;
+      for (let i = 0; i < 7; i++) { const aa = a + rand(-0.6, 0.6), v = rand(40, 110); bnwPuff(hx, hy, Math.cos(aa) * v, Math.sin(aa) * v - rand(4, 14), rand(4, 7), rand(16, 26), rand(1.2, 1.9)); }
+      bnwPuff(hx, hy, Math.cos(a) * 30, -8, 6, 30, 1.6, '#e6f6ea'); } } catch (e) { }
+    return r; };
+  const _wh = whHit;
+  whHit = function (s) { const r = _wh.apply(this, arguments);
+    try { if (WTYPES[s.kind].blub) { const x = WH_TG.x, y = WH_TG.y - 10;
+      for (let i = 0; i < 10; i++) { const a = i * TAU / 10 + rand(-0.3, 0.3), v = rand(14, 36); bnwPuff(x + Math.cos(a) * 6, y + Math.sin(a) * 4, Math.cos(a) * v * 1.3, Math.sin(a) * v * 0.7 - 4, rand(6, 10), rand(24, 38), rand(2.2, 3)); }
+      bnwPuff(x, y, 0, -5, 10, 44, 2.8, '#d8efdc'); } } catch (e) { }
+    return r; };
+  const _wd = whDraw;
+  whDraw = function () {
+    _wd.apply(this, arguments);
+    if (!BNW.puffs.length || !WH.cv) return;
+    const now = performance.now() / 1000, dt = Math.min(0.05, now - (BNW.last || now)); BNW.last = now;
+    const c = WH.cv, g = c.getContext('2d'), k = c.width / WH_W;
+    g.save(); g.scale(k, k); g.beginPath(); g.rect(0, 0, WH_W, WH_H); g.clip();
+    for (let i = BNW.puffs.length - 1; i >= 0; i--) { const q = BNW.puffs[i]; q.t += dt; if (q.t >= q.life) { BNW.puffs.splice(i, 1); continue; }
+      const dr = Math.exp(-2.2 * dt); q.vx *= dr; q.vy = q.vy * dr - 6 * dt; q.x += q.vx * dt; q.y += q.vy * dt;
+      const kk = q.t / q.life, r = q.r0 + (q.r1 - q.r0) * (1 - Math.pow(1 - Math.min(1, kk * 1.4), 2)), a = bnAlpha(q);
+      g.save(); g.translate(q.x, q.y); g.rotate(q.rot + q.t * q.sp); g.globalAlpha = a * 0.55; g.drawImage(qmPuffSpr(q.col), -r, -r * q.sq, r * 2, r * 2 * q.sq);
+      if (q.psy >= 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * 0.22; g.drawImage(qmPuffSpr(QM_PSY[(q.psy + Math.floor(q.t * 2)) % 6]), -r * 0.7, -r * 0.7 * q.sq, r * 1.4, r * 1.4 * q.sq); }
+      g.restore(); }
+    g.restore();
+  };
+}

@@ -204,7 +204,7 @@ renderPower = function () {
     </div>
     <div class="statgrid small4">
       <div><span>{t_critdmg} Krit-Schaden</span><b>×${b.critMul.toFixed(2)}</b></div><div><span>{t_armor} Schutz</span><b>${Math.round(b.armor * 100)} %</b></div>
-      <div><span>{t_dodge} Ausweichen</span><b>${Math.round(b.dodge * 100)} %</b></div><div><span>{t_regen} Regeneration</span><b>${(b.regen * 100).toFixed(2)} %/s</b></div>
+      <div><span>{t_dodge} Ausweichen</span><b>${Math.round(b.dodge * 100)} %</b></div><div><span>{t_regen} Regeneration</span><b>${(regenEff(b.regen, b.healMul) * 100).toFixed(2)} %/s</b></div>
     </div>
     <div class="sec">Schmiede (Juwelen)</div>${part('weapon', WEAPONS, 'Veredelung', 'Angriff (alle Waffen)')}${part('armor', ARMORS, 'Rüstung', 'Leben')}`);
   // Baum zeichnen

@@ -47,3 +47,15 @@ body.themed .ocard.r4{background:linear-gradient(160deg,rgba(100,16,28,.5),rgba(
 body.themed .ocard.r2{background:linear-gradient(160deg,rgba(40,28,100,.45),rgba(12,10,30,.6)),var(--bg2)}
 body.themed .chestCard{background:radial-gradient(circle at 50% 35%,var(--rt),rgba(0,0,0,0) 75%),linear-gradient(var(--bg1),var(--bg2))}
 body.themed.th-halle .ocard{background-color:transparent}
+/* 7.1.2 Truhen-Bühne */
+.t712T{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 1.4rem);text-align:center;color:#ffe7b8;font-weight:800;font-size:1.05rem;text-shadow:0 2px 4px #000;pointer-events:none}
+.t712Loot{position:absolute;left:50%;top:52%;width:min(94vw,500px);transform:translate(-50%,1.5rem) scale(.7);opacity:0;display:flex;flex-wrap:wrap;gap:.35rem;justify-content:center;max-height:30vh;overflow-y:auto;transition:opacity .25s,transform .3s cubic-bezier(.2,1.4,.4,1)}
+.t712Loot.on{opacity:1;transform:translate(-50%,0) scale(1)}
+.t712Loot{max-height:34vh!important}
+.t712Loot .loot{flex:0 1 6.8rem!important;background:radial-gradient(circle at 50% 30%,var(--rt),rgba(0,0,0,0) 80%),#140c06}
+@keyframes t712Pop{from{transform:scale(.3) translateY(-60px);opacity:0}to{transform:none;opacity:1}}
+.t712Bar{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 1.2rem);display:flex;flex-direction:column;align-items:center;gap:.45rem;color:#f0dcb4}
+.t712Tip{font-weight:700;font-size:.95rem;text-shadow:0 2px 4px #000;animation:t712Blink 1.4s ease-in-out infinite}
+.t712Btns{display:flex;gap:.5rem}
+@keyframes t712Blink{50%{opacity:.55}}
+.peOv .t712Loot canvas{position:static!important;inset:auto!important;width:44px!important;height:44px!important}

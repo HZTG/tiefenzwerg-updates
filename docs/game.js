@@ -1087,6 +1087,8 @@ function shootE(e, a, spd, r, kind, dmgMul = 1) {
     r, kind: kind || CH.bullet, dmg: e.dmg * 0.8 * dmgMul, life: 7 });
   ebullets.push(b); sfx('shoot'); return b;
 }
+/* 7.1.2: Regeneration flacht ab (max. ~0,6 %/s), damit stark gelevelte Zwerge nicht dauernd voll sind */
+function regenEff(r, hm) { const x = (r || 0) * (hm || 1); return x > 0 ? 0.006 * (1 - Math.exp(-x / 0.006)) : 0; }
 function hurtPlayer(d) {
   if (p.inv > 0 || cheats().god || state !== 'play' || d <= 0) return;
   if (p.dodge && Math.random() < p.dodge) { p.inv = 0.35; addText(p.x, p.y - 30, 'Ausgewichen!', '#9affc0', true); spark(p.x, p.y, '#9affc0', 6, 140, 2, 0.3); return; }
@@ -1350,7 +1352,7 @@ function update(dt) {
   if (state !== 'play') return;
   updateHazards(dt);
   if (state !== 'play') return;
-  if (p.regen && p.hp < p.maxHp) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * p.regen * (p.healMul || 1) * dt);
+  if (p.regen && p.hp < p.maxHp) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * regenEff(p.regen, p.healMul) * dt);
   runeUpdate(dt);
   if (state !== 'play') return;
   updateEBullets(dt);
@@ -2807,7 +2809,7 @@ function renderPower() {
     </div>
     <div class="statgrid small4">
       <div><span>{t_critdmg} Krit-Schaden</span><b>×${b.critMul.toFixed(2)}</b></div><div><span>{t_armor} Schutz</span><b>${Math.round(b.armor * 100)} %</b></div>
-      <div><span>{t_dodge} Ausweichen</span><b>${Math.round(b.dodge * 100)} %</b></div><div><span>{t_regen} Regeneration</span><b>${(b.regen * 100).toFixed(2)} %/s</b></div>
+      <div><span>{t_dodge} Ausweichen</span><b>${Math.round(b.dodge * 100)} %</b></div><div><span>{t_regen} Regeneration</span><b>${(regenEff(b.regen, b.healMul) * 100).toFixed(2)} %/s</b></div>
     </div>
     <div class="sec">Talente der Götter (Gold)</div>${mineBarHtml()}<div class="hint">Höhere Minenstufen schalten neue Götter-Talente frei.</div>${ups}
     <div class="sec">Schmiede (Juwelen)</div>${part('weapon', WEAPONS, 'Veredelung', 'Angriff (alle Waffen)')}${part('armor', ARMORS, 'Rüstung', 'Leben')}`);

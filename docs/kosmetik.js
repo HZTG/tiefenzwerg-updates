@@ -114,7 +114,7 @@ ksS();
     let ids;
     if (KS_FORCE !== undefined) ids = KS_FORCE ? [KS_FORCE] : [];
     else if (typeof COSM_FORCE !== 'undefined' && COSM_FORCE !== undefined) ids = [];
-    else if (o && o.id === save.outfit) { const S = ksS(); ids = [S.back, S.aura, S.head].filter(Boolean); }
+    else if (o && o.id === save.outfit) { const S = ksS(); ids = [S.back, S.aura, S.body, S.head].filter(Boolean); }
     else ids = [];
     if (!ids.length) return _dd(g, x, y, face, sc, o, st);
     const s = st || {}, t = s.t || time;
