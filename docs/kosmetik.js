@@ -168,7 +168,7 @@ setInterval(() => { if (state === 'menu' && curTab === 'wardrobe' && save.wardTa
     _rw();
     const pb = $('pageBody'), cos = pb.querySelector('.cosGrid'); if (!cos) return;
     const sec = cos.closest('.wGroup') || cos.parentElement;
-    const skinCards = [...cos.querySelectorAll('.svCard, .ttCard, .cosCard')].filter(c => { const cv = c.querySelector('canvas[data-c]'); return cv && !ksSlotOf(cv.dataset.c); });
+    const skinCards = [...cos.querySelectorAll('.svCard, .ttCard, .cosCard')].filter(c => { if (c.classList.contains('ttCard') || c.classList.contains('svCard')) return true; const cv = c.querySelector('canvas[data-c]'); return cv && !ksSlotOf(cv.dataset.c); });
     const S = ksS(), cur = save.ksTab;
     const nm = sl => { if (sl === 'skin') { const id = save.cosmOn; return id === 'sternauge' ? 'Svea Sternauge' : id && typeof TT !== 'undefined' && id === TT_ID ? TT.name : id ? id : ''; } return S[sl] ? ksItem(S[sl]).name : ''; };
     sec.innerHTML = rich(`<div class="ksLook"><canvas class="ksLookC" width="170" height="170"></canvas><div class="ksSlots">${KS_SLOTS.map(([k, n, ic]) => { const v = nm(k);

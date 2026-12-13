@@ -13,7 +13,8 @@ function meltReady() { return !!(run && run.endless && run.room >= 6 && meltable
 const MELT_MUL = { front: 0.85, multi: 0.9, diag: 0.8, side: 0.35, rear: 0.25, mirror: 0.2 };
 function meltValue(ids) { let mul = 1, add = 0;
   for (const k of ids) { const l = p.skills[k] || 1; if (MELT_MUL[k]) mul *= 1 + MELT_MUL[k] * l; else add += MELT_VAL[k] * l; }
-  return mul * (1 + add) * 1.05 - 1; }
+  // 6.7: abnehmende Kurve + Deckel – der Kern soll ersetzen, nicht alles onehitten
+  const raw = mul * (1 + add); return Math.min(2.2, Math.sqrt(raw) * 0.95 - 1 + 0.05); }
 const pcs = v => Math.round(v * 100) + ' %';
 
 /* Level-Up: zusätzliche Karte „Runen verschmelzen“ (kostet keine Wahl) */
@@ -26,7 +27,7 @@ const pcs = v => Math.round(v * 100) + ' %';
       const cards = $('panelBody').querySelector('.cards'); if (!cards) return;
       const n = meltable().length;
       const b = document.createElement('button'); b.className = 'card rcard meltCard'; b.style.setProperty('--rr', '#ffd86a');
-      b.innerHTML = rich(`<canvas class="meltCv" width="96" height="96"></canvas><span><i class="rrTag">Runenschmiede</i><b>Runen verschmelzen</b><br><span class="small">${n} Effekt-Runen zu einem Runenkern einschmelzen – weniger Gewusel, mehr Schaden. Kostet keine Wahl.</span></span>`);
+      b.innerHTML = rich(`<canvas class="meltCv" width="96" height="96"></canvas><span><i class="rrTag">Runenschmiede</i><b>Runen verschmelzen</b><br><span class="small">${n} Effekt-Runen zu einem Runenkern einschmelzen – weniger Gewusel, ähnliche Stärke. Kostet keine Wahl.</span></span>`);
       cards.appendChild(b); meltIcon(b.querySelector('canvas'));
       b.onclick = () => { sfx('magic'); openMelt(); };
     } catch (e) { }
@@ -46,7 +47,7 @@ function openMelt() {
     const v = meltValue([...sel]), core = (p.core || 0);
     $('panelBody').innerHTML = rich(`<div class="center small">Wähle die Runen, die im Runenkern aufgehen sollen. Sie verschwinden samt Effekten – ihr Wert wird zu Schaden.</div>
       <div class="meltGrid">${ids.map(k => `<button class="meltChip${sel.has(k) ? ' on' : ''}" data-m="${k}"><canvas class="scv sm" width="48" height="48" data-sk="${k}"></canvas><span>${SKILL[k].name}${p.skills[k] > 1 ? ' ×' + p.skills[k] : ''}</span></button>`).join('')}</div>
-      <div class="meltSum"><b>Runenkern ${core ? 'Stufe ' + (p.coreN || 1) + ' → ' + ((p.coreN || 1) + 1) : '(neu)'}</b><br>+${pcs(v)} Angriff · Kernstoß rundum alle 2,6 s (${pcs(0.6 + 0.25 * ((p.coreN || 0) + 1))} Angriff)</div>`);
+      <div class="meltSum"><b>Runenkern ${core ? 'Stufe ' + (p.coreN || 1) + ' → ' + ((p.coreN || 1) + 1) : '(neu)'}</b><br>+${pcs(v)} Angriff · Kernstoß rundum alle 2,6 s (${pcs(0.4 + 0.12 * ((p.coreN || 0) + 1))} Angriff)</div>`);
     paintCanvases($('panelBody'));
     $('panelBody').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const k = b.dataset.m; sel.has(k) ? sel.delete(k) : sel.add(k); sfx('click'); draw(); });
   };
@@ -79,7 +80,7 @@ function doMelt(ids) {
     if (p.coreCd <= 0) {
       const R = 175, live = enemies.filter(e => e.hp > 0 && !e.under && !e.passive && Math.hypot(e.x - p.x, e.y - p.y) < R + e.r);
       if (live.length) { p.coreCd = 2.6;
-        const d = p.atk * (0.6 + 0.25 * p.coreN) * cheats().dmgMul;
+        const d = p.atk * (0.4 + 0.12 * Math.min(p.coreN, 6)) * cheats().dmgMul;
         for (const e of live) damageEnemy(e, d, Math.random() < p.crit, true);
         effects.push({ type: 'ring', x: p.x, y: p.y, r: R, life: 0.35, max: 0.35, col: '255,216,106' }); p.coreFx = 0.35;
       } else p.coreCd = 0.3;

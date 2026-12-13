@@ -1535,3 +1535,88 @@ body.themed .sec{display:flex;align-items:center;gap:.4rem;border-bottom:none}
 .helpList details{background:rgba(10,6,3,.5);border:1px solid rgba(255,207,107,.2);border-radius:10px;margin:0 0 6px;padding:6px 10px}
 .helpList summary{font-weight:800;color:#ffd890;cursor:pointer}
 .helpList p{margin:6px 0 2px;font-size:.8rem;line-height:1.4;color:#e8dcc0}
+
+/* =================== 6.7 Stil: Zwergen-Schrift, genietete Knöpfe, gemeißelte Rahmen =================== */
+@font-face{font-family:'Grenze';src:url(fonts/grenze-latin-400-normal.woff2) format('woff2');font-weight:400 500;font-display:swap;size-adjust:107%}
+@font-face{font-family:'Grenze';src:url(fonts/grenze-latin-600-normal.woff2) format('woff2');font-weight:600;font-display:swap;size-adjust:107%}
+@font-face{font-family:'Grenze';src:url(fonts/grenze-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap;size-adjust:107%}
+@font-face{font-family:'Grenze';src:url(fonts/grenze-latin-800-normal.woff2) format('woff2');font-weight:800;font-display:swap;size-adjust:107%}
+@font-face{font-family:'Grenze';src:url(fonts/grenze-latin-900-normal.woff2) format('woff2');font-weight:900 1000;font-display:swap;size-adjust:107%}
+@font-face{font-family:'Grenze Gotisch';src:url(fonts/grenze-gotisch-latin-600-normal.woff2) format('woff2');font-weight:400 700;font-display:swap;size-adjust:108%}
+@font-face{font-family:'Grenze Gotisch';src:url(fonts/grenze-gotisch-latin-800-normal.woff2) format('woff2');font-weight:800 1000;font-display:swap;size-adjust:108%}
+:root{--f-ui:'Grenze',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--f-head:'Grenze Gotisch','Grenze',serif}
+html,body,button,input,select,textarea{font-family:var(--f-ui)}
+body{letter-spacing:.012em}
+.ribbon,.box h2,.sec,.rSecT,.kapHead b,.fgTabs button,.tourTip b{font-family:var(--f-head);letter-spacing:.035em;font-weight:800}
+.ribbon,.box h2{font-size:1.18rem}
+.sec{font-size:.98rem}
+.btn{font-family:var(--f-ui);font-weight:800;letter-spacing:.03em}
+
+/* Knöpfe: geschmiedete Platte mit Nieten und dunkler Eisenkante */
+.btn{box-shadow:0 0 0 1.5px rgba(16,9,4,.85),0 .22rem 0 rgba(0,0,0,.65),0 .4rem .6rem rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.32),inset 0 -.18rem 0 rgba(0,0,0,.22),inset 0 0 .6rem rgba(0,0,0,.18)}
+.btn:active{box-shadow:0 0 0 1.5px rgba(16,9,4,.85),inset 0 .14rem .35rem rgba(0,0,0,.45)}
+.btn:not(.mini):not(.small)::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(circle at 50% 50%,rgba(255,244,214,.9) 0 1.1px,rgba(120,80,30,.95) 1.7px,rgba(20,10,4,.9) 2.3px,transparent 2.8px) left .3rem center/6px 6px no-repeat,
+             radial-gradient(circle at 50% 50%,rgba(255,244,214,.9) 0 1.1px,rgba(120,80,30,.95) 1.7px,rgba(20,10,4,.9) 2.3px,transparent 2.8px) right .3rem center/6px 6px no-repeat}
+.btn:disabled::after{opacity:.5}
+
+/* Seiten-Banner: Bronze-Plakette mit Nieten (alle Stile) */
+.ribbon,.box h2{text-shadow:0 1px 0 rgba(255,255,255,.35),0 -1px 0 rgba(0,0,0,.25)}
+.ribbon,body.themed .ribbon{background-image:radial-gradient(circle,rgba(255,248,224,.95) 0 1.2px,rgba(90,56,18,.95) 1.9px,transparent 2.6px),radial-gradient(circle,rgba(255,248,224,.95) 0 1.2px,rgba(90,56,18,.95) 1.9px,transparent 2.6px),linear-gradient(var(--rib1,#ffd88a),var(--rib2,#d39a3e));
+  background-size:6px 6px,6px 6px,100% 100%;background-position:left .45rem center,right .45rem center,0 0;background-repeat:no-repeat}
+
+/* Karten & Kästen: gemeißelte Innenkante */
+.card,.row,.quest,.runeCard{box-shadow:inset 0 0 0 1px rgba(255,226,170,.07),inset 0 1px 0 rgba(255,255,255,.07),inset 0 -.2rem .5rem rgba(0,0,0,.25),0 .14rem .4rem rgba(0,0,0,.4)}
+.box{box-shadow:0 0 0 2px rgba(12,7,3,.9),0 1.2rem 2.4rem rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,226,170,.1),inset 0 0 1.6rem rgba(0,0,0,.45)}
+
+/* Zwergenhalle: Steinplatten mit Bronze-Fugen */
+body.th-halle .page{background:radial-gradient(ellipse 95% 38% at 50% 0%,rgba(232,165,82,.12),transparent 70%),radial-gradient(ellipse 120% 70% at 50% 110%,rgba(0,0,0,.55),transparent 60%),var(--tex),linear-gradient(var(--bg1),var(--bg2))}
+body.th-halle .card,body.th-halle .row,body.th-halle .quest{background:linear-gradient(100deg,rgba(84,68,54,.92),rgba(36,29,23,.95) 72%);border-color:#6e5435}
+body.th-halle .ocard{background-color:rgba(28,23,19,.8)}
+body.th-halle .box{background:radial-gradient(ellipse 90% 30% at 50% 0%,rgba(232,165,82,.13),transparent 70%),var(--tex),linear-gradient(#2e2824,#120f0c);border-color:#b27b35}
+body.th-halle .btn:not(.green):not(.red):not(.blue):not(.gold):not(.endless){background:linear-gradient(#6a5646,#3a2e24);border-color:#c08a4a}
+body.th-halle .hint{color:#cdb89a}
+/* 6.7 Ergebnis kompakt */
+.r67Wrap{margin:.35rem 0 .2rem}
+.r67Grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.32rem}
+.r67T{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.32rem .15rem .28rem;border-radius:.55rem;min-width:0;
+  background:linear-gradient(rgba(255,240,210,.07),rgba(0,0,0,.28));border:1px solid rgba(217,163,90,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.r67T b{font-size:1.02rem;color:#fff3dc;display:flex;align-items:center;gap:.2rem;white-space:nowrap;font-weight:900}
+.r67T b img.ii{height:1.05rem}
+.r67T span{font-size:.62rem;color:#cdb89a;margin-top:.05rem}
+.r67Loot{margin-top:.4rem;display:flex;flex-direction:column;gap:.3rem;padding:.35rem .4rem;border-radius:.6rem;background:rgba(0,0,0,.28);border:1px solid rgba(217,163,90,.25)}
+.r67LRow{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem}
+.r67LT{font-size:.66rem;color:#ffcf6b;font-weight:800;width:100%;display:flex;align-items:center;gap:.2rem}
+.r67LT img.ii{height:.9rem}
+.r67Ch{display:inline-flex;align-items:center;gap:.15rem;padding:.05rem .4rem .05rem .1rem;border-radius:.5rem;background:rgba(0,0,0,.3);border:1px solid var(--rc)}
+.r67Ch canvas{width:34px;height:27px}
+.r67Ch b{font-size:.86rem;color:#fff3dc}
+.r67Ch small{font-size:.58rem;color:#cdb89a;max-width:5.2rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r67W{display:inline-flex;border-radius:.45rem;border:1.5px solid var(--rc,#6b4a2b);background:rgba(0,0,0,.35)}
+.r67W.r0{--rc:#9a9a9a}.r67W.r1{--rc:#5fb0ff}.r67W.r2{--rc:#9a6bff}.r67W.r3{--rc:#ffc23a}.r67W.r4{--rc:#ff4a5a}
+.r67W canvas{width:36px;height:36px}
+.r67More{font-size:.75rem;color:#cdb89a;font-weight:800;padding:0 .2rem}
+details.r67Mine{margin-top:.35rem;text-align:center;color:#ffd34d}
+details.r67Mine summary{list-style:none;cursor:pointer;font-weight:800}
+details.r67Mine summary::-webkit-details-marker{display:none}
+details.r67Mine .r67N{font-size:.62rem;color:#9be070;margin-left:.2rem;border:1px solid rgba(155,224,112,.5);border-radius:.6rem;padding:0 .35rem}
+details.r67Mine .small{color:#9be070;margin-top:.2rem}
+/* 6.7 Massen-Öffnung kompakt */
+.tr2Ov.r67Done .tr2Cv{max-height:96px;width:auto!important;height:auto!important;opacity:.85;transition:max-height .4s,opacity .4s}
+.tr67Hi{display:flex;flex-direction:column;gap:.3rem;margin:.2rem 0}
+.tr67Row{display:flex;align-items:center;gap:.45rem;padding:.25rem .45rem .25rem .25rem;border-radius:.6rem;background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(0,0,0,.2));border:1.5px solid var(--rc);animation:tr2In .3s ease-out both}
+.tr67Row canvas{width:40px;height:40px;flex:none}
+.tr67Row .grow{display:flex;flex-direction:column;min-width:0}
+.tr67Row b{font-size:.88rem;color:var(--rc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr67Row b i{font-style:normal;color:#fff3dc;font-size:.78rem}
+.tr67Row small{font-size:.62rem;color:#cdb89a}
+.tr67Row.r4{box-shadow:0 0 12px rgba(255,74,74,.4)}.tr67Row.r3{box-shadow:0 0 10px rgba(255,176,46,.3)}
+.tr67Hi .tr67Kos{flex-direction:row;padding:.25rem .45rem;gap:.45rem}
+.tr67Hi .tr67Kos canvas{width:40px;height:40px}
+details.tr67Luck{margin:.35rem 0;background:rgba(0,0,0,.28);border:1px solid rgba(255,211,77,.28);border-radius:.7rem;padding:.35rem .55rem}
+details.tr67Luck summary{list-style:none;cursor:pointer;font-weight:800;color:#ffd34d;font-size:.82rem;display:flex;align-items:center;gap:.3rem}
+details.tr67Luck summary::-webkit-details-marker{display:none}
+details.tr67Luck summary span{margin-left:auto;font-size:.66rem;color:#cdb89a;font-weight:700}
+details.tr67Luck .tr2Luck{border:0;background:none;padding:.3rem 0 0;margin:0}
+.q67Rw{font-size:.64rem;color:#ffd79a;margin:.05rem 0 .25rem;display:flex;align-items:center;gap:.2rem;flex-wrap:wrap}
+.q67Rw img.ii{height:.85rem}
