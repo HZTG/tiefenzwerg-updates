@@ -1,11 +1,11 @@
 {
-  "versionCode": 89,
-  "versionName": "7.4.1",
+  "versionCode": 90,
+  "versionName": "7.4.2",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 6973629,
+  "size": 6980057,
   "date": "2026-12-13",
   "notes": [
-    "App-Icon jetzt in der eckigen Version"
+    "Götterbaum neu gezeichnet im Stil des App-Icons: verdrehter Stamm, blaue Krone, Nordlicht, Berge, Kristalle und Ratatöskr"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
