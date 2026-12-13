@@ -1,16 +1,13 @@
 {
-  "versionCode": 77,
-  "versionName": "6.7",
+  "versionCode": 78,
+  "versionName": "6.8",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 5444405,
+  "size": 5452051,
   "date": "2026-12-13",
   "notes": [
-    "Neuer Tagesboss: der Ahnenkoloss mit Runenkernen, 3 Phasen und Tageselement",
-    "Neuer Stil Zwergenhalle, Zwergen-Schrift, genietete Knöpfe",
-    "Champions & Elite-Gegner stärker, Raum-Ereignisse gegen Langeweile",
-    "Runenkern abgeschwächt, Lauf-Start ausgewogener",
-    "3 schwerere Tagesaufgaben mit besserer Beute",
-    "Übersichtliche Ergebnis- und Truhen-Anzeige, Atze-Anpassen wieder da"
+    "Behauene Rahmen: Knöpfe, Fenster und Karten mit grob behauenen Rändern – je Menü-Stil aus Stein, Holz, Gold, Kristall, Obsidian, Eis oder Rinde",
+    "Zwergenhalle wärmer: Basalt & Bronze statt Grau, Bronze-Eckbeschläge",
+    "Fix: Atze/Svea anpassen – Fertig-Knopf immer sichtbar, Menü lässt sich wieder schließen"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",

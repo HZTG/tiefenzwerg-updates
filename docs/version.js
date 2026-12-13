@@ -1,2 +1,2 @@
 /* wird von release.sh geschrieben */
-window.TZ_VER = { code: 77, name: "6.7" };
+window.TZ_VER = { code: 78, name: "6.8" };

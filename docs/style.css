@@ -1620,3 +1620,56 @@ details.tr67Luck summary span{margin-left:auto;font-size:.66rem;color:#cdb89a;fo
 details.tr67Luck .tr2Luck{border:0;background:none;padding:.3rem 0 0;margin:0}
 .q67Rw{font-size:.64rem;color:#ffd79a;margin:.05rem 0 .25rem;display:flex;align-items:center;gap:.2rem;flex-wrap:wrap}
 .q67Rw img.ii{height:.85rem}
+/* =================== 6.8 Stil: behauene Rahmen (Bilder aus stil68.js) =================== */
+/* Knöpfe */
+body.sf68 .btn{border-image:var(--sfBtn) 30 / 6.5px / 2px round;border-radius:3px;background-clip:padding-box!important;isolation:isolate;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -.22rem .35rem rgba(0,0,0,.3),0 .3rem .5rem rgba(0,0,0,.42)}
+body.sf68 .btn:active{box-shadow:inset 0 .15rem .4rem rgba(0,0,0,.5)}
+body.sf68 .btn.mini,body.sf68 .btn.small{border-image-width:5px;border-image-outset:1px}
+body.sf68 .btn.green,body.sf68 .btn.endless{border-image-source:var(--sfG)}
+body.sf68 .btn.red{border-image-source:var(--sfR)}
+body.sf68 .btn.blue{border-image-source:var(--sfBl)}
+body.sf68 .btn.gold{border-image-source:var(--sfGo)}
+body.sf68 .btn::before{left:0;right:0;top:0;bottom:0;height:auto;border-radius:0;z-index:-1;mix-blend-mode:overlay;opacity:.7;
+  background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,.06) 42%,rgba(0,0,0,0) 48%,rgba(0,0,0,.12)),var(--grain68) 0 0/96px 96px}
+body.sf68 .big{border-radius:4px}
+/* Fenster */
+body.sf68 .box{border-image:var(--sfBox) 30 / 11px / 3px round;border-radius:4px;background-clip:padding-box!important;
+  box-shadow:0 1.2rem 2.4rem rgba(0,0,0,.7),inset 0 0 1.6rem rgba(0,0,0,.45)}
+body.sf68 .box.tier1{border-image-source:var(--sfBlM)}
+body.sf68 .box.tier2{border-image-source:var(--sfPuM)}
+body.sf68 .box.tier3{border-image-source:var(--sfGoM)}
+/* Karten & Zeilen */
+body.sf68 .card{border-image:var(--sfCard) 30 / 7px / 2px round;border-radius:3px;background-clip:padding-box!important}
+body.sf68 :is(.row,.quest,.runeCard,.mine,.statgrid div,.ocard,.chestCard,.premCard,.soCard,.petCard){border-image:var(--sfRow) 30 / 5px / 1px round;border-radius:3px;background-clip:padding-box!important}
+body.sf68 :is(.ocard,.chestCard,.premCard,.soCard,.petCard,.card)::after{border-radius:1px}
+body.sf68 .ocard.eq,body.sf68 .quest.ready{border-image-source:var(--sfGL)}
+body.sf68 .quest.bonus{border-image-source:var(--sfGoL)}
+body.sf68 .r67T,body.sf68 .r67Loot{border-image:var(--sfRow) 30 / 5px / 0 round;border-radius:2px;background-clip:padding-box!important}
+/* Leisten & Bedienelemente */
+body.sf68 :is(.iconbtn,.railBtn){border-image:var(--sfBtn) 30 / 6px / 1px round;border-radius:3px;background-clip:padding-box!important}
+body.sf68 .railBtn.glow{border-image-source:var(--sfGL)}
+body.sf68 .chip{border-image:var(--sfRow) 30 / 5px / 1px round;border-radius:3px;background-clip:padding-box!important}
+body.sf68 .navbar button{border-image:var(--sfRow) 30 / 5px / 1px round;border-radius:3px;background-clip:padding-box!important}
+body.sf68 .navbar button.on{border-image-source:var(--sfBtn)}
+body.sf68 :is(.playCard,.chapterSel){border-image:var(--sfHero) 30 / 10px / 2px round;border-radius:4px;background-clip:padding-box!important}
+/* Anpassen-Fenster (Atze/Svea): Vorschau oben und Knöpfe unten bleiben stehen, nur die Optionen scrollen */
+.box.cust68{padding-bottom:0}
+.box.cust68 .ttRows{max-height:none;overflow:visible;overscroll-behavior:auto}
+.box.cust68 .ttPrev{position:sticky;top:-.75rem;z-index:3;margin:-.75rem -.75rem .3rem;padding:.6rem .75rem .35rem;background:linear-gradient(var(--bg1,#3a2818) 92%,rgba(0,0,0,0))}
+.box.cust68 #panelBtns{position:sticky;bottom:0;z-index:3;margin:.4rem -.75rem 0;padding:.6rem .75rem .75rem;background:linear-gradient(rgba(0,0,0,0),var(--bg2,#1d120a) 30%)}
+/* weitere Flächen: Helden-Tafeln, Abschnitte, Reiter */
+body.sf68 :is(.mgHero,.armHero,.bxHero,.treeHead,.treeWrap,.mgSoonBanner,.peBest){border-image:var(--sfHero) 30 / 9px / 2px round;border-radius:3px;background-clip:padding-box!important}
+body.sf68 :is(.fgTier,.rSec,.tr2Luck,.chDrop,.swCard,.amPanel,.gmLuck,.bxSoon,.bxT,.bxPh,.mgStats>div,.kfHint,.armSeg,.modeTabs,.fgTabs,.kapHead button,.tr67Row,.tr2Res .tr2Cnt){border-image:var(--sfRow) 30 / 5px / 1px round;border-radius:3px;background-clip:padding-box!important}
+body.sf68 :is(.fuseRow,.gmTab,.armChips button){border-image:var(--sfRow) 30 / 5px / 1px round;border-radius:3px;background-clip:padding-box!important}
+body.sf68 :is(.gmTab.on,.armChips button.on,.kapHead button.on,.bxSoon.on){border-image-source:var(--sfBtn)}
+body.sf68 :is(.modeTabs button.on,.fgTabs button.on,.armSeg button.on){border:0 solid transparent;border-image:var(--sfBtn) 30 / 6px / 1px round;border-radius:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -.15rem .3rem rgba(0,0,0,.3)}
+body.sf68 .modeTabs #modeEnd.on{border-image-source:var(--sfG)}
+body.sf68 .modeTabs #modeDay.on{border-image-source:var(--sfR)}
+body.sf68 .bxT.next{border-image-source:var(--sfGoL)}
+/* Zwergenhalle 6.8: warmer Basalt statt Grau */
+body.th-halle .card,body.th-halle .row,body.th-halle .quest{background:linear-gradient(100deg,rgba(66,47,32,.94),rgba(26,18,12,.96) 72%)}
+body.th-halle .ocard{background-color:rgba(30,21,14,.82)}
+body.th-halle .box{background:radial-gradient(ellipse 90% 30% at 50% 0%,rgba(236,160,72,.14),transparent 70%),var(--tex),linear-gradient(#2c2119,#110b07)}
+body.th-halle .btn:not(.green):not(.red):not(.blue):not(.gold):not(.endless){background:linear-gradient(#5e4632,#2a1d13)}
+body.th-halle .page{background:radial-gradient(ellipse 95% 38% at 50% 0%,rgba(236,160,72,.16),transparent 70%),radial-gradient(ellipse 120% 70% at 50% 110%,rgba(0,0,0,.55),transparent 60%),var(--tex),linear-gradient(var(--bg1),var(--bg2))}
