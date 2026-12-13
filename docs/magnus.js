@@ -1480,6 +1480,7 @@ function qmPaintCv(root) {
   if (typeof gmPaintCosm === 'function') gmPaintCosm(root);
   if (typeof ksSlotOf !== 'function') return;
   (root || document).querySelectorAll('canvas.cosv').forEach(c => {
+    if (typeof cvVisible === 'function') { if (c._vis !== undefined && !cvVisible(c)) return; cvVisible(c); } // 7.4.6: nur Sichtbares malen
     const id = c.dataset.c; if (!id || !ksSlotOf(id)) return;
     const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); const eq = equippedItem();
     KS_FORCE = id; try { drawDwarf(g, c.width / 2, c.height * 0.7, 1, c.width / 62, outfitObj(), { t: time, weapon: eq.type, metal: RARITY[eq.rar].metal }); } catch (e) { } KS_FORCE = undefined;
@@ -1487,6 +1488,7 @@ function qmPaintCv(root) {
 }
 function qmPaintAll(root) {
   (root || document).querySelectorAll('canvas.qmCv').forEach(c => {
+    if (typeof cvVisible === 'function') { if (c._vis !== undefined && !cvVisible(c)) return; cvVisible(c); } // 7.4.6: nur Sichtbares malen
     const g = c.getContext('2d'), k = c.dataset.qm, W_ = c.width, H_ = c.height, t = time;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W_, H_); g.lineJoin = 'round'; g.lineCap = 'round';
     if (k === 'p1' || k === 'p2') {
@@ -1506,7 +1508,7 @@ function qmPaintAll(root) {
   });
 }
 let qmPortraitUrl = null;
-function qmPortrait() { if (qmPortraitUrl) return qmPortraitUrl; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.translate(32, 58); g.scale(0.34, 0.34); drawMagnusFig(g, { t: 0, pose: 'idle', ph: 2, tail: 1 }); return (qmPortraitUrl = c.toDataURL()); }
+function qmPortrait() { if (qmPortraitUrl) return qmPortraitUrl; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.translate(32, 58); g.scale(0.34, 0.34); drawMagnusFig(g, { t: 0, pose: 'idle', ph: 2, tail: 1 }); return (qmPortraitUrl = tzBlobUrl(c.toDataURL())); }
 function qmSelBar() {
   const sel = qmSel(), S1 = bxState(), S2 = qmState(), neu = !save.qmSeen;
   return `<div class="bossSel">

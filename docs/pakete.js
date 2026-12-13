@@ -383,12 +383,14 @@ if (typeof bxB === 'function') {
     fx.width = Math.round(w * dpr); fx.height = Math.round(h * dpr);
     const g = fx.getContext('2d'); g.scale(dpr, dpr);
     const F = Array.from({ length: 34 }, () => ({ x: rand(0, w), y: rand(0, h), vx: rand(-8, 8), vy: rand(-12, -3), ph: rand(0, TAU), s: rand(1.2, 2.6), leaf: Math.random() < 0.35 }));
-    let last = performance.now();
+    let last = performance.now(), b0 = 0, b1 = 0;
     const step = now => {
       if (!fx.isConnected || curTab !== 'power') return;
-      if (now - last < 31 || (typeof cvVisible === 'function' && !cvVisible(fx))) { requestAnimationFrame(step); return; } // 7.1: 30 Bilder/s
+      if (!tzUiDue(now, last) || (typeof cvVisible === 'function' && !cvVisible(fx))) { requestAnimationFrame(step); return; } // 7.4.6: Takt nach Einstellung
+      const B = typeof treeBand === 'function' ? treeBand(fx, h) : [0, h]; if (!B) { requestAnimationFrame(step); return; }
       const dt = Math.min(0.05, (now - last) / 1000); last = now; const t = now / 1000;
-      g.clearRect(0, 0, w, h);
+      g.clearRect(0, Math.min(b0, B[0]) - 2, w, Math.max(b1, B[1]) - Math.min(b0, B[0]) + 4); b0 = B[0]; b1 = B[1];
+      g.save(); g.beginPath(); g.rect(0, B[0], w, B[1] - B[0]); g.clip();
       // Polarlicht-Bänder ziehen langsam
       g.save(); g.globalCompositeOperation = 'lighter';
       for (let i = 0; i < 3; i++) { const y0 = h * (0.04 + i * 0.05);
@@ -403,7 +405,7 @@ if (typeof bxB === 'function') {
         if (f.leaf) { g.save(); g.translate(f.x, f.y); g.rotate(t * 1.5 + f.ph); g.fillStyle = `rgba(190,235,255,${a})`; ell(g, 0, 0, 1.6, 3.6); g.restore(); }
         else { g.globalAlpha = Math.max(0, a); g.drawImage(glowSpr('#bff0ff'), f.x - f.s * 4, f.y - f.s * 4, f.s * 8, f.s * 8); g.globalAlpha = 1; }
       }
-      g.restore();
+      g.restore(); g.restore();
       requestAnimationFrame(step);
     };
     requestAnimationFrame(step);

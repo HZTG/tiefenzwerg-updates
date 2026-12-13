@@ -705,7 +705,7 @@ function dwarfURL(id, size = 72) {
   const key = id + size; if (_dwarfImg[key]) return _dwarfImg[key];
   const c = document.createElement('canvas'); c.width = c.height = size * 2; const g = c.getContext('2d');
   drawDwarf(g, size, size * 1.25, 1, size / 26, OUTFIT[id], { t: 0, weapon: null });
-  return (_dwarfImg[key] = c.toDataURL());
+  return (_dwarfImg[key] = tzBlobUrl(c.toDataURL()));
 }
 const _x_lootCard = lootCard;
 lootCard = function (l, i) {

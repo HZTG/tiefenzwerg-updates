@@ -1378,6 +1378,7 @@ function bxRewardArt(M, sz) {
 }
 function bxPaintAll(root) {
   (root || document).querySelectorAll('canvas.bxCv').forEach(c => {
+    if (typeof cvVisible === 'function') { if (c._vis !== undefined && !cvVisible(c)) return; cvVisible(c); } // 7.4.6: nur Sichtbares malen
     const g = c.getContext('2d'), k = c.dataset.bx, W_ = c.width, H_ = c.height, t = time;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W_, H_);
     if (k === 'p1' || k === 'p2') {
@@ -1434,7 +1435,8 @@ function renderBoss() {
   pb.querySelectorAll('[data-bxc]').forEach(b => b.onclick = () => { const id2 = b.dataset.bxc; save.cosmOn = save.cosmOn === id2 ? null : id2; persist(); sfx('buy'); renderPage(); });
   bxPaintAll(pb); if (typeof gmPaintCosm === 'function') gmPaintCosm(pb);
 }
-function symTagSafe() { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.translate(32, 62); g.scale(0.36, 0.36); drawMaxFig(g, { t: 0, m: 0, pose: 'idle', face: 1 }); return `<img src="${c.toDataURL()}" alt="" style="width:2.6rem;height:2.6rem">`; }
+let symTagUrl = '';
+function symTagSafe() { if (!symTagUrl) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.translate(32, 62); g.scale(0.36, 0.36); drawMaxFig(g, { t: 0, m: 0, pose: 'idle', face: 1 }); symTagUrl = tzBlobUrl(c.toDataURL()); } return `<img src="${symTagUrl}" alt="" style="width:2.6rem;height:2.6rem">`; }
 {
   const _rp = renderPage;
   renderPage = function () {

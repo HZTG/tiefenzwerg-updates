@@ -2,11 +2,14 @@
 /* ================= v2.7: Glanz – coolere Waffen-Symbole, Ahnen-Segen bei großen Funden, Truhen & Glücksspiel ================= */
 
 /* ---------- 1) Waffen-Symbole: Glanz, Leuchtkante, Element-Effekte, Lichtstrahlen ---------- */
-const WI_SPRITE = {};
+const WI_SPRITE = new Map();
 function wiSprite(type, rar, elem) {
   const key = type + '|' + rar + '|' + (elem || '');
-  if (WI_SPRITE[key]) return WI_SPRITE[key];
-  wiSprite.n = (wiSprite.n || 0) + 1; if (wiSprite.n > 180) { for (const k in WI_SPRITE) delete WI_SPRITE[k]; wiSprite.n = 1; } // Speicher begrenzen (viele Varianten)
+  const hit = WI_SPRITE.get(key);
+  if (hit) { WI_SPRITE.delete(key); WI_SPRITE.set(key, hit); return hit; } // zuletzt benutzt nach hinten
+  // 7.4.6: Speicher begrenzen, aber nur die am längsten unbenutzten Bilder wegwerfen
+  // (vorher wurde bei >180 Varianten alles gelöscht und beim Scrollen alles neu – mit Unschärfe-Filter – gebaut)
+  while (WI_SPRITE.size >= 200) WI_SPRITE.delete(WI_SPRITE.keys().next().value);
   const S = 240, c = document.createElement('canvas'); c.width = c.height = S;
   const g = c.getContext('2d'), R_ = RARITY[rar], wt = WTYPES[type] || {};
   // Waffe in Ruhe auf eigene Ebene zeichnen
@@ -35,7 +38,7 @@ function wiSprite(type, rar, elem) {
     g.restore();
   }
   g.drawImage(base, 0, 0);
-  return (WI_SPRITE[key] = c);
+  WI_SPRITE.set(key, c); return c;
 }
 function drawWeaponIcon(g, w, h, type, rar, elem, t, opt = {}) {
   const R_ = RARITY[rar], rgb = hexRgb(R_.col), cx = w / 2, cy = h / 2, r = Math.min(w, h) / 2;
@@ -76,21 +79,39 @@ function drawWeaponIcon(g, w, h, type, rar, elem, t, opt = {}) {
 }
 const WI_ANIM = new Set();
 let wiLast = 0;
+/* 7.4.6: Jede leuchtende Waffe wird weiter mit ~30 Bildern/s neu gemalt, aber verteilt auf alle Bilder des Displays
+   und mit Zeitbudget – vorher wurden alle sichtbaren Waffen im selben Bild gemalt (bei vielen Mythischen ein Ruckler) */
 function wiLoop(ts) {
-  if (ts && ts - wiLast < 31) { if (WI_ANIM.size) requestAnimationFrame(wiLoop); return; } // 30 Bilder/s reichen für Glanz
-  wiLast = ts || 0;
+  wiLast = ts || performance.now();
+  const t0 = performance.now(), play = typeof state !== 'undefined' && state === 'play';
   for (const c of WI_ANIM) {
     if (!c.isConnected) { WI_ANIM.delete(c); continue; }
-    if (!cvVisible(c) || (typeof state !== 'undefined' && state === 'play')) continue;
+    if (play || !cvVisible(c) || wiLast - (c._wiT || 0) < 31) continue;
+    if (performance.now() - t0 > 2.5) break;
+    c._wiT = wiLast;
+    WI_ANIM.delete(c); WI_ANIM.add(c); // ans Ende – die anderen kommen im nächsten Bild zuerst dran
     const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
     drawWeaponIcon(g, c.width, c.height, c.dataset.wt, +c.dataset.wr, c.dataset.we || null, time, { miss: c.closest('.miss') });
   }
   if (WI_ANIM.size) requestAnimationFrame(wiLoop);
 }
 const _gz_paintCanvases = paintCanvases;
+// 7.4.6: Beim Scrollen hereinkommende Waffen nicht alle im selben Bild malen, sondern mit Zeitbudget nacheinander
+const WI_QUEUE = new Set();
+function wiQueueRun() {
+  const t0 = performance.now();
+  for (const c of WI_QUEUE) {
+    WI_QUEUE.delete(c);
+    if (c.isConnected && c.parentElement) paintCanvases(c.parentElement, true);
+    if (performance.now() - t0 > 4) break;
+  }
+  if (WI_QUEUE.size) requestAnimationFrame(wiQueueRun);
+}
 const WI_LAZY = typeof IntersectionObserver === 'function' ? new IntersectionObserver(ents => {
-  for (const en of ents) { if (!en.isIntersecting) continue; const c = en.target; WI_LAZY.unobserve(c); if (c.isConnected && c.parentElement) paintCanvases(c.parentElement, true); }
-}, { rootMargin: '300px' }) : null;
+  const was = WI_QUEUE.size;
+  for (const en of ents) { if (!en.isIntersecting) continue; const c = en.target; WI_LAZY.unobserve(c); WI_QUEUE.add(c); }
+  if (!was && WI_QUEUE.size) requestAnimationFrame(wiQueueRun);
+}, { rootMargin: '400px' }) : null;
 paintCanvases = function (root, skipChests) {
   // viele Waffen (z. B. nach „Alles freischalten“): nur die ersten sofort zeichnen, den Rest beim Scrollen
   let later = [];

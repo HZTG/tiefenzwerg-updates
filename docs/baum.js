@@ -140,34 +140,55 @@ function drawYggdrasil(g, w, h) {
 /* aktive Äste: goldener Saft + wandernde Lichtfunken */
 function treeAnimate(cv, bg) {
   const g = cv.getContext('2d'), dpr = cv.width / cv.clientWidth || 1, w = cv.clientWidth, h = cv.clientHeight;
-  let lastF = 0;
+  // 7.4.6: Der Baum selbst liegt als festes Bild darunter (wird nur einmal gemalt). Hier wird nur noch die
+  // Leuchtschicht gezeichnet – und davon nur der Streifen, den man gerade sieht.
+  bg.className = 'treeBgCv'; cv.parentElement.insertBefore(bg, cv);
+  let lastF = 0, band0 = 0, band1 = 0;
   const step = (now) => {
     if (!cv.isConnected || curTab !== 'power') return;
-    // 7.1: 30 Bilder/s reichen, und nichts zeichnen, solange der Baum nicht zu sehen ist
-    if ((now && now - lastF < 31) || (typeof cvVisible === 'function' && !cvVisible(cv))) { requestAnimationFrame(step); return; }
+    if ((now && !tzUiDue(now, lastF)) || (typeof cvVisible === 'function' && !cvVisible(cv))) { requestAnimationFrame(step); return; }
     lastF = now || 0;
+    const B = treeBand(cv, h); if (!B) { requestAnimationFrame(step); return; }
     const t = performance.now() / 1000;
-    g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(bg, 0, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, Math.min(band0, B[0]) - 2, w, Math.max(band1, B[1]) - Math.min(band0, B[0]) + 4); band0 = B[0]; band1 = B[1];
+    g.save(); g.beginPath(); g.rect(0, B[0], w, B[1] - B[0]); g.clip();
+    g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
     for (const k of Object.keys(TREE)) {
       if (k === 'root' || treeLv(k) <= 0) continue;
-      const P = treeEdgePts(k, w, h), mx = treeState(k) === 'max';
+      const P = treeEdgePts(k, w, h); if (Math.max(P[1], P[5]) < B[0] - 20 || Math.min(P[1], P[5]) > B[1] + 20) continue;
+      const mx = treeState(k) === 'max';
       g.strokeStyle = mx ? 'rgba(200,240,255,.7)' : 'rgba(120,210,255,.4)'; g.lineWidth = 4;
       g.beginPath(); g.moveTo(P[0], P[1]); g.quadraticCurveTo(P[2], P[3], P[4], P[5]); g.stroke();
       for (let i = 0; i < 3; i++) {
         const f = (t * 0.45 + i / 3 + TREE[k].x) % 1, [x, y] = bez(f, ...P);
-        const gr = g.createRadialGradient(x, y, 0, x, y, 9); gr.addColorStop(0, 'rgba(235,250,255,.95)'); gr.addColorStop(1, 'rgba(120,200,255,0)');
-        g.fillStyle = gr; g.fillRect(x - 9, y - 9, 18, 18);
+        g.drawImage(treeSpark(), x - 9, y - 9, 18, 18);
       }
     }
     // pulsierendes Wurzelherz
     const rx = w * 0.5, ry = TREE_ROWS[0] * h, pr = 30 + Math.sin(t * 2.4) * 5;
-    const hg = g.createRadialGradient(rx, ry, 2, rx, ry, pr * 1.8); hg.addColorStop(0, 'rgba(200,240,255,.65)'); hg.addColorStop(1, 'rgba(90,170,255,0)');
-    g.fillStyle = hg; g.fillRect(rx - pr * 2, ry - pr * 2, pr * 4, pr * 4);
+    if (ry + pr * 2 > B[0] && ry - pr * 2 < B[1]) {
+      const hg = g.createRadialGradient(rx, ry, 2, rx, ry, pr * 1.8); hg.addColorStop(0, 'rgba(200,240,255,.65)'); hg.addColorStop(1, 'rgba(90,170,255,0)');
+      g.fillStyle = hg; g.fillRect(rx - pr * 2, ry - pr * 2, pr * 4, pr * 4);
+    }
     g.restore();
     requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
+}
+/* sichtbarer Streifen einer Baum-Leinwand (in ihren CSS-Pixeln), oder null */
+function treeBand(cv, h) {
+  const pb = $('pageBody'); if (!pb) return null;
+  const r = cv.getBoundingClientRect(), q = pb.getBoundingClientRect();
+  const y0 = Math.max(0, q.top - r.top), y1 = Math.min(h, q.bottom - r.top);
+  return y1 > y0 ? [y0, y1] : null;
+}
+let TREE_SPARK = null;
+function treeSpark() { // Lichtfunke als fertiges Bildchen statt pro Funke ein neuer Verlauf
+  if (TREE_SPARK) return TREE_SPARK;
+  const c = document.createElement('canvas'); c.width = c.height = 36; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(18, 18, 0, 18, 18, 18); gr.addColorStop(0, 'rgba(235,250,255,.95)'); gr.addColorStop(1, 'rgba(120,200,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 36, 36); return (TREE_SPARK = c);
 }
 
 /* ---------- Seite ---------- */

@@ -139,7 +139,7 @@ function drawSym(g, k) {
   g.restore();
 }
 function symImg(k) {
-  if (!SYM_IMG[k]) { const c = document.createElement('canvas'); c.width = c.height = 96; drawSym(c.getContext('2d'), k); SYM_IMG[k] = c.toDataURL(); }
+  if (!SYM_IMG[k]) { const c = document.createElement('canvas'); c.width = c.height = 96; drawSym(c.getContext('2d'), k); SYM_IMG[k] = tzBlobUrl(c.toDataURL()); }
   return SYM_IMG[k];
 }
 function symTag(k, cls = '') { return `<img class="sym ${cls}" src="${symImg(k)}" alt="${SYM_NAME[k]}">`; }

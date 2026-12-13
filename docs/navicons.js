@@ -95,7 +95,7 @@ function navIconURL(id) {
   const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
   g.translate(64, 64); g.scale(2.95, 2.95); g.lineJoin = 'round'; g.lineCap = 'round';
   try { NAV_IC[id](g); } catch (e) { console.warn('navIcon', id, e); }
-  return (_navUrl[id] = c.toDataURL());
+  return (_navUrl[id] = tzBlobUrl(c.toDataURL()));
 }
 function navApplyIcons() {
   document.querySelectorAll('.navbar button[data-tab]').forEach(b => {

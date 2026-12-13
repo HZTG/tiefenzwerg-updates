@@ -781,9 +781,15 @@ hmPreview = function (c) {
 };
 
 /* ---------- Menü-Seite ---------- */
+const HX_THUMB_BG = new Map();
+function hxThumbKey(c) { return c.dataset.w + '|' + c.width + 'x' + c.height; }
 function hxBossThumb(c) {
   const w = +c.dataset.w, g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
-  const t = time; g.save(); g.scale(c.width / 160, c.height / 120); g.save(); g.scale(0.4, 0.4); hmBg(g, { w, cam: 0, t }); g.restore();
+  const t = time; g.save(); g.scale(c.width / 160, c.height / 120);
+  // 7.4.6: Hintergrund einmal pro Welt als Bild merken (vorher jedes Bild komplett neu mit allen Ebenen gemalt)
+  const key = hxThumbKey(c); let bgc = HX_THUMB_BG.get(key);
+  if (!bgc) { bgc = document.createElement('canvas'); bgc.width = c.width; bgc.height = c.height; const bg = bgc.getContext('2d'); bg.scale(c.width / 160 * 0.4, c.height / 120 * 0.4); hmBg(bg, { w, cam: 0, t: 0 }); HX_THUMB_BG.set(key, bgc); }
+  g.drawImage(bgc, 0, 0, 160, 120);
   const B = { x: 80, y: 110, face: -1, st: 'walk', hp: 1, max: 1, inv: 0, gy: 110 };
   if (w === 4) { B.y = 104; B.gy = 112; g.save(); g.translate(80, 100); g.scale(0.8, 0.8); g.translate(-80, -100); hxDrawMagpie(g, B, t); g.restore(); }
   else { g.save(); g.translate(80, 110); g.scale(0.85, 0.85); g.translate(-80, -110); hmDrawBoss(g, B, w, t); g.restore(); }
@@ -841,14 +847,15 @@ hmRenderPage = function () {
     if (save.mgSel !== 'hermes') return;
     const pb = $('pageBody'); hxClaimMs();
     pb.querySelectorAll('[data-story]').forEach(b => b.onclick = () => { sfx('click'); HM.forceStory = +b.dataset.story; hmOpen(+b.dataset.story, 0); });
-    pb.querySelectorAll('canvas.hmBossC').forEach(hxBossThumb);
+    // 7.4.6: Boss-Bilder nicht alle beim Öffnen bauen – schon gebaute sofort, neue beim Hinscrollen (eins pro Takt)
+    pb.querySelectorAll('canvas.hmBossC').forEach(c => { if (HX_THUMB_BG.has(hxThumbKey(c))) hxBossThumb(c); else if (typeof CV_IO !== 'undefined' && CV_IO) { c._vis = false; CV_IO.observe(c); } else hxBossThumb(c); });
     pb.querySelectorAll('canvas.hmPetC').forEach(c => { const g = c.getContext('2d'); g.clearRect(0, 0, 56, 56); try { petDrawAt(g, c.dataset.k, 28, 34, 1.6, 1, 0.3, false); } catch (e) { } });
     const bsel = pb.querySelector('[data-mgsel="hermes"] small'); if (bsel) bsel.innerHTML = rich(`${hmAllStars()}/60 📜`);
     if (typeof ksPaint === 'function') ksPaint(pb);
     if (typeof fixIcons === 'function') fixIcons(pb);
   };
 }
-setInterval(() => { if (state === 'menu' && curTab === 'minis' && !HM.on && save.mgSel === 'hermes') { const pb = $('pageBody'); if (!pb) return; pb.querySelectorAll('canvas.hmBossC').forEach(c => { if (!c._vis || typeof cvVisible !== 'function' || cvVisible(c)) hxBossThumb(c); }); } }, 80);
+setInterval(() => { if (state === 'menu' && curTab === 'minis' && !HM.on && save.mgSel === 'hermes') { const pb = $('pageBody'); if (!pb) return; let built = 0; pb.querySelectorAll('canvas.hmBossC').forEach(c => { if (typeof cvVisible === 'function' && !cvVisible(c)) return; if (!HX_THUMB_BG.has(hxThumbKey(c)) && built++) return; hxBossThumb(c); }); } }, 80);
 
 /* ---------- 7.4.4: Übergang zum nächsten Level ----------
    Statt sofort umzuschalten: Eine Blende zieht sich um Hermes zusammen, eine Titelkarte mit Welt, Level

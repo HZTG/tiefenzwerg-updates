@@ -3,13 +3,25 @@
      wenn sie wirklich zu sehen sind – der Rest erst beim Hinscrollen bzw. beim Öffnen des Unter-Reiters.
      Vorher hat z. B. die Garderobe beim Öffnen alle ~100 Zwerg-Vorschauen auf einmal gemalt. */
 
+// 7.4.6: hereinscrollende Vorschauen mit Zeitbudget pro Bild malen statt alle auf einmal
+const P71_Q = [];
+function p71Run() {
+  const t0 = performance.now();
+  while (P71_Q.length) {
+    const c = P71_Q.shift(), f = c._p71; c._p71 = null;
+    if (f && c.isConnected) { c._p71done = true; try { f(c); } catch (e) { } }
+    if (performance.now() - t0 > 4) break;
+  }
+  if (P71_Q.length) requestAnimationFrame(p71Run);
+}
 const P71_IO = typeof IntersectionObserver === 'function' ? new IntersectionObserver(ents => {
+  const was = P71_Q.length;
   for (const en of ents) {
     if (!en.isIntersecting) continue;
-    const c = en.target, f = c._p71; P71_IO.unobserve(c); c._p71 = null;
-    if (f && c.isConnected) { c._p71done = true; try { f(c); } catch (e) { } }
+    const c = en.target; P71_IO.unobserve(c); if (c._p71) P71_Q.push(c);
   }
-}, { rootMargin: '260px 0px' }) : null;
+  if (!was && P71_Q.length) requestAnimationFrame(p71Run);
+}, { rootMargin: '360px 0px' }) : null;
 
 function p71Near(c) { const r = c.getBoundingClientRect(); return r.width > 0 && r.bottom > -260 && r.top < innerHeight + 260; }
 function p71InPage(root) { return root === document || (root && root.id === 'pageBody') || !!(root && root.closest && root.closest('#pageBody')); }
@@ -23,8 +35,14 @@ function p71Lazy(name, classes) {
     const R = root || document;
     if (!R.querySelectorAll || !p71InPage(R)) return orig.apply(this, arguments);
     const off = [];
-    for (const c of R.querySelectorAll(sel)) {
-      if (c._p71done || (!c._p71 && p71Near(c))) continue;
+    // 7.4.6: erst alle Positionen lesen, dann Klassen ändern – sonst muss der Browser nach jeder Änderung neu
+    // layouten (bei ~200 Waffenbildern war das ein Hänger von fast einer halben Sekunde beim Öffnen der Waffenkammer)
+    const cand = [];
+    for (const c of R.querySelectorAll(sel)) if (!c._p71done) cand.push(c);
+    const near = cand.map(c => !c._p71 && p71Near(c));
+    for (let i = 0; i < cand.length; i++) {
+      const c = cand[i];
+      if (near[i]) continue;
       if (!c._p71) { c._p71 = cc => window[name](cc.parentElement || cc); P71_IO.observe(c); }
       const ks = classes.filter(k => c.classList.contains(k)); ks.forEach(k => c.classList.remove(k)); off.push([c, ks]);
     }

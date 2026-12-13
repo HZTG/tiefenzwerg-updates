@@ -1,11 +1,13 @@
 {
-  "versionCode": 94,
-  "versionName": "7.4.6",
+  "versionCode": 95,
+  "versionName": "7.4.7",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 6014693,
+  "size": 6018803,
   "date": "2026-12-13",
   "notes": [
-    "Neues App-Icon: Weltenbaum-Silhouette vor Nordlicht – auf dem Handy viel besser erkennbar"
+    "Menüs flüssig auch bei 90/120 Hz: Lager folgt der Bildrate-Einstellung",
+    "Waffenkammer, Botenlauf und Götterbaum öffnen deutlich schneller",
+    "Weniger Ruckler beim Scrollen, Glücksautomat und Bosse ruhiger"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",

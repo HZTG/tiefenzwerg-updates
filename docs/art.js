@@ -1003,7 +1003,14 @@ function iconCanvas(name) {
   return (_iconCache[name] = c);
 }
 function hasIcon(n) { return !!(UI[n] || (n.startsWith('w_') && WTYPES[n.slice(2)]) || (n.startsWith('sk_')) || (n.startsWith('t_'))); }
-function iconURL(name) { return _iconUrl[name] || (_iconUrl[name] = iconCanvas(name).toDataURL()); }
+function iconURL(name) {
+  let u = _iconUrl[name]; if (u) return u;
+  u = iconCanvas(name).toDataURL();
+  // 7.4.6: kurze blob:-Adresse statt ~9 KB data:-Text pro Symbol – jede Menüseite war sonst 0,3–0,9 MB HTML,
+  // das bei jedem Seitenwechsel neu eingelesen werden musste
+  try { const bin = atob(u.slice(u.indexOf(',') + 1)), a = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) a[k] = bin.charCodeAt(k); u = URL.createObjectURL(new Blob([a], { type: 'image/png' })); } catch (e) { }
+  return (_iconUrl[name] = u);
+}
 function rich(str) { return String(str).replace(/\{([a-z_]+)\}/g, (m, n) => hasIcon(n) ? `<img class="ii" src="${iconURL(n)}" alt="">` : m); }
 function plain(str) { return String(str).replace(/\{([a-z_]+)\}\s?/g, (m, n) => hasIcon(n) ? '' : m); }
 /* Text mit Icons auf dem Canvas */

@@ -58,17 +58,24 @@
   /* ---------- Keine Zoom-/Wisch-Gesten des Browsers ---------- */
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
   document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
-  document.addEventListener('touchmove', e => {
-    if (e.touches && e.touches.length > 1) { e.preventDefault(); return; }
-    let el = e.target;
+  // 7.4.6: ob der Finger auf etwas Scrollbarem liegt, wird einmal beim Aufsetzen geprüft – nicht bei jeder Bewegung
+  // (getComputedStyle für die ganze Elternkette bei jedem touchmove bremste das Scrollen)
+  let tmFree = false;
+  const scrollFree = t => {
+    let el = t;
     while (el && el !== document.body) {
+      if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') return true;
       const cs = getComputedStyle(el);
-      if ((cs.overflowY === 'auto' || cs.overflowY === 'scroll') && el.scrollHeight > el.clientHeight) return;
-      if ((cs.overflowX === 'auto' || cs.overflowX === 'scroll') && el.scrollWidth > el.clientWidth) return;
-      if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') return;
+      if ((cs.overflowY === 'auto' || cs.overflowY === 'scroll') && el.scrollHeight > el.clientHeight) return true;
+      if ((cs.overflowX === 'auto' || cs.overflowX === 'scroll') && el.scrollWidth > el.clientWidth) return true;
       el = el.parentElement;
     }
-    e.preventDefault();
+    return false;
+  };
+  document.addEventListener('touchstart', e => { tmFree = scrollFree(e.target); }, { passive: true, capture: true });
+  document.addEventListener('touchmove', e => {
+    if (e.touches && e.touches.length > 1) { e.preventDefault(); return; }
+    if (!tmFree) e.preventDefault();
   }, { passive: false });
   document.addEventListener('contextmenu', e => { if (!/TEXTAREA|INPUT/.test(e.target.tagName)) e.preventDefault(); });
 

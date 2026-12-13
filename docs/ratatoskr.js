@@ -179,7 +179,8 @@ function ratSeek(avoid, done) { const S = ratSeekInit(avoid); if (!S) { done(nul
 function ratSeekStep() {
   const S = RAT.seek, t0 = performance.now();
   if (S.mode !== RAT.mode || !S.root.isConnected) { RAT.seek = null; return; }
-  while (S.i < 40) { S.i++; const P = ratTryCand(S); if (P) { RAT.seek = null; S.done(P); return; } if (performance.now() - t0 > 1.2) return; }
+  if (t0 - (RAT.scrT || 0) < 250) return; // 7.4.6: während gescrollt wird, keine Platzsuche (Trefferprüfung kostet dann am meisten)
+  while (S.i < 40) { S.i++; const P = ratTryCand(S); if (P) { RAT.seek = null; S.done(P); return; } if (performance.now() - t0 > 0.8) return; }
   RAT.seek = null; S.done(null);
 }
 function ratCur() { // aktuelle Position in #wrap-Koordinaten
@@ -232,7 +233,7 @@ function ratFrame(now) {
       else if (RAT.mode === 'perch') { RAT.P = null; ratJump({ s: ratPickRest() }, true); }
       else { ratGo(RAT.s + (Math.random() < 0.5 ? -1 : 1) * (150 + Math.random() * 90), 420, () => { RAT.rest = 2 + Math.random() * 3; }); RAT.flick = 0.5; } }, true);
     // Scroll-Stand merken (Scroll-Ereignisse kommen ohnehin, hier kostet das Lesen nichts extra)
-    document.addEventListener('scroll', e => { const t = e.target; if (t && t.nodeType === 1) t._ratY = t.scrollTop; }, { capture: true, passive: true });
+    document.addEventListener('scroll', e => { const t = e.target; if (t && t.nodeType === 1) { t._ratY = t.scrollTop; RAT.scrT = performance.now(); } }, { capture: true, passive: true });
   }
   if (vis !== RAT.vis) { RAT.vis = vis; RAT.cv.style.display = RAT.hit.style.display = vis ? '' : 'none'; if (!vis && RAT.note) RAT.note.classList.remove('on'); RAT.px = -1e4; }
   if (!vis) { RAT.lt = now; return; }
