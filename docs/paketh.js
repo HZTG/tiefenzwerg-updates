@@ -187,7 +187,7 @@ const FG_TABS = [
       const map = t => /Boss-Waffen/.test(t) ? 'boss' : /gießen/i.test(t) ? 'cast' : /Rüstungssets|Rüstungen/i.test(t) ? 'arm' : /Veredelung|Element/i.test(t) ? 'up' : null;
       for (const el of kids) {
         if (el.classList.contains('sec')) { const g = map(el.textContent); if (g) grp = g; }
-        if (grp) el.dataset.fg = grp;
+        if (grp) el.dataset.fgg = grp; // 7.4.10: eigenes Merkmal – data-fg tragen schon die Upgrade-Knöpfe
       }
       // Kennzahlen je Reiter
       const sh = save.bshards || {};
@@ -195,7 +195,7 @@ const FG_TABS = [
       const upNext = ['weapon', 'armor'].filter(k => { const L = k === 'weapon' ? WEAPONS : ARMORS, n = L[save.forge[k] + 1]; return n && save.gems >= n.cost && !(n.mine && (save.mineLv || 1) < n.mine); }).length;
       const castOk = FORGE_CASTS.filter(F => !(F.ch && save.unlocked < F.ch) && canPay(F.cost)).length;
       const badge = { up: upNext, cast: castOk, boss: bossReady, arm: 0 };
-      const has = id => body.querySelector(`[data-fg="${id}"]`);
+      const has = id => body.querySelector(`[data-fgg="${id}"]`);
       let cur = save.fgTab && has(save.fgTab) ? save.fgTab : (bossReady ? 'boss' : 'up');
       const bar = document.createElement('div'); bar.className = 'fgTabs';
       bar.innerHTML = FG_TABS.filter(t => has(t.id)).map(t => `<button data-fgt="${t.id}" class="${t.id === cur ? 'on' : ''}">${t.ic}<span>${t.name}</span>${badge[t.id] ? `<i class="dot">${badge[t.id]}</i>` : ''}</button>`).join('');
@@ -211,13 +211,13 @@ const FG_TABS = [
         const vis = info.filter(o => o.score < 3).length, rest = info.filter(o => o.score >= 3).slice(Math.max(0, 4 - vis));
         if (rest.length) {
           rest.forEach(o => o.r.classList.add('fgFold'));
-          const more = document.createElement('button'); more.className = 'btn fgMore'; more.dataset.fg = 'boss';
+          const more = document.createElement('button'); more.className = 'btn fgMore'; more.dataset.fgg = 'boss';
           more.textContent = `▾ ${rest.length} weitere Boss-Waffen zeigen`;
           more.onclick = () => { body.classList.toggle('fgOpen'); more.textContent = body.classList.contains('fgOpen') ? '▴ weniger zeigen' : `▾ ${rest.length} weitere Boss-Waffen zeigen`; };
           last.after(more);
         }
       }
-      const show = id => { cur = id; save.fgTab = id; body.querySelectorAll('[data-fg]').forEach(el => el.classList.toggle('fgHide', el.dataset.fg !== id)); bar.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.fgt === id)); };
+      const show = id => { cur = id; save.fgTab = id; body.querySelectorAll('[data-fgg]').forEach(el => el.classList.toggle('fgHide', el.dataset.fgg !== id)); bar.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.fgt === id)); };
       bar.querySelectorAll('[data-fgt]').forEach(b => b.onclick = () => { sfx('click'); show(b.dataset.fgt); });
       show(cur);
     } catch (e) { /* ignore */ }

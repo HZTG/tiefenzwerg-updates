@@ -1,11 +1,11 @@
 {
-  "versionCode": 97,
-  "versionName": "7.4.9",
+  "versionCode": 98,
+  "versionName": "7.5",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 6019350,
+  "size": 6019400,
   "date": "2026-12-14",
   "notes": [
-    "Glücksautomaten: Auto-Drehen jetzt wählbar ×10, ×25, ×50 oder ×100"
+    "Schmiede: Veredelung und Rüstung lassen sich wieder aufwerten (Knöpfe waren versehentlich ausgeblendet)"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
