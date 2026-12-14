@@ -160,3 +160,8 @@ body.themed.th-halle .ocard{background-color:transparent}
 /* Lauflichter: nur noch Deckkraft animieren (läuft auf der Grafikkarte), Schein bleibt fest */
 @keyframes amChase{0%,100%{opacity:.3}12%{opacity:1}30%{opacity:.35}}
 .smLights i{box-shadow:0 0 .45rem var(--mc,#ffd84a),0 0 .15rem rgba(255,255,255,.7)}
+/* 7.4.9: Auswahl der Auto-Dreh-Anzahl */
+.gmAutoN{flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:.3rem;margin-bottom:.15rem;font-size:.72rem;color:#e9d2ad;font-weight:800}
+.gmAutoN button{min-width:2.6rem;padding:.22rem .45rem;border-radius:999px;border:1.5px solid #6b4a2b;background:rgba(0,0,0,.35);color:#e9d2ad;font:inherit;font-size:.72rem;cursor:pointer}
+.gmAutoN button.on{border-color:var(--mc,#ffd84a);background:color-mix(in srgb,var(--mc,#ffd84a) 30%,rgba(0,0,0,.4));color:#fff8e0;box-shadow:0 0 .4rem color-mix(in srgb,var(--mc,#ffd84a) 50%,transparent)}
+.gmAutoRow{flex-wrap:wrap}

@@ -451,6 +451,9 @@ setInterval(() => { if (state === 'menu' && (curTab === 'slots' || curTab === 'w
 
 /* ---------- Seite ---------- */
 let gmAuto = null;
+// 7.4.9: Anzahl der Auto-Drehs wählbar (längere Auto-Läufe)
+const GM_AUTO_N = [10, 25, 50, 100];
+function gmAutoN() { return GM_AUTO_N.includes(save.autoN) ? save.autoN : 10; }
 function gmPayRows(m) {
   const M = MACH[m], done = gmComplete(m), sy = k => k === 'jack' ? M.jack : k;
   const T = {
@@ -495,8 +498,9 @@ renderSlots = function () {
       </div>
       <div class="smBtns gmAutoRow">
         ${autoOn ? `<button class="btn red" id="gmStop">✕ Auto stoppen (${gmAuto.left})</button>` : `
-        <button class="btn gold" data-auto="coin" ${coins > 0 ? '' : 'disabled'}>{auto} Auto ×${Math.min(10, Math.max(1, coins))} ${slotCoinIc()}</button>
-        <button class="btn blue" data-auto="gems" ${save.gems >= SLOT_COST ? '' : 'disabled'}>{auto} Auto ×10 {gem} ${SLOT_COST * 10}</button>`}
+        <div class="gmAutoN"><span>Auto-Drehs:</span>${GM_AUTO_N.map(n => `<button class="${gmAutoN() === n ? 'on' : ''}" data-autoN="${n}">×${n}</button>`).join('')}</div>
+        <button class="btn gold" data-auto="coin" ${coins > 0 ? '' : 'disabled'}>{auto} Auto ×${Math.min(gmAutoN(), Math.max(1, coins))} ${slotCoinIc()}</button>
+        <button class="btn blue" data-auto="gems" ${save.gems >= SLOT_COST ? '' : 'disabled'}>{auto} Auto ×${Math.max(1, Math.min(gmAutoN(), Math.floor(save.gems / SLOT_COST)))} {gem} ${SLOT_COST * Math.max(1, Math.min(gmAutoN(), Math.floor(save.gems / SLOT_COST)))}</button>`}
       </div>
       <div class="smOdds"><span>${symTag(M.jack)} ${done ? 'Große Truhe' : 'Jackpot'} ${pctTxt(GM_CH.jack)}</span><span>${symTag('chest')} Truhe ${pctTxt(GM_CH.chest)}</span><span>${symTag('helm')} Outfit ${pctTxt(GM_CH.helm + GM_CH.jack)}</span><span>${symTag('rune')} Legendär ${pctTxt(GM_CH.rune)}</span></div>
       <div class="small center smNote">${free ? 'Heute wartet noch ein Gratis-Dreh auf dich.' : 'Gratis-Dreh morgen wieder.'} Sammlung ${M.god}: ${pn}/${pt}</div>
@@ -510,6 +514,7 @@ renderSlots = function () {
   const pb = $('pageBody');
   pb.querySelectorAll('[data-spin]').forEach(b => b.onclick = () => slotSpin(b.dataset.spin));
   pb.querySelectorAll('[data-auto]').forEach(b => b.onclick = () => gmAutoStart(b.dataset.auto));
+  pb.querySelectorAll('[data-autoN]').forEach(b => b.onclick = () => { if (slotBusy || gmAuto) return; save.autoN = +b.dataset.auton; persist(); sfx('click'); const st = pb.scrollTop; renderPage(); pb.scrollTop = st; });
   pb.querySelectorAll('[data-mach]').forEach(b => b.onclick = () => { if (slotBusy || gmAuto) { toastMenu('Erst die Walzen anhalten lassen'); return; } save.slotM = b.dataset.mach; slotLastRes = null; persist(); sfx('click'); renderPage(); });
   pb.querySelectorAll('[data-cos]').forEach(b => b.onclick = () => { const id = b.dataset.cos; save.cosmOn = save.cosmOn === id ? null : id; persist(); sfx('buy'); renderPage(); });
   const st = $('gmStop'); if (st) st.onclick = () => { if (gmAuto) gmAuto.left = 0; st.disabled = true; st.textContent = 'Stoppt nach diesem Dreh…'; };
@@ -593,7 +598,7 @@ slotResult = function (R_) {
 function gmAutoStart(how) {
   if (slotBusy || gmAuto) return;
   if (!gmCanPay(how)) return;
-  const n = how === 'coin' ? Math.min(10, save.slotCoins) : 10;
+  const N = gmAutoN(), n = how === 'coin' ? Math.min(N, save.slotCoins) : Math.max(1, Math.min(N, Math.floor(save.gems / SLOT_COST)));
   gmAuto = { how, left: n, spins: 0, loot: [], big: [] }; slotLastRes = null;
   renderPage();
   slotSpin(how, true);
