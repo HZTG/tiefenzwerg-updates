@@ -513,7 +513,7 @@ const ALN_DEF = [
 ];
 for (const [k, base, name, desc, tint] of ALN_DEF) {
   const B = WTYPES[base];
-  const w = Object.assign({}, B, { name, desc: desc + ' · Traktorstrahl bei jedem Treffer · Antigrav: verlangsamt · Sternenstrahl: alle paar Treffer schlägt das Mutterschiff ein', ic: `{w_${k}}`, base, tint, slot: true, bossW: true, alnW: true, bfx: 'bolt', col: tint });
+  const w = Object.assign({}, B, { name, desc: desc + ' · Begleit-Untertasse feuert Traktorlaser · Antigrav: verlangsamt · Sternenstrahl: nach vielen Treffern schlägt das Mutterschiff in die größte Gegnergruppe ein', ic: `{w_${k}}`, base, tint, slot: true, bossW: true, alnW: true, bfx: 'bolt', col: tint });
   w.atk = +(B.atk * 1.45).toFixed(3); w.aspd = +(B.aspd * 1.0).toFixed(3); w.crit = (B.crit || 0) + 0.06;
   WTYPES[k] = w; LEGEND_NAMES[k] = name; MYTHIC_NAMES[k] = name;
   BW[k] = { key: k, ref: 'a', rar: 4, outfit: 'sternwanderer', setName: 'Sternenbund', fx: 'bolt', tint, elem: 'bolt', alien: true };
@@ -669,25 +669,81 @@ try {
    Treffer: Mini-Untertasse taucht über dem Gegner auf und feuert einen Traktorstrahl.
    Jeder 6. Treffer: großes Mutterschiff-Strahlgewitter mit Schockwelle.
    Im Flug: Plasma-Schweif mit kreisenden Ringen. */
-let ALN_FX = [], alnFxT = 0;
+let ALN_FX = [], alnFxT = 0, alnMkT = 0, alnMegaT = -99;
+const ALN_MEGA = { plasmaklinge: 22, pyramidenzepter: 12, untertasse: 14 }, ALN_MEGA_CD = 6;
+function alnMegaN(k) { return ALN_MEGA[k] || 16; }
+// dichteste Gegnergruppe in der Nähe des getroffenen Gegners
+function alnCluster(e) {
+  let best = e, bn = -1;
+  for (const a of enemies) {
+    if (a.hp <= 0 || a.under || Math.hypot(a.x - e.x, a.y - e.y) > 300) continue;
+    let n = 0; for (const b of enemies) if (b.hp > 0 && !b.under && Math.hypot(a.x - b.x, a.y - b.y) < 110) n++;
+    if (n > bn || (n === bn && a === e)) { bn = n; best = a; }
+  }
+  return { x: best.x, y: best.y };
+}
+/* Begleit-Untertasse: schwebt über dem Zwerg, lädt sich sichtbar für das Mutterschiff auf */
+const ALN_ESC = { on: false, x: 0, y: 0 };
+function alnEscOwn() { return save.outfit === 'sternwanderer'; } // Sternwanderer trägt schon eine am Rücken
+function alnEscTarget() { const f = p.face || 1; return alnEscOwn() ? { x: p.x - f * 18, y: p.y - 30 } : { x: p.x - f * 24, y: p.y - 58 }; }
+function alnEscPos() { return ALN_ESC.on ? { x: ALN_ESC.x, y: ALN_ESC.y } : alnEscTarget(); }
+function alnEscUpdate(dt) {
+  if (state !== 'play' || !p || !alnWeaponOn()) { ALN_ESC.on = false; return; }
+  const t = alnEscTarget();
+  if (!ALN_ESC.on) { ALN_ESC.on = true; ALN_ESC.x = t.x; ALN_ESC.y = t.y; }
+  const k = Math.min(1, dt * 6); ALN_ESC.x += (t.x - ALN_ESC.x) * k; ALN_ESC.y += (t.y - ALN_ESC.y) * k;
+}
+function alnEscDraw() {
+  if (!ALN_ESC.on || !p) return;
+  const it = equippedItem(), N = alnMegaN(it && it.type), ch = clamp((p.alnCh || 0) / N, 0, 1), ready = time - alnMegaT > ALN_MEGA_CD;
+  const x = ALN_ESC.x, y = ALN_ESC.y + Math.sin(time * 2.4) * 2.5;
+  if (!alnEscOwn()) {
+    ctx.save(); ctx.globalAlpha = 0.28; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(x, p.y + 12, 9, 3, 0, 0, TAU); ctx.fill(); ctx.restore();
+    ctx.save(); alnSaucer(ctx, x, y, 0.36, time); ctx.restore();
+  }
+  // Ladering: füllt sich bis zum Mutterschiff
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = 0.25 + ch * 0.6; ctx.drawImage(glowSpr(ALN_COL), x - 16 - ch * 8, y - 16 - ch * 8, 32 + ch * 16, 32 + ch * 16);
+  ctx.globalAlpha = 1; ctx.lineWidth = 2; ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(' + ALN_RGB + ',.25)'; ctx.beginPath(); ctx.arc(x, y + 1, 15, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = ready && ch >= 1 ? '#fff6c0' : 'rgba(' + ALN_RGB + ',.95)'; ctx.beginPath(); ctx.arc(x, y + 1, 15, -Math.PI / 2, -Math.PI / 2 + TAU * ch); ctx.stroke();
+  ctx.restore();
+}
+function alnDrawZap(f) { // Begleit-Untertasse feuert einen kurzen Traktorlaser
+  const k = f.t / f.life, a = k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 0.8;
+  const o = ALN_ESC.on ? { x: ALN_ESC.x, y: ALN_ESC.y + 4 } : { x: f.ox, y: f.oy };
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(' + ALN_RGB + ',' + (0.45 * a) + ')'; ctx.lineWidth = 7; ln(ctx, o.x, o.y, f.x, f.y);
+  ctx.strokeStyle = 'rgba(235,255,248,' + (0.95 * a) + ')'; ctx.lineWidth = 2; ln(ctx, o.x, o.y, f.x, f.y);
+  ctx.globalAlpha = a; ctx.drawImage(glowSpr(ALN_COL), f.x - 18, f.y - 18, 36, 36);
+  const rr_ = 10 + k * 22; ctx.strokeStyle = 'rgba(' + ALN_RGB + ',' + (1 - k) + ')'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.ellipse(f.x, f.y + 6, rr_, rr_ * 0.4, 0, 0, TAU); ctx.stroke();
+  ctx.restore();
+}
 function alnFxAdd(f) { if (ALN_FX.length > 22) ALN_FX.shift(); f.t = 0; ALN_FX.push(f); return f; }
 function alnFxLow() { return typeof GFX !== 'undefined' && GFX.particles === 0; }
 {
   const _he = hitEnemy;
   hitEnemy = function (e, s) {
-    const jumpBefore = p ? p.alnHits || 0 : 0;
     const r = _he.apply(this, arguments);
     try {
-      if (s && e && BW[s.kind] && BW[s.kind].alien && state === 'play') {
-        const mega = jumpBefore === alnJumpN(s.kind) - 1; // der Plasma-Sprung hat gerade ausgelöst
-        if (mega) {
-          alnFxAdd({ k: 'mega', x: e.x, y: e.y, life: 1.15 });
-          shake = Math.max(shake, 7); sfx('boom');
-          // Schockwelle trifft alles in der Nähe
-          const A = (p.atk || 10) * 0.6 * (typeof cheats === 'function' ? cheats().dmgMul || 1 : 1);
-          if (Number.isFinite(A)) for (const o of enemies) if (o !== e && o.hp > 0 && !o.passive && Math.hypot(o.x - e.x, o.y - e.y) < 110) { damageEnemy(o, A, false); o.slow = Math.max(o.slow || 0, 1.5); }
-        } else if (time - alnFxT > (alnFxLow() ? 0.45 : 0.2)) {
-          alnFxT = time; alnFxAdd({ k: 'beam', x: e.x, y: e.y, life: 0.7, ph: rand(0, TAU) });
+      if (s && e && BW[s.kind] && BW[s.kind].alien && state === 'play' && p) {
+        // 7.5.2: nur noch EINE Begleit-Untertasse; das Mutterschiff kommt selten, dafür gezielt in die dichteste Gruppe
+        p.alnCh = (p.alnCh || 0) + 1;
+        const N = alnMegaN(s.kind);
+        if (p.alnCh >= N && time - alnMegaT > ALN_MEGA_CD) {
+          p.alnCh = 0; alnMegaT = time;
+          const c = alnCluster(e);
+          alnFxAdd({ k: 'mega', x: c.x, y: c.y, life: 1.15 });
+          shake = Math.max(shake, 5); sfx('boom');
+          const A = (p.atk || 10) * 1.5 * (typeof cheats === 'function' ? cheats().dmgMul || 1 : 1);
+          if (Number.isFinite(A)) for (const o of enemies) if (o.hp > 0 && !o.under && !o.passive && Math.hypot(o.x - c.x, o.y - c.y) < 120 + (o.r || 0)) { damageEnemy(o, A, false, true); o.slow = Math.max(o.slow || 0, 2); }
+        } else if (p.alnCh % 4 === 0 && time - alnFxT > 0.3) {
+          alnFxT = time; const o = alnEscPos();
+          alnFxAdd({ k: 'zap', x: e.x, y: e.y, ox: o.x, oy: o.y, life: 0.32 });
+          const Z = (p.atk || 10) * 0.5 * (typeof cheats === 'function' ? cheats().dmgMul || 1 : 1);
+          if (Number.isFinite(Z) && e.hp > 0) damageEnemy(e, Z, false, true);
+        } else if (!alnFxLow() && time - alnMkT > 0.12) {
+          alnMkT = time; effects.push({ type: 'ring', x: e.x, y: e.y, r: (e.r || 14) + 8, life: 0.2, max: 0.2, col: ALN_RGB });
         }
       }
     } catch (err) { }
@@ -716,6 +772,7 @@ function alnFxLow() { return typeof GFX !== 'undefined' && GFX.particles === 0; 
   const _ru = runeUpdate;
   runeUpdate = function (dt) {
     _ru(dt);
+    try { alnEscUpdate(dt); } catch (err) { }
     if (!ALN_FX.length) return;
     for (const f of ALN_FX) f.t += dt;
     ALN_FX = ALN_FX.filter(f => f.t < f.life);
@@ -723,10 +780,11 @@ function alnFxLow() { return typeof GFX !== 'undefined' && GFX.particles === 0; 
   const _rd = runeDraw;
   runeDraw = function () {
     _rd();
+    if (state === 'play') try { alnEscDraw(); } catch (err) { }
     if (!ALN_FX.length || state !== 'play') return;
-    for (const f of ALN_FX) { try { f.k === 'mega' ? alnDrawMega(f) : alnDrawBeam(f); } catch (err) { } }
+    for (const f of ALN_FX) { try { f.k === 'mega' ? alnDrawMega(f) : f.k === 'zap' ? alnDrawZap(f) : alnDrawBeam(f); } catch (err) { } }
   };
-  const _sr = startRun; startRun = function () { ALN_FX = []; return _sr.apply(this, arguments); };
+  const _sr = startRun; startRun = function () { ALN_FX = []; ALN_ESC.on = false; alnMegaT = -99; const r_ = _sr.apply(this, arguments); if (p) p.alnCh = 0; return r_; };
 }
 function alnBeamCone(x, top, bot, w0, w1, a, core) {
   const gr = ctx.createLinearGradient(0, top, 0, bot); gr.addColorStop(0, `rgba(${ALN_RGB},${0.85 * a})`); gr.addColorStop(1, `rgba(${ALN_RGB},${0.3 * a})`);
@@ -761,7 +819,7 @@ function alnDrawMega(f) { // jeder 6. Treffer: großes Schiff, Riesenstrahl, Sch
   ctx.strokeStyle = `rgba(${ALN_RGB},${a})`; ctx.lineWidth = 1.6; for (let i = 0; i < 8; i++) { const an = i * TAU / 8 + f.t * 3; alnGlyph(ctx, i, f.x + Math.cos(an) * 84, f.y + 10 + Math.sin(an) * 34, 0.9); }
   ctx.restore();
   // Blitzschlag-Flash zu Beginn
-  if (f.t < 0.12) { ctx.save(); ctx.globalAlpha = (0.12 - f.t) / 0.12 * 0.35; ctx.fillStyle = '#d8fff0'; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+  if (f.t < 0.12) { ctx.save(); ctx.globalAlpha = (0.12 - f.t) / 0.12 * 0.16; ctx.fillStyle = '#d8fff0'; ctx.fillRect(0, 0, W, H); ctx.restore(); }
   ctx.save(); ctx.globalAlpha = a; alnSaucer(ctx, f.x, uy, 1.05, time); ctx.restore();
   if (f.t > 0.2 && f.t < 0.75) hudText('STERNENSTRAHL!', f.x, uy - 34, '900 14px system-ui, sans-serif', '#d8fff0', 'center');
 }

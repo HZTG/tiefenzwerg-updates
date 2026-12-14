@@ -1,12 +1,12 @@
 {
-  "versionCode": 99,
-  "versionName": "7.5.1",
+  "versionCode": 100,
+  "versionName": "7.5.2",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 6024766,
+  "size": 6026132,
   "date": "2026-12-14",
   "notes": [
-    "Thors Hammer heißt jetzt Mjölnir und hat ein neues Aussehen: Schmiedestahl mit leuchtenden Runen",
-    "Mjölnir fliegt weiter, springt von Gegner zu Gegner und trifft jeden auf Hin- und Rückweg"
+    "Alien-Waffen: statt einer Untertasse bei jedem Treffer begleitet dich jetzt eine eigene Untertasse und feuert Traktorlaser",
+    "Das Mutterschiff kommt seltener, dafür gezielt in die größte Gegnergruppe und mit mehr Schaden – der Ladering an der Untertasse zeigt an, wann es kommt"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
