@@ -170,7 +170,7 @@ function blessShow(E) {
   else if (E.kind === 'outfit') { sprite = document.createElement('canvas'); sprite.width = sprite.height = 240; drawDwarf(sprite.getContext('2d'), 120, 160, 1, 4.6, OUTFIT[E.id], { t: 0, weapon: equippedItem().type, metal: RARITY[equippedItem().rar].metal }); }
   else sprite = wiSprite(E.item.type, rar, E.item.elem);
   const P = [];
-  const burst = (n, sp) => { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = sp * (0.4 + Math.random()); P.push({ x: 270, y: 430, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, life: 1.4 + Math.random() * 1.2, max: 2.6, s: 3 + Math.random() * 5, sq: Math.random() < 0.55, col: Math.random() < 0.3 ? '255,255,255' : Math.random() < 0.5 ? rgb : hexRgb(rar >= 4 ? '#ff9ad0' : '#fff0a0'), rot: Math.random() * 6, vr: (Math.random() - 0.5) * 12 }); } };
+  const burst = (n, sp) => { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = sp * (0.4 + Math.random()); P.push({ x: 270, y: 430, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, life: 1.4 + Math.random() * 1.2, max: 2.6, s: 3 + Math.random() * 5, sq: Math.random() < 0.55, col: Math.random() < 0.3 ? '255,255,255' : Math.random() < 0.5 ? rgb : hexRgb(rar >= 5 ? '#d8fffb' : rar >= 4 ? '#ff9ad0' : '#fff0a0'), rot: Math.random() * 6, vr: (Math.random() - 0.5) * 12 }); } };
   blessSound(rar); if (navigator.vibrate) try { navigator.vibrate([40, 30, 80]); } catch (e) { /* ignore */ }
   const t0 = performance.now(); let last = t0, burst2 = false, done = false;
   burst(110, 520);

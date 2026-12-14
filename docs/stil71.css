@@ -165,3 +165,10 @@ body.themed.th-halle .ocard{background-color:transparent}
 .gmAutoN button{min-width:2.6rem;padding:.22rem .45rem;border-radius:999px;border:1.5px solid #6b4a2b;background:rgba(0,0,0,.35);color:#e9d2ad;font:inherit;font-size:.72rem;cursor:pointer}
 .gmAutoN button.on{border-color:var(--mc,#ffd84a);background:color-mix(in srgb,var(--mc,#ffd84a) 30%,rgba(0,0,0,.4));color:#fff8e0;box-shadow:0 0 .4rem color-mix(in srgb,var(--mc,#ffd84a) 50%,transparent)}
 .gmAutoRow{flex-wrap:wrap}
+/* 7.5.3: Seltenheit „Göttlich“ (Yggdrasil-Türkis) */
+.ocard.rDiv,body.themed .ocard.rDiv{position:relative;overflow:hidden;border-color:#4ff0e4!important;background:radial-gradient(120% 80% at 50% 0%,rgba(79,240,228,.28),rgba(8,40,48,.55) 55%,rgba(4,16,22,.75)),var(--bg2,#14181c);box-shadow:0 0 .9rem rgba(79,240,228,.55),inset 0 0 .8rem rgba(120,250,255,.25);animation:divPulse 2.6s ease-in-out infinite}
+.ocard.rDiv::before{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(105deg,transparent 42%,rgba(200,255,255,.22) 50%,transparent 58%);transform:translateX(-60%);animation:divSheen 3.4s ease-in-out infinite;pointer-events:none}
+.ocard.rDiv .orar{background:linear-gradient(90deg,#a8f8ff,#4ff0e4,#d8fffb,#4ff0e4);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:0 0 .5rem rgba(79,240,228,.6);font-weight:900;letter-spacing:.06em}
+.ocard.rDiv b{color:#a8f8ff!important}
+@keyframes divPulse{0%,100%{box-shadow:0 0 .7rem rgba(79,240,228,.45),inset 0 0 .6rem rgba(120,250,255,.2)}50%{box-shadow:0 0 1.3rem rgba(79,240,228,.8),inset 0 0 1rem rgba(160,255,255,.35)}}
+@keyframes divSheen{0%{transform:translateX(-60%)}60%,100%{transform:translateX(60%)}}

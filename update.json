@@ -1,12 +1,13 @@
 {
-  "versionCode": 100,
-  "versionName": "7.5.2",
+  "versionCode": 101,
+  "versionName": "7.5.3",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
-  "size": 6026132,
+  "size": 6029930,
   "date": "2026-12-14",
   "notes": [
-    "Alien-Waffen: statt einer Untertasse bei jedem Treffer begleitet dich jetzt eine eigene Untertasse und feuert Traktorlaser",
-    "Das Mutterschiff kommt seltener, dafür gezielt in die größte Gegnergruppe und mit mehr Schaden – der Ladering an der Untertasse zeigt an, wann es kommt"
+    "Ratatöskr ist jetzt GÖTTLICH – neue Seltenheit in Yggdrasil-Türkis mit eigenem Look",
+    "Eichelhagel deutlich stärker (alle 1,5 s, goldene Eicheln springen auf 5 Gegner)",
+    "Neue Fähigkeit Yggdrasils Zorn: Wurzeln brechen unter der größten Gegnergruppe hervor und heilen dich"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",

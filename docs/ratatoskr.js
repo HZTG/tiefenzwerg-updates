@@ -521,14 +521,14 @@ function ratAcorn(g, x, y, s, gold) {
     // Eicheln im Flug
     for (let i = RATR.fx.length - 1; i >= 0; i--) { const a = RATR.fx[i]; a.t += dt; if (a.e && a.e.hp > 0 && !a.e.dead) { a.ex = a.e.x; a.ey = a.e.y; }
       if (a.t >= a.dur) { RATR.fx.splice(i, 1); const e = a.e; if (!e || !(e.hp > 0) || e.dead) continue;
-        damageEnemy(e, p.atk * 0.55, false); spark(e.x, e.y, a.gold ? '#ffd34d' : '#c8823a', 7, 150, 2.5, 0.35);
-        if (a.gold && a.hops > 0) { let nx = null, bd = 170 * 170; for (const o of enemies) { if (o === e || !(o.hp > 0) || o.dead || a.hit && a.hit.includes(o)) continue; const d = (o.x - e.x) ** 2 + (o.y - e.y) ** 2; if (d < bd) { bd = d; nx = o; } }
+        damageEnemy(e, p.atk * (a.gold ? 1.2 : 0.8), false); spark(e.x, e.y, a.gold ? '#ffd34d' : '#c8823a', 7, 150, 2.5, 0.35);
+        if (a.gold && a.hops > 0) { let nx = null, bd = 210 * 210; for (const o of enemies) { if (o === e || !(o.hp > 0) || o.dead || a.hit && a.hit.includes(o)) continue; const d = (o.x - e.x) ** 2 + (o.y - e.y) ** 2; if (d < bd) { bd = d; nx = o; } }
           if (nx) { ratThrow(nx, true, a.hops - 1, [e.x, e.y]); RATR.fx[RATR.fx.length - 1].hit = (a.hit || []).concat([e]); } } } }
     // Begleiter-Fähigkeit: Eichelhagel
     if (typeof petAb === 'function' && petAb() === 'ratatoskr') {
       RATR.petT -= dt;
       if (RATR.petT <= 0) { const e = typeof petNear === 'function' ? petNear(360) : null;
-        if (e) { RATR.petT = 2.5; RATR.cnt++; const gold = RATR.cnt % 4 === 0; ratThrow(e, gold, gold ? 2 : 0); if (gold) addText(p.x, p.y - 46, 'Goldeichel!', '#ffd34d'); }
+        if (e) { RATR.petT = 1.5; RATR.cnt++; const gold = RATR.cnt % 3 === 0; ratThrow(e, gold, gold ? 4 : 0); if (gold) addText(p.x, p.y - 46, 'Goldeichel!', '#ffd34d'); }
         else RATR.petT = 0.4; }
     }
     // neuer Raum → vielleicht flitzt Ratatöskr durch und lässt eine Goldeichel fallen
