@@ -43,3 +43,10 @@
 .gfBubble:before{content:'';position:absolute;left:-7px;bottom:12px;border:7px solid transparent;border-right-color:#fff3dc;border-left:0}
 .gfStage canvas{transition:height .5s ease,width .5s ease}
 .gfStage.done canvas{width:auto;height:84px}
+/* 7.9 Tausch */
+.txChip{cursor:pointer;position:relative}
+.txChip:active{transform:scale(.94)}
+.txChip::after{content:'⇄';font-size:.6rem;opacity:.65;margin-left:.2rem}
+.txList{display:flex;flex-direction:column;gap:.4rem;margin-top:.6rem}
+.txList .btn{width:100%}
+.txTabs .btn{flex:1}

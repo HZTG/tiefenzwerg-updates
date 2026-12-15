@@ -1,17 +1,13 @@
 {
-  "versionCode": 105,
-  "versionName": "7.8",
+  "versionCode": 106,
+  "versionName": "7.9",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
   "size": 4753058,
   "date": "2026-12-15",
   "notes": [
     "WICHTIG, nur wenn du noch Version 7.5.4 oder älter hast: Die App hat einen neuen Schlüssel. Sichere zuerst deinen Spielstand (Zahnrad → Spielstand → Code kopieren), lösche dann die alte App, installiere die neue und füge den Code wieder ein.",
-    "Neu: Cloud-Spielstand (Zahnrad → Spielstand). Mit Name + PIN holst du deinen Fortschritt auf jedes Gerät zurück.",
-    "Heilung und Lebensraub leicht gebremst, bleiben aber stark",
-    "Gegner wachsen mit deiner Stärke mit, Bosse halten länger",
-    "Legendär erst ab Kapitel 7, Mythisch ab Kapitel 14",
-    "Seltene Outfits im Shop teurer, brauchen Runen und Minenstufe",
-    "Thor-Maschine: Jackpot und Mjölnir seltener"
+    "Neu: Tippe oben auf Gold oder Juwelen zum Tauschen",
+    "Cloud-Spielstand (Zahnrad → Spielstand): Mit Name + PIN holst du deinen Fortschritt auf jedes Gerät zurück."
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
