@@ -9,7 +9,7 @@ const ESETS = [];
 function eSetAdd(S) { ESETS.push(S); return S; }
 // E1: Papier
 eSetAdd({ id: 'papier', name: 'Papier-Ronin', col: '#f4f0e6', weapons: ['papierschwert'], cosm: 'papierruestung',
-  bonus: { atk: 0.15, aspd: 0.12, dodge: 0.06, crit: 0.05 }, txt: '+15 % Angriff, +12 % Tempo, +6 % Ausweichen, +5 % Krit' });
+  bonus: { atk: 0.3, aspd: 0.18, dodge: 0.1, crit: 0.1, critMul: 0.4 }, txt: '+30 % Angriff, +18 % Tempo, +10 % Ausweichen, +10 % Krit, +40 % Krit-Schaden', top: true });
 // E2/E3: Götter-Sets (mystisches Automaten-Outfit + Waffe aus demselben Automaten)
 const ESET_GOD = {
   loki:   { name: 'Lokis Gaukelei',     bonus: { atk: 0.15, crit: 0.1, critMul: 0.3 },            txt: '+15 % Angriff, +10 % Krit, +30 % Krit-Schaden' },
@@ -50,7 +50,7 @@ function eSetHasPart(S) { return S.outfit ? save.outfits.includes(S.outfit) : sa
     const b = _bs.apply(this, arguments);
     try {
       let paper = false; try { paper = ksS().body === 'papierruestung'; } catch (e) { }
-      if (paper) { b.aspd *= 1.06; b.dodge = (b.dodge || 0) + 0.04; b.hp = Math.round(b.hp * 1.05); }
+      if (paper) { b.atk *= 1.2; b.hp = Math.round(b.hp * 1.25); b.aspd *= 1.1; b.crit += 0.08; b.dodge = (b.dodge || 0) + 0.06; } // mystische Rüstung
       const it = b && b.item, S = it && eSetOfWeapon(it.type);
       if (S && eSetWorn(S)) {
         const X = S.bonus;
@@ -72,7 +72,7 @@ function eSetHasPart(S) { return S.outfit ? save.outfits.includes(S.outfit) : sa
   };
 }
 // Papier-Rüstung: Beschreibung zeigt jetzt ihre Werte
-if (typeof COSM !== 'undefined' && COSM.papierruestung) COSM.papierruestung.desc = 'Magnus’ Origami-Panzer – echte Rüstung: +5 % Leben, +6 % Tempo, +4 % Ausweichen · Set mit dem Papierschwert';
+if (typeof COSM !== 'undefined' && COSM.papierruestung) { COSM.papierruestung.rar = 4; COSM.papierruestung.desc = 'Mystisch · Magnus’ Origami-Panzer: +20 % Angriff, +25 % Leben, +10 % Tempo, +8 % Krit, +6 % Ausweichen · Set „Papier-Ronin“ mit dem Papierschwert'; }
 
 /* ---------- E5: Anzeige ---------- */
 function eSetBox(S, it) {
