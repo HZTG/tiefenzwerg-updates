@@ -1,16 +1,16 @@
 {
-  "versionCode": 108,
-  "versionName": "8.1",
+  "versionCode": 109,
+  "versionName": "8.2",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
   "size": 4765743,
   "date": "2026-12-15",
   "notes": [
     "WICHTIG, nur wenn du noch Version 7.5.4 oder älter hast: Die App hat einen neuen Schlüssel. Sichere zuerst deinen Spielstand (Zahnrad → Spielstand → Code kopieren), lösche dann die alte App, installiere die neue und füge den Code wieder ein.",
-    "Flüssiger bei 90/120 Hz: Bei Ruckeln wird kurz die Auflösung gesenkt statt auf 60 Bilder zu fallen",
-    "Neue Götter-Sets: mystisches Automaten-Outfit + Waffe aus demselben Automaten",
-    "Thor neu eingekleidet, mit Mjölnir das Set „Thors Zorn“",
-    "Papier-Rüstung ist jetzt eine mystische Rüstung, mit dem Papierschwert das starke Set „Papier-Ronin“",
-    "Papierschwert sitzt jetzt richtig in der Hand"
+    "Neue Götterkräfte für Kapitel 2 im Prestige-Baum (Götter → Götterkräfte), bezahlt mit Götterfunken aus Kapitel 2",
+    "Kapitel 2: 16 neue Raumarten, schönere Gegner und eigene Waffen in jeder Level-Truhe",
+    "Yggdrasil: jede 100. Welle ein wechselnder Boss (Max, Herrscher-Duell, Champion-Parade)",
+    "Ratatöskr taucht manchmal auf und hilft dir – auf seine Art",
+    "Runen: schönere Animationen, Grubenstiefel und Andvaris Gier sind verbessert zurück, Schildwall lädt schneller"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
