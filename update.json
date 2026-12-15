@@ -1,14 +1,12 @@
 {
-  "versionCode": 110,
-  "versionName": "8.3",
+  "versionCode": 111,
+  "versionName": "8.4",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
   "size": 4847686,
   "date": "2026-12-15",
   "notes": [
     "WICHTIG, nur wenn du noch Version 7.5.4 oder älter hast: Die App hat einen neuen Schlüssel. Sichere zuerst deinen Spielstand (Zahnrad → Spielstand → Code kopieren), lösche dann die alte App, installiere die neue und füge den Code wieder ein.",
-    "Viele kleine Verbesserungen an Grafik und Menüs",
-    "Mini-Dschinn wird im Menü nicht mehr zu groß angezeigt",
-    "Fehlerbehebungen"
+    "Neue mythische Waffe: der Klingenkranz der Walküren. Sieben goldene Schwerter schweben hinter dir, werden nacheinander abgeschossen und laden sich mit Zauberkreisen neu auf. Jedes 10. Schwert ruft einen Klingenregen. Sehr selten in Truhen."
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
