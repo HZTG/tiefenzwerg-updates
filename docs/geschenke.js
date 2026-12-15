@@ -208,6 +208,7 @@ function gsHtml() {
   <div class="row"><span class="grow small">Auf diesem Gerät merken</span><input type="checkbox" id="gs_rem" ${remember ? 'checked' : ''}></div>
   <div class="sec2">1 · Empfänger</div>
   <div class="row"><input id="gs_q" placeholder="Name suchen …" style="flex:1;max-width:none"><button class="btn blue mini" id="gs_find">Suchen</button></div>
+  <div class="btnrow"><button class="btn ${GS.to === 'all' ? 'gold' : ''}" id="gs_all" style="width:100%">{crown} Geschenk an ALLE Spieler</button></div>
   <div id="gs_players" class="gsPlayers"></div>
   <div class="small center" id="gs_toTxt">${GS.to ? (GS.to === 'all' ? '<b>An alle Spieler</b>' : `An: <b>${GS.to.name}</b>`) : 'Noch kein Empfänger gewählt'}</div>
   <div class="sec2">2 · Paket packen</div>
@@ -232,7 +233,8 @@ function gsRenderPack() {
 }
 function gsRenderPlayers() {
   const el = $('gs_players'); if (!el) return;
-  el.innerHTML = `<button class="btn mini ${GS.to === 'all' ? 'gold' : ''}" data-gsto="all">{crown} An alle</button>` + GS.players.map((pl, i) =>
+  const ab = $('gs_all'); if (ab) ab.classList.toggle('gold', GS.to === 'all');
+  el.innerHTML = GS.players.map((pl, i) =>
     `<button class="btn mini ${GS.to && GS.to.id === pl.id ? 'gold' : ''}" data-gsto="${i}">${pl.name.replace(/</g, '&lt;')}<small> · L${pl.ch}${pl.ver ? ' · ' + pl.ver : ''}</small></button>`).join('');
   el.querySelectorAll('[data-gsto]').forEach(b => b.onclick = () => {
     GS.to = b.dataset.gsto === 'all' ? 'all' : GS.players[+b.dataset.gsto];
@@ -243,6 +245,7 @@ function gsBind() {
   const out = t => { const o = $('gs_out'); if (o) o.innerHTML = t; };
   const remember = () => { if ($('gs_rem').checked) localStorage.setItem('tz_admin_pw', $('gs_pw').value); else localStorage.removeItem('tz_admin_pw'); };
   $('gs_rem').onchange = remember; $('gs_pw').onchange = remember;
+  $('gs_all').onclick = () => { GS.to = GS.to === 'all' ? null : 'all'; $('gs_toTxt').innerHTML = GS.to === 'all' ? '<b>An alle Spieler</b>' : 'Noch kein Empfänger gewählt'; gsRenderPlayers(); };
   $('gs_kind').onchange = () => { $('gs_form').innerHTML = gsAddForm(); };
   $('gs_add').onclick = () => {
     const kind = $('gs_kind').value, v = id => $(id) ? $(id).value : '';
