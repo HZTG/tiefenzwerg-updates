@@ -248,3 +248,38 @@ function f3DrawParts() {
   const _dp = drawPlayer;
   drawPlayer = function () { if (state === 'play') f3DrawParts(); return _dp.apply(this, arguments); };
 }
+
+/* ---------- F4: Kapitel-2-Truhen mit eigenem Thema ----------
+   Jedes der 20 Level von Kapitel 2 bekommt eine eigene Waffe, die zum Level passt. Die Level-Truhe
+   gibt (wie in Kapitel 1) meist diese Waffe, sonst eine zufällige. */
+const K2W = [
+  ['scherenaxt', 21, 'axe', 'Scherenaxt', 'Zwickt doppelt: flink und +12 % Krit', '#ff7a5a', { crit: 0.12, aspd: 1.08 }, 'Klakks Zange', 'Schere des Meereskönigs'],
+  ['quallenstab', 22, 'stormstaff', 'Quallenstab', 'Glimmblitze springen auf 3 Gegner', '#8ff0ff', { col: '#8ff0ff', chain: 3, atk: 0.75 }, 'Glimmas Laterne', 'Licht der Tiefsee'],
+  ['perlenarmbrust', 23, 'crossbow', 'Perlenarmbrust', 'Perlenbolzen durchbohren alle Gegner', '#f0d0f0', { pierce: true, atk: 0.85, col: '#f8e8ff' }, 'Perlmuttauge', 'Sliþrs Perlenschuss'],
+  ['nagelbombe', 24, 'bomb', 'Nagelbombe', 'Explosion mit riesigem Radius', '#b8c0c8', { aoe: { r: 82, mul: 0.9 }, atk: 1.5, aspd: 0.6 }, 'Splitter der Naglfar', 'Nagel des Totenschiffs'],
+  ['netzrad', 25, 'disc', 'Ráns Netzrad', 'Zielsuchendes Frost-Rad, verlangsamt', '#ffd86a', { homing: true, elem: 'ice' }, 'Goldmasche', 'Ráns Fangnetz'],
+  ['keilerspeer', 26, 'spear', 'Keilerspeer', 'Wuchtiger Stoß, +8 % Krit', '#c89a5a', { atk: 1.5, crit: 0.08 }, 'Goldborstes Hauer', 'Hauer der grünen Ebene'],
+  ['rabenfedern', 27, 'dagger', 'Rabenfedern', '3 zielsuchende Federklingen', '#8a9ab8', { count: 3, homing: true, atk: 0.4 }, 'Krákas Schwingen', 'Federn von Hugin und Munin'],
+  ['koenigsstein', 28, 'hammer', 'Königsstein', 'Schwerer Spielstein mit Schockwelle', '#ffd850', { atk: 2, aspd: 0.75, shock: true }, 'Zug des Turms', 'Stein der alten Götter'],
+  ['aehrensichel', 29, 'axe', 'Ährensichel', 'Sehr schnelle, leichte Sichel', '#e8d870', { aspd: 1.3, atk: 0.85 }, 'Strás Ernte', 'Sichel der ersten Ernte'],
+  ['thingbuch', 30, 'grimoire', 'Thingbuch', '4 goldene Urteilsgeschosse', '#ffe08a', { count: 4, atk: 0.42, col: '#ffe08a' }, 'Hnefis Urteil', 'Gesetzbuch der Götter'],
+  ['moosbombe', 31, 'bomb', 'Moosbombe', 'Sporenwolke mit großem Radius', '#9ae070', { aoe: { r: 72, mul: 0.85 }, atk: 1.4, aspd: 0.66, col: '#b8f07a' }, 'Mosis Faust', 'Herz des Mooses'],
+  ['irrlaterne', 32, 'firestaff', 'Irrlichtlaterne', 'Zielsuchende Irrlichter', '#d8ff9a', { homing: true, col: '#d8ff9a', elem: null }, 'Lýsas Flackern', 'Laterne der Senke'],
+  ['rindenhacke', 33, 'pick', 'Rindenhacke', 'Eisenholz-Hacke, +10 % Krit', '#9a7a4a', { crit: 0.1, atk: 1.2 }, 'Börkrs Ast', 'Kernholz des Rindenwalds'],
+  ['dornenarmbrust', 34, 'crossbow', 'Dornenarmbrust', 'Dornenbolzen springen auf 2 Gegner', '#a8e06a', { chain: 2, col: '#c8f070' }, 'Þyrnirs Stachel', 'Dorn des Pfades'],
+  ['geweihspeer', 35, 'spear', 'Geweihspeer', 'Durchbohrt alle, +10 % Krit', '#e8f0c0', { pierce: true, crit: 0.1 }, 'Quellgeweih', 'Eikþyrnirs Krone'],
+  ['wolkenrad', 36, 'disc', 'Wolkenrad', 'Zwei Wolkenräder pro Wurf', '#f4f6ff', { count: 2, atk: 0.6 }, 'Skýrrs Wirbel', 'Rad der Wolkentreppe'],
+  ['falterstab', 37, 'froststaff', 'Falterstab', 'Lichtstaub springt auf 3 Gegner', '#ffe9a0', { chain: 3, col: '#ffe9a0', elem: null, atk: 0.72 }, 'Ljómis Staub', 'Flügel des Lichts'],
+  ['schildbrecher', 38, 'hammer', 'Schildbrecher', 'Schockwelle, +6 % Krit', '#ffd860', { shock: true, crit: 0.06, atk: 1.8, aspd: 0.8 }, 'Skjaldars Ramme', 'Brecher des Schildtors'],
+  ['hallstab', 39, 'stormstaff', 'Hallstab', 'Schallblitze springen auf 5 Gegner', '#fff0b0', { chain: 5, atk: 0.6, col: '#fff0b0' }, 'Hljóðrs Echo', 'Klang von Gimlé'],
+  ['gimlespeer', 40, 'spear', 'Speer von Gimlé', 'Goldener Feuerspeer: schnell, +12 % Krit', '#ffd86a', { spd: 880, crit: 0.12, elem: 'fire' }, 'Goldglanz', 'Strahl der goldenen Halle'],
+];
+for (const [k, ch, base, name, desc, tint, mods, L, M] of K2W) {
+  if (WTYPES[k] || !WTYPES[base]) continue;
+  const w = Object.assign({}, WTYPES[base], mods, { name, desc, ic: `{w_${k}}`, base, tint, ch, k2w: true });
+  for (const m in mods) if (mods[m] === null) delete w[m];
+  w.atk = +(w.atk * (1 + ch * 0.015)).toFixed(3);
+  WTYPES[k] = w; LEGEND_NAMES[k] = L; MYTHIC_NAMES[k] = M;
+  CH_WEAPONS[ch] = [k];
+  const C = CHAPTERS[ch - 1]; if (C && C.chest) C.chest.types = [k];
+}
