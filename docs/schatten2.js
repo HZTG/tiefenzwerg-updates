@@ -777,10 +777,10 @@ XDRAW.zehrer = (e, fl) => { // Seelenzehrer: schwebende Gestalt mit Porzellanges
 }
 
 /* ---------- Lebendige Schattenwelle (Schattenschwert) ---------- */
-function sw2WaveHW(w) { return 24 + w.t * 150; } // halbe Breite wächst im Flug
+function sw2WaveHW(w) { return (24 + w.t * 150) * (w.sc || 1); } // halbe Breite wächst im Flug
 function sw2DrawWave(w) {
-  const g = ctx, f = clamp((0.9 - w.t) / 0.3, 0, 1), hw = sw2WaveHW(w), t = time * 1 + (w.seed || 0);
-  g.save(); g.translate(w.x, w.y); g.rotate(w.a);
+  const g = ctx, f = clamp((0.9 - w.t) / 0.3, 0, 1), hw = sw2WaveHW(w) / (w.sc || 1), t = time * 1 + (w.seed || 0);
+  g.save(); g.translate(w.x, w.y); g.rotate(w.a); if (w.sc) g.scale(w.sc, w.sc);
   // Lichthof
   g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.8 * f; g.drawImage(glowSpr(SDW_COL), -hw * 0.7 - 40, -hw - 30, hw + 70, hw * 2 + 60); g.globalAlpha = 0.5 * f; g.drawImage(glowSpr('#ff6ad8'), -20, -hw * 0.8, 50, hw * 1.6); g.restore();
   const N = 22, crest = [], back = [];
@@ -1179,4 +1179,107 @@ function sw2DrawMawHands() {
   };
   const _sr = startRun;
   startRun = function () { sw2Reset(); SW2.S = null; SW2.pcd = 3; return _sr.apply(this, arguments); };
+}
+
+/* ---------- Set „Schattenpakt“: Schattendoppelgänger + Schattenflucht ---------- */
+const SW2D = { kills: 0, dbl: null, esc: null, escT: -999 };
+const SW2D_KILLS = 12, SW2D_LIFE = 7, SW2D_ESC_CD = 90;
+const SW2D_TXT = '✦ Set-Effekt Schattendoppelgänger: alle 12 Kills löst sich dein Schatten vom Boden und kämpft 7 s mit, wirft eigene Schattenwellen und zerplatzt am Ende in einer Tintenwolke (200 % Schaden + Schattenmal) · ✦ Schattenflucht: ein tödlicher Treffer macht dich stattdessen zu Schatten (30 % Leben, kurz unverwundbar, alle 90 s)';
+function sw2DblSpawn() {
+  SW2D.dbl = { x: p.x, y: p.y, t: 0, T: SW2D_LIFE, cd: 0.6, face: p.face || 1, thr: 0, mv: false };
+  sfx('magic'); shake = Math.max(shake, 4);
+  addText(p.x, p.y - 46, 'Schattendoppelgänger!', SDW_PALE, true);
+  spark(p.x, p.y + 8, SDW_COL, 14, 180, 3, 0.5);
+}
+function sw2DblTarget(d) {
+  let best = null, bd = 400;
+  for (const e of enemies) { if (!(e.hp > 0) || e.under || e.passive) continue; const k = Math.hypot(e.x - d.x, e.y - d.y); if (k < bd) { bd = k; best = e; } }
+  return best;
+}
+function sw2DblUpdate(dt) {
+  const d = SW2D.dbl; if (!d) return;
+  d.t += dt; d.thr = Math.max(0, d.thr - dt);
+  const tx = p.x - (p.face || 1) * 34, ty = p.y - 8, ox = d.x, oy = d.y, k = Math.min(1, dt * 5);
+  d.x += (tx - d.x) * k; d.y += (ty - d.y) * k; d.mv = Math.hypot(d.x - ox, d.y - oy) > dt * 20;
+  if (d.t > 0.45 && d.t < d.T - 0.4) {
+    d.cd -= dt;
+    if (d.cd <= 0) {
+      const e = sw2DblTarget(d);
+      if (e) { const a = Math.atan2(e.y - d.y, e.x - d.x); d.face = Math.cos(a) >= 0 ? 1 : -1; d.thr = 0.2; d.cd = 0.8;
+        SDW_WAVES_FX.push({ x: d.x + Math.cos(a) * 12, y: d.y + Math.sin(a) * 12 - 6, a, t: 0, hit: new Set(), seed: Math.random() * 9, sc: 0.72, dm: 0.55 }); }
+      else d.cd = 0.25;
+    }
+  }
+  if (d.t >= d.T) { // zerplatzt in einer Tintenwolke
+    for (const e of enemies) if (e.hp > 0 && !e.under && Math.hypot(e.x - d.x, e.y - d.y) < 120 + e.r) { sdwMark(e, 3); e.slow = Math.max(e.slow || 0, 1); damageEnemy(e, sdwDmg(2), false, true); }
+    spark(d.x, d.y - 10, SDW_COL, 18, 220, 3, 0.6); SDW_FX.push({ k: 'burst', x: d.x, y: d.y, t: 0, life: 0.6 }); shake = Math.max(shake, 5); sfx('boom');
+    SW2D.dbl = null;
+  }
+}
+function sw2DblDraw() {
+  const g = ctx, d = SW2D.dbl;
+  if (d) {
+    const rise = clamp(d.t / 0.45, 0, 1), fade = clamp((d.T - d.t) / 0.4, 0, 1);
+    g.save(); g.globalAlpha = 0.82 * fade;
+    // Schattenband zum Spieler: der Doppelgänger ist dein abgelöster Schatten
+    g.strokeStyle = `rgba(20,6,40,${0.45 * fade})`; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(p.x, p.y + 14);
+    g.quadraticCurveTo((p.x + d.x) / 2, Math.max(p.y, d.y) + 22 + Math.sin(time * 3) * 4, d.x, d.y + 14); g.stroke();
+    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= 0.55 + Math.sin(time * 4) * 0.15; g.drawImage(glowSpr(SDW_COL), d.x - 34, d.y - 40, 68, 68); g.restore();
+    g.translate(d.x, d.y + 14); g.scale(1, 0.15 + rise * 0.85); g.translate(-d.x, -d.y - 14);
+    sw2ShadowForm(g, d.x, d.y, d.face, 1.1 * 0.92, { t: time + 2.7, moving: d.mv, throwing: d.thr, weapon: SDW_K, metal: '#cfd6dc' });
+    g.restore();
+  }
+  for (const fx of SDW_FX) if (fx.k === 'burst') {
+    const q = fx.t / fx.life; g.save(); g.globalAlpha = 1 - q;
+    g.fillStyle = 'rgba(8,2,18,.6)'; g.beginPath(); g.ellipse(fx.x, fx.y + 8, 40 + q * 90, (40 + q * 90) * 0.45, 0, 0, TAU); g.fill();
+    g.strokeStyle = SDW_PALE; g.lineWidth = 2; g.beginPath(); g.ellipse(fx.x, fx.y + 8, 30 + q * 110, (30 + q * 110) * 0.45, 0, 0, TAU); g.stroke(); g.restore();
+  }
+  const s = SW2D.esc;
+  if (s) { const q = s.t / 1.2; g.save(); g.globalAlpha = Math.max(0, 1 - q);
+    g.strokeStyle = SDW_COL; g.lineWidth = 3; g.beginPath(); g.ellipse(p.x, p.y + 10, 20 + q * 90, (20 + q * 90) * 0.4, 0, 0, TAU); g.stroke();
+    g.globalCompositeOperation = 'lighter'; g.drawImage(glowSpr(SDW_COL), p.x - 40, p.y - 50, 80, 80); g.restore(); }
+}
+{
+  const _ke2 = killEnemy;
+  killEnemy = function (e) {
+    const r = _ke2.apply(this, arguments);
+    try { if (run && state === 'play' && e && !e.passive && sdwSet()) { SW2D.kills++; if (SW2D.kills >= SW2D_KILLS && !SW2D.dbl) { SW2D.kills = 0; sw2DblSpawn(); } } } catch (err) { }
+    return r;
+  };
+  const _hp = hurtPlayer;
+  hurtPlayer = function (d) {
+    try {
+      if (run && state === 'play' && !(p.inv > 0) && d > 0 && !cheats().god && sdwSet() && time - SW2D.escT > SW2D_ESC_CD && p.hp - d * (1 - (p.armor || 0)) <= 0) {
+        SW2D.escT = time; SW2D.esc = { t: 0 }; p.hp = Math.max(p.hp, p.maxHp * 0.3); p.inv = 1.6; shake = 10; sfx('magic');
+        addText(p.x, p.y - 46, 'Schattenflucht!', SDW_PALE, true); spark(p.x, p.y, SDW_COL, 16, 200, 3, 0.5);
+        for (const e of enemies) if (e.hp > 0 && !e.under && Math.hypot(e.x - p.x, e.y - p.y) < 140 + e.r) { sdwMark(e, 3); e.slow = Math.max(e.slow || 0, 1.2); }
+        return;
+      }
+    } catch (err) { }
+    return _hp.apply(this, arguments);
+  };
+  const _up = update;
+  update = function (dt) {
+    const r = _up.apply(this, arguments);
+    try {
+      if (run && state === 'play') { sw2DblUpdate(dt); if (SW2D.esc) { SW2D.esc.t += dt; if (SW2D.esc.t > 1.2) SW2D.esc = null; } }
+      if (SW2D.dbl && !sdwSet()) SW2D.dbl = null;
+    } catch (err) { }
+    return r;
+  };
+  const _rd2 = runeDraw;
+  runeDraw = function () { _rd2.apply(this, arguments); try { if (run) sw2DblDraw(); } catch (err) { } };
+  const _sr2 = startRun;
+  startRun = function () { SW2D.kills = 0; SW2D.dbl = null; SW2D.esc = null; SW2D.escT = -999; return _sr2.apply(this, arguments); };
+}
+
+{
+  if (OUTFIT.schattenmantel) OUTFIT.schattenmantel.bonusTxt += ' · Set „Schattenpakt“: Schattendoppelgänger + Schattenflucht';
+  const _wd2 = renderWeaponDetail;
+  renderWeaponDetail = function (uid) {
+    const r = _wd2.apply(this, arguments);
+    try { const it = save.inv.find(i => i.uid === uid); const box = it && it.type === SDW_K && $('pageBody').querySelector('.setBox');
+      if (box && !box.querySelector('.sdwFx')) { const d = document.createElement('div'); d.className = 'small sdwFx'; d.style.color = SDW_PALE; d.style.marginTop = '4px'; d.innerHTML = rich(SW2D_TXT); box.appendChild(d); } } catch (err) { }
+    return r;
+  };
 }

@@ -727,7 +727,7 @@ function sdwDrawTop() {
     try {
       for (let i = SDW_WAVES_FX.length - 1; i >= 0; i--) {
         const w = SDW_WAVES_FX[i]; w.t += dt; w.x += Math.cos(w.a) * 600 * dt; w.y += Math.sin(w.a) * 600 * dt;
-        for (const e of enemies) { if (!(e.hp > 0) || e.under || w.hit.has(e)) continue; if (typeof sw2WaveHit === 'function' ? sw2WaveHit(w, e) : Math.hypot(e.x - w.x, e.y - w.y) < 34 + e.r) { w.hit.add(e); sdwMark(e, 3); damageEnemy(e, sdwDmg(sdwSet() ? 1.7 : 1.4), false, true); if (e.hp > 0 && !e.boss) { e.x += Math.cos(w.a) * 10; e.y += Math.sin(w.a) * 10; clampRoom(e, false); } spark(e.x, e.y, SDW_COL, 5, 140, 2.5, 0.35); } }
+        for (const e of enemies) { if (!(e.hp > 0) || e.under || w.hit.has(e)) continue; if (typeof sw2WaveHit === 'function' ? sw2WaveHit(w, e) : Math.hypot(e.x - w.x, e.y - w.y) < 34 + e.r) { w.hit.add(e); sdwMark(e, 3); damageEnemy(e, sdwDmg((w.dm || 1) * (sdwSet() ? 1.7 : 1.4)), false, true); if (e.hp > 0 && !e.boss) { e.x += Math.cos(w.a) * 10; e.y += Math.sin(w.a) * 10; clampRoom(e, false); } spark(e.x, e.y, SDW_COL, 5, 140, 2.5, 0.35); } }
         for (let j = ebullets.length - 1; j >= 0; j--) { const b = ebullets[j]; if (typeof sw2WaveHit === 'function' ? sw2WaveHit(w, b) : Math.hypot(b.x - w.x, b.y - w.y) < 34) ebullets.splice(j, 1); }
         if (w.t > 0.9 || w.x < R.x - 40 || w.x > R.x + R.w + 40 || w.y < R.y - 60 || w.y > R.y + R.h + 40) SDW_WAVES_FX.splice(i, 1);
       }
@@ -883,7 +883,7 @@ try {
     openSets = function () {
       const B = BW[SDW_K]; ALN_KEYS.push(SDW_K); B.alien = true;
       try { _os.apply(this, arguments); } finally { ALN_KEYS.pop(); delete B.alien; }
-      try { $('panelBody').querySelectorAll('.setLine').forEach(l => { if (!l.textContent.includes(B.setName)) return; l.querySelectorAll('.small').forEach(s => { if (s.textContent.includes('Pyramidenschiff')) s.textContent = 'Fundort: Schattenwelt (geheimer Schattenpfuhl, extrem selten)'; }); }); } catch (err) { }
+      try { $('panelBody').querySelectorAll('.setLine').forEach(l => { if (!l.textContent.includes(B.setName)) return; l.querySelectorAll('.small').forEach(s => { if (s.textContent.includes('Pyramidenschiff')) s.textContent = 'Fundort: Schattenwelt (geheimer Schattenpfuhl, extrem selten)'; }); if (typeof SW2D_TXT === 'string' && !l.querySelector('.sdwFx')) { const d = document.createElement('div'); d.className = 'small sdwFx'; d.style.color = SDW_PALE; d.innerHTML = rich(SW2D_TXT); (l.querySelector('.setTxt') || l).parentNode.appendChild(d); } }); } catch (err) { }
     };
   }
 }
