@@ -310,7 +310,7 @@ function rmStream(g, rng, th) {
     if (!ok) { const yb = yAt(bx); obstacles = obstacles.filter(o => !(o.x < bx + 36 && o.x + o.w > bx - 36 && o.y < yb + w / 2 + 46 && o.y + o.h > yb - w / 2 - 46)); }
   }
   const by = yAt(bx);
-  if (fire) { const ys = []; for (let x = R.x; x <= R.x + R.w + 6; x += 6) ys.push(yAt(x)); roomZones.push({ type: 'lava', ys, w, bx0: bx - 26, bx1: bx + 28 }); }
+  { const ys = []; for (let x = R.x; x <= R.x + R.w + 6; x += 6) ys.push(yAt(x)); if (fire) roomZones.push({ type: 'lava', ys, w, bx0: bx - 26, bx1: bx + 28 }); roomZones.push({ type: 'river', used: true, ys, w, bx0: bx - 22, bx1: bx + 24 }); }
   g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(bx - 24, by - w / 2 - 9, 52, w + 20);
   for (let k = 0; k < 6; k++) { const px = bx - 25 + k * 8.5; g.fillStyle = shade('#7a5232', rng() * 20 - 12); g.fillRect(px, by - w / 2 - 10, 7.5, w + 20); g.fillStyle = 'rgba(255,255,255,.1)'; g.fillRect(px, by - w / 2 - 10, 7.5, 1.5); g.fillStyle = '#2a2a2a'; circ(g, px + 3.7, by - w / 2 - 6, 0.9); circ(g, px + 3.7, by + w / 2 + 6, 0.9); }
   for (const s of [-1, 1]) for (const yy of [by - w / 2 - 12, by + w / 2 + 10]) { g.fillStyle = '#4a321e'; rr(g, bx + s * 29 - 3, yy - 3, 6, 8, 2); g.fill(); g.strokeStyle = '#1a0f07'; g.lineWidth = 1; g.stroke(); }

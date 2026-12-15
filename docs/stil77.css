@@ -50,3 +50,12 @@
 .txList{display:flex;flex-direction:column;gap:.4rem;margin-top:.6rem}
 .txList .btn{width:100%}
 .txTabs .btn{flex:1}
+/* 8.0 PC: Ränder neben dem Spiel nicht mehr schwarz */
+html.web body{background:radial-gradient(ellipse at center,#2a1d12 0%,#120c07 60%,#070503 100%)}
+/* 8.0 Elemente umschalten */
+.elSw{margin:.5rem 0;text-align:center}
+.elBtns{display:flex;gap:.35rem;justify-content:center;margin-top:.25rem}
+.elBtns .btn{border-color:var(--ec)}
+.elBtns .btn.on{background:color-mix(in srgb,var(--ec) 45%,#2a1a0c);box-shadow:0 0 .5rem var(--ec)}
+.elDots{display:flex;gap:3px;justify-content:center;margin:.1rem 0}
+.elDots i{width:.42rem;height:.42rem;border-radius:50%;border:1px solid #000}
