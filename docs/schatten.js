@@ -645,8 +645,8 @@ function sdwDrawLanternAt(g, x, y, t) {
     if (!Bs || !Bs.shadow) return _dws(g, type, metal, elemCol);
     delete BW[type];
     try { _dws(g, type, metal, elemCol); } finally { BW[type] = Bs; }
-    g.save(); g.translate(-11, 11); g.strokeStyle = OL; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 5.4, 0, TAU); g.stroke(); g.fillStyle = '#0a0612'; g.fill();
-    g.fillStyle = SDW_COL; g.beginPath(); g.arc(0, 0, 3.6, 0, TAU); g.fill(); g.fillStyle = '#0a0612'; g.beginPath(); g.arc(1.6, -0.8, 3.2, 0, TAU); g.fill(); g.restore();
+    g.save(); g.translate(-10, 10); g.strokeStyle = OL; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 3.8, 0, TAU); g.stroke(); g.fillStyle = '#0a0612'; g.fill();
+    g.fillStyle = SDW_COL; g.beginPath(); g.arc(0, 0, 2.6, 0, TAU); g.fill(); g.fillStyle = '#0a0612'; g.beginPath(); g.arc(1.2, -0.6, 2.3, 0, TAU); g.fill(); g.restore();
   };
 }
 /* Schattenwelle + Schattenmal */
