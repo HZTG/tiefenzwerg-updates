@@ -218,7 +218,7 @@ function k2Eyes(x, y, s, col, look) { for (const dx of [-s, s]) { ctx.fillStyle 
 XDRAW.krabbe = (e, fl) => {
   const F = c => fl ? '#fff' : c, T = time * 10 + e.seed, snap = e.state === 'snap';
   ctx.fillStyle = 'rgba(0,0,0,.25)'; ell(ctx, 0, 14, 18, 5);
-  ctx.strokeStyle = F('#a83a2a'); ctx.lineWidth = 2.4; for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const lx = s * (8 + i * 3), k = Math.sin(T + i * 2 + s) * 2; ctx.beginPath(); ctx.moveTo(s * 6, 4 + i * 2); ctx.lineTo(lx + s * 6, 6 + i * 2 + k); ctx.lineTo(lx + s * 8, 13 + k); ctx.stroke(); }
+  ctx.strokeStyle = F('#a83a2a'); ctx.lineWidth = 2.4; ctx.beginPath(); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const lx = s * (8 + i * 3), k = Math.sin(T + i * 2 + s) * 2; ctx.moveTo(s * 6, 4 + i * 2); ctx.lineTo(lx + s * 6, 6 + i * 2 + k); ctx.lineTo(lx + s * 8, 13 + k); } ctx.stroke();
   ctx.beginPath(); ctx.ellipse(0, 2, 14, 10, 0, 0, TAU); fs(ctx, F(k2Lg(0, -8, 0, 12, '#ff7a5a', '#c84a32')), OL);
   ctx.fillStyle = 'rgba(255,255,255,.25)'; ell(ctx, -4, -2, 6, 3); ctx.fillStyle = 'rgba(120,30,20,.4)'; for (const x of [-6, 0, 6]) circ(ctx, x, 5, 1.3);
   for (const s of [-1, 1]) { const op = snap ? 0.9 : 0.25 + Math.sin(T * 0.5) * 0.15; ctx.save(); ctx.translate(s * 15, -3); ctx.rotate(s * -0.5);
@@ -230,7 +230,7 @@ XDRAW.qualle = (e, fl) => {
   const F = c => fl ? '#fff' : c, T = time * 3 + e.seed, pu = 1 + Math.sin(T) * 0.08, z = e.zap > 0;
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(150,240,255,${z ? 0.4 : 0.15})`; circ(ctx, 0, -2, 22); ctx.restore();
   ctx.strokeStyle = F('rgba(170,230,255,.8)'); ctx.lineWidth = 1.4;
-  for (let i = 0; i < 6; i++) { const x = -9 + i * 3.6; ctx.beginPath(); ctx.moveTo(x, 2); for (let k = 1; k <= 5; k++) ctx.lineTo(x + Math.sin(T * 1.5 + i + k) * 2.5, 2 + k * 4); ctx.stroke(); }
+  ctx.beginPath(); for (let i = 0; i < 6; i++) { const x = -9 + i * 3.6; ctx.moveTo(x, 2); for (let k = 1; k <= 5; k++) ctx.lineTo(x + Math.sin(T * 1.5 + i + k) * 2.5, 2 + k * 4); } ctx.stroke();
   ctx.beginPath(); ctx.ellipse(0, -2, 13 * pu, 11 / pu, 0, Math.PI, 0); ctx.quadraticCurveTo(0, 6, -13 * pu, -2); fs(ctx, F('rgba(140,220,255,.75)'), 'rgba(40,90,130,.9)');
   ctx.fillStyle = 'rgba(255,255,255,.4)'; ell(ctx, -4, -7, 4, 2.5); ctx.fillStyle = z ? '#ffffff' : '#c8f8ff'; circ(ctx, 0, -4, 3);
   if (z) { ctx.strokeStyle = '#e8ffff'; ctx.lineWidth = 1.2; for (let i = 0; i < 3; i++) { const a = T * 4 + i * 2; ctx.beginPath(); ctx.moveTo(0, -3); ctx.lineTo(Math.cos(a) * 10, Math.sin(a) * 10 - 3); ctx.lineTo(Math.cos(a + 0.3) * 18, Math.sin(a + 0.3) * 18 - 3); ctx.stroke(); } }
@@ -248,7 +248,7 @@ XDRAW.kugelfisch = (e, fl) => {
   const F = c => fl ? '#fff' : c, inf = e.inf || 0, r = 10 + inf * 6, T = time * 4 + e.seed;
   ctx.scale(p.x >= e.x ? 1 : -1, 1); ctx.translate(0, Math.sin(T) * 2);
   ctx.fillStyle = F('#e8c860'); ctx.beginPath(); ctx.moveTo(-r + 1, 0); ctx.lineTo(-r - 7, -5 + Math.sin(T * 3) * 2); ctx.lineTo(-r - 7, 5 + Math.sin(T * 3) * 2); ctx.closePath(); ctx.fill(); ctx.strokeStyle = OL; ctx.lineWidth = 1.2; ctx.stroke();
-  ctx.strokeStyle = F('#8a6a20'); ctx.lineWidth = 1.3; for (let i = 0; i < 14; i++) { const a = i * TAU / 14; ln(ctx, Math.cos(a) * r, Math.sin(a) * r, Math.cos(a) * (r + 3 + inf * 4), Math.sin(a) * (r + 3 + inf * 4)); }
+  ctx.strokeStyle = F('#8a6a20'); ctx.lineWidth = 1.3; ctx.beginPath(); for (let i = 0; i < 14; i++) { const a = i * TAU / 14, c = Math.cos(a), sn = Math.sin(a); ctx.moveTo(c * r, sn * r); ctx.lineTo(c * (r + 3 + inf * 4), sn * (r + 3 + inf * 4)); } ctx.stroke();
   ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); fs(ctx, F(k2Lg(0, -r, 0, r, '#ffe890', '#d8b040')), OL);
   ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.beginPath(); ctx.arc(0, 2, r * 0.75, 0.2, Math.PI - 0.2); ctx.fill();
   ctx.fillStyle = 'rgba(140,100,30,.6)'; for (const [x, y] of [[-3, -5], [2, -7], [5, -3]]) circ(ctx, x, y, 1.3);
@@ -259,10 +259,10 @@ XDRAW.eber = (e, fl) => {
   const F = c => fl ? '#fff' : c, T = time * (e.state === 'rush' ? 18 : 7) + e.seed, ang = e.state === 'rush' || e.state === 'aim' ? e.ang : angTo(e, p);
   ctx.scale(Math.cos(ang) >= 0 ? 1 : -1, 1);
   ctx.fillStyle = 'rgba(0,0,0,.28)'; ell(ctx, 0, 14, 19, 5);
-  ctx.strokeStyle = OL; ctx.lineWidth = 4; for (const [x, k] of [[-9, 0], [-4, 2], [6, 1], [10, 3]]) ln(ctx, x, 6, x + Math.sin(T + k) * 3, 14);
-  ctx.strokeStyle = F('#3a2618'); ctx.lineWidth = 2.6; for (const [x, k] of [[-9, 0], [-4, 2], [6, 1], [10, 3]]) ln(ctx, x, 6, x + Math.sin(T + k) * 3, 13);
+  ctx.strokeStyle = OL; ctx.lineWidth = 4; ctx.beginPath(); for (const [x, k] of [[-9, 0], [-4, 2], [6, 1], [10, 3]]) { ctx.moveTo(x, 6); ctx.lineTo(x + Math.sin(T + k) * 3, 14); } ctx.stroke();
+  ctx.strokeStyle = F('#3a2618'); ctx.lineWidth = 2.6; ctx.beginPath(); for (const [x, k] of [[-9, 0], [-4, 2], [6, 1], [10, 3]]) { ctx.moveTo(x, 6); ctx.lineTo(x + Math.sin(T + k) * 3, 13); } ctx.stroke(); ctx.lineWidth = 1.6;
   ctx.beginPath(); ctx.ellipse(0, 0, 16, 10, 0, 0, TAU); fs(ctx, F(k2Lg(0, -10, 0, 10, '#7a5a3a', '#4a3020')), OL);
-  ctx.strokeStyle = F('#2a1a0a'); ctx.lineWidth = 1.5; for (let i = 0; i < 7; i++) ln(ctx, -10 + i * 3, -9, -12 + i * 3, -14 + Math.sin(i) * 1.5);
+  ctx.strokeStyle = F('#2a1a0a'); ctx.lineWidth = 1.5; ctx.beginPath(); for (let i = 0; i < 7; i++) { ctx.moveTo(-10 + i * 3, -9); ctx.lineTo(-12 + i * 3, -14 + Math.sin(i) * 1.5); } ctx.stroke();
   ctx.beginPath(); ctx.ellipse(14, 2, 8, 6.5, 0.2, 0, TAU); fs(ctx, F('#6a4a2e'), OL);
   ctx.fillStyle = F('#c88a6a'); ell(ctx, 21, 4, 3.2, 3); ctx.fillStyle = '#3a2010'; circ(ctx, 21.6, 3, 0.7); circ(ctx, 21.6, 5, 0.7);
   ctx.fillStyle = '#fff6e0'; ctx.beginPath(); ctx.moveTo(18, 6); ctx.quadraticCurveTo(22, 8, 23, 2); ctx.lineTo(20, 6.5); ctx.fill(); ctx.strokeStyle = OL; ctx.lineWidth = 0.8; ctx.stroke();
@@ -320,7 +320,7 @@ XDRAW.rindenwicht = (e, fl) => {
   const F = c => fl ? '#fff' : c, th = e.throwT > 0, T = time * 6 + e.seed;
   ctx.scale(p.x >= e.x ? 1 : -1, 1); ctx.fillStyle = 'rgba(0,0,0,.28)'; ell(ctx, 0, 14, 11, 4);
   ctx.strokeStyle = OL; ctx.lineWidth = 3.4; ln(ctx, -4, 8, -5 + Math.sin(T) * 2, 14); ln(ctx, 4, 8, 5 - Math.sin(T) * 2, 14);
-  ctx.strokeStyle = F('#4a3420'); ctx.lineWidth = 2; ln(ctx, -4, 8, -5 + Math.sin(T) * 2, 14); ln(ctx, 4, 8, 5 - Math.sin(T) * 2, 14);
+  ctx.strokeStyle = F('#4a3420'); ctx.lineWidth = 2; ln(ctx, -4, 8, -5 + Math.sin(T) * 2, 14); ln(ctx, 4, 8, 5 - Math.sin(T) * 2, 14); ctx.lineWidth = 1.6;
   rr(ctx, -8, -12, 16, 22, 6); fs(ctx, F(k2Lg(-8, 0, 8, 0, '#4a3420', '#7a5a34', '#4a3420')), OL);
   ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 1; for (const x of [-4, 0, 4]) ln(ctx, x, -10, x + 1, 8);
   ctx.fillStyle = '#ffd040'; circ(ctx, -3, -4, 1.8); circ(ctx, 3, -4, 1.8); ctx.fillStyle = '#2a1a0a'; ctx.fillRect(-3, 1, 6, 1.6);
@@ -331,7 +331,7 @@ XDRAW.rindenwicht = (e, fl) => {
 XDRAW.dornhirsch = (e, fl) => {
   const F = c => fl ? '#fff' : c, rush = e.state === 'rush', T = time * (rush ? 16 : 6) + e.seed, ang = rush || e.state === 'aim' ? e.ang : angTo(e, p);
   ctx.scale(Math.cos(ang) >= 0 ? 1 : -1, 1); ctx.fillStyle = 'rgba(0,0,0,.28)'; ell(ctx, 0, 18, 20, 5);
-  for (const [x, k] of [[-10, 0], [-6, 2], [8, 1], [12, 3]]) { ctx.strokeStyle = OL; ctx.lineWidth = 3.6; ln(ctx, x, 6, x + Math.sin(T + k) * 3, 18); ctx.strokeStyle = F('#6a4a2a'); ctx.lineWidth = 2.2; ln(ctx, x, 6, x + Math.sin(T + k) * 3, 17); }
+  for (const [lw, c, yy] of [[3.6, OL, 18], [2.2, F('#6a4a2a'), 17]]) { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); for (const [x, k] of [[-10, 0], [-6, 2], [8, 1], [12, 3]]) { ctx.moveTo(x, 6); ctx.lineTo(x + Math.sin(T + k) * 3, yy); } ctx.stroke(); } ctx.lineWidth = 1.6;
   ctx.beginPath(); ctx.ellipse(0, 0, 16, 9, 0, 0, TAU); fs(ctx, F(k2Lg(0, -9, 0, 9, '#9a6a3a', '#6a4422')), OL);
   ctx.fillStyle = 'rgba(255,240,210,.35)'; for (const x of [-8, -3, 2]) circ(ctx, x, -3, 1.4);
   const hy = rush ? 2 : -6; ctx.beginPath(); ctx.ellipse(16, hy, 7, 5.5, 0.3, 0, TAU); fs(ctx, F('#8a5a30'), OL);
@@ -343,7 +343,7 @@ XDRAW.dornhirsch = (e, fl) => {
 XDRAW.sonnenwaechter = (e, fl) => {
   const F = c => fl ? '#fff' : c, st = e.state === 'strike', T = time * 5 + e.seed;
   ctx.scale(p.x >= e.x ? 1 : -1, 1); ctx.fillStyle = 'rgba(0,0,0,.28)'; ell(ctx, 0, 16, 14, 4);
-  ctx.strokeStyle = OL; ctx.lineWidth = 4; ln(ctx, -4, 8, -4, 16); ln(ctx, 4, 8, 4, 16); ctx.strokeStyle = F('#c8a050'); ctx.lineWidth = 2.6; ln(ctx, -4, 8, -4, 15); ln(ctx, 4, 8, 4, 15);
+  ctx.strokeStyle = OL; ctx.lineWidth = 4; ln(ctx, -4, 8, -4, 16); ln(ctx, 4, 8, 4, 16); ctx.strokeStyle = F('#c8a050'); ctx.lineWidth = 2.6; ln(ctx, -4, 8, -4, 15); ln(ctx, 4, 8, 4, 15); ctx.lineWidth = 1.6;
   rr(ctx, -9, -8, 18, 18, 5); fs(ctx, F(k2Lg(-9, 0, 9, 0, '#c89a3a', '#ffe9a0', '#c89a3a')), OL);
   ctx.beginPath(); ctx.arc(0, -13, 7, 0, TAU); fs(ctx, F('#f0d8b0'), OL);
   ctx.beginPath(); ctx.arc(0, -14, 7.6, Math.PI, 0); ctx.lineTo(7.6, -12); ctx.lineTo(-7.6, -12); ctx.closePath(); fs(ctx, F('#ffd860'), OL);
@@ -352,7 +352,7 @@ XDRAW.sonnenwaechter = (e, fl) => {
   // Sonnenschild vorne
   ctx.save(); ctx.translate(st ? 14 : 9, st ? -4 : 0); ctx.rotate(st ? -0.4 : 0);
   ctx.beginPath(); ctx.arc(0, 0, 11, 0, TAU); fs(ctx, F(k2Lg(-11, -11, 11, 11, '#fff4c0', '#e8b840', '#a87a20')), OL);
-  ctx.strokeStyle = '#8a5a10'; ctx.lineWidth = 1; for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + T * 0.1; ln(ctx, Math.cos(a) * 4, Math.sin(a) * 4, Math.cos(a) * 9, Math.sin(a) * 9); }
+  ctx.strokeStyle = '#8a5a10'; ctx.lineWidth = 1; ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + T * 0.1, c = Math.cos(a), sn = Math.sin(a); ctx.moveTo(c * 4, sn * 4); ctx.lineTo(c * 9, sn * 9); } ctx.stroke();
   ctx.fillStyle = '#fff8d8'; circ(ctx, 0, 0, 3.4); ctx.restore();
 };
 XDRAW.lichtfalter = (e, fl) => {
@@ -367,10 +367,9 @@ XDRAW.lichtfalter = (e, fl) => {
 XDRAW.wolkenwidder = (e, fl) => {
   const F = c => fl ? '#fff' : c, rush = e.state === 'rush', T = time * (rush ? 16 : 6) + e.seed, ang = rush || e.state === 'aim' ? e.ang : angTo(e, p);
   ctx.scale(Math.cos(ang) >= 0 ? 1 : -1, 1); ctx.fillStyle = 'rgba(0,0,0,.2)'; ell(ctx, 0, 17, 18, 5);
-  for (const [x, k] of [[-9, 0], [-4, 2], [6, 1], [10, 3]]) { ctx.strokeStyle = OL; ctx.lineWidth = 3.4; ln(ctx, x, 6, x + Math.sin(T + k) * 3, 16); ctx.strokeStyle = F('#5a5a6a'); ctx.lineWidth = 2; ln(ctx, x, 6, x + Math.sin(T + k) * 3, 15); }
+  for (const [lw, c, yy] of [[3.4, OL, 16], [2, F('#5a5a6a'), 15]]) { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); for (const [x, k] of [[-9, 0], [-4, 2], [6, 1], [10, 3]]) { ctx.moveTo(x, 6); ctx.lineTo(x + Math.sin(T + k) * 3, yy); } ctx.stroke(); } ctx.lineWidth = 1.6;
   ctx.fillStyle = F('#f4f6ff'); ctx.strokeStyle = OL; ctx.lineWidth = 1.3;
-  for (const [x, y, r] of [[-9, -2, 8], [-2, -5, 9], [6, -3, 8], [-5, 4, 8], [4, 4, 8]]) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.stroke(); }
-  for (const [x, y, r] of [[-9, -2, 8], [-2, -5, 9], [6, -3, 8], [-5, 4, 8], [4, 4, 8]]) { ctx.beginPath(); ctx.arc(x, y, r - 1.2, 0, TAU); ctx.fill(); }
+  ctx.beginPath(); for (const [x, y, r] of [[-9, -2, 8], [-2, -5, 9], [6, -3, 8], [-5, 4, 8], [4, 4, 8]]) { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, TAU); } ctx.lineWidth = 2.6; ctx.stroke(); ctx.fill(); ctx.lineWidth = 1.3;
   ctx.beginPath(); ctx.ellipse(15, -2, 7, 6, 0.2, 0, TAU); fs(ctx, F('#5a5a6a'), OL);
   ctx.strokeStyle = F('#c8a870'); ctx.lineWidth = 3.2; ctx.beginPath(); ctx.arc(12, -6, 5.5, Math.PI * 1.1, Math.PI * 2.6); ctx.stroke(); ctx.strokeStyle = OL; ctx.lineWidth = 0.8; ctx.stroke();
   ctx.fillStyle = e.state === 'aim' ? '#ff4a2a' : '#ffe070'; circ(ctx, 18, -3, 1.4);
@@ -378,7 +377,7 @@ XDRAW.wolkenwidder = (e, fl) => {
 XDRAW.hornblaeser = (e, fl) => {
   const F = c => fl ? '#fff' : c, bl = e.blow > 0;
   ctx.scale(p.x >= e.x ? 1 : -1, 1); ctx.fillStyle = 'rgba(0,0,0,.28)'; ell(ctx, 0, 15, 12, 4);
-  ctx.strokeStyle = OL; ctx.lineWidth = 3.6; ln(ctx, -3, 7, -4, 15); ln(ctx, 3, 7, 4, 15);
+  ctx.strokeStyle = OL; ctx.lineWidth = 3.6; ln(ctx, -3, 7, -4, 15); ln(ctx, 3, 7, 4, 15); ctx.strokeStyle = F('#8a6a3a'); ctx.lineWidth = 2.2; ln(ctx, -3, 7, -4, 14); ln(ctx, 3, 7, 4, 14); ctx.lineWidth = 1.3;
   ctx.beginPath(); ctx.moveTo(-9, 10); ctx.lineTo(-7, -8); ctx.lineTo(7, -8); ctx.lineTo(9, 10); ctx.closePath(); fs(ctx, F(k2Lg(0, -8, 0, 10, '#f0e6d0', '#c8b890')), OL);
   ctx.fillStyle = F('#c89a3a'); ctx.fillRect(-8, 0, 16, 2.4);
   ctx.beginPath(); ctx.arc(0, -13, 6.5, 0, TAU); fs(ctx, F('#f0d8b0'), OL); ctx.fillStyle = F('#e8e0d0'); ctx.beginPath(); ctx.moveTo(-6, -11); ctx.quadraticCurveTo(0, -2, 6, -11); ctx.lineTo(5, -8); ctx.quadraticCurveTo(0, 1, -5, -8); ctx.fill();
