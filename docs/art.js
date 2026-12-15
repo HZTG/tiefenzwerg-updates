@@ -1107,6 +1107,7 @@ Object.assign(TICON, {
 /* ---------- v3.9.5: Sichtbarkeit für Menü-Animationen – nur zeichnen, was man auch sieht ---------- */
 const CV_IO = typeof IntersectionObserver === 'function' ? new IntersectionObserver(es => { for (const e of es) e.target._vis = e.isIntersecting; }, { rootMargin: '60px' }) : null;
 function cvVisible(c) {
+  if (typeof TZG !== 'undefined' && TZG.ov) return false; // 7.5.4: Minispiel offen → Menü nicht zeichnen
   if (!CV_IO) return true;
   if (c._vis === undefined) { c._vis = true; CV_IO.observe(c); } // bis zur ersten Meldung: zeichnen
   return c._vis;

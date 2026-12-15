@@ -398,7 +398,22 @@ function hmIcon(g, k) {
     for (const s of [-1, 1]) { g.save(); g.translate(s * 8, 8); g.scale(s, 1); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(10, -10, 20, -8); g.quadraticCurveTo(14, -3, 18, 0); g.quadraticCurveTo(10, 4, 0, 4); g.closePath(); g.fillStyle = '#dfe8f4'; g.lineWidth = 2; g.stroke(); g.fill(); g.restore(); } }
   else { g.beginPath(); g.moveTo(4, -20); g.lineTo(-10, 3); g.lineTo(0, 3); g.lineTo(-5, 20); g.lineTo(11, -4); g.lineTo(1, -4); g.closePath(); g.fillStyle = '#ffe050'; g.stroke(); g.fill(); }
 }
+/* 7.5.4: Steuerleiste nur neu zeichnen, wenn sich ein Knopf ändert */
+const HM_CTLC = new Map();
 function hmDrawCtl(g, S) {
+  const y0 = HM_GY + HM_ROWS * HM_T, K = HM.cv ? HM.cv.width / HM_VW : 1;
+  const key = (hmIn('l') ? 1 : 0) + (hmIn('r') ? 2 : 0) + (hmIn('j') ? 4 : 0) + (S.p.bolt ? 8 : 0) + ':' + K.toFixed(3);
+  if (HM.noCtl) return hmDrawCtlRaw(g, S);
+  let c = HM_CTLC.get(key);
+  if (!c) {
+    if (HM_CTLC.size > 24) HM_CTLC.clear();
+    c = document.createElement('canvas'); c.width = Math.ceil(HM_VW * K); c.height = Math.ceil((HM_VH - y0) * K);
+    const x = c.getContext('2d'); x.scale(c.width / HM_VW, c.height / (HM_VH - y0)); x.translate(0, -y0);
+    hmDrawCtlRaw(x, S); HM_CTLC.set(key, c);
+  }
+  g.drawImage(c, 0, y0, HM_VW, HM_VH - y0);
+}
+function hmDrawCtlRaw(g, S) {
   const y0 = HM_GY + HM_ROWS * HM_T;
   g.fillStyle = hmLin(g, 0, y0, 0, HM_VH, ['#3a2416', '#21140c', '#140a06']); g.fillRect(0, y0, HM_VW, HM_VH - y0);
   g.globalAlpha = 0.12; g.strokeStyle = '#000'; g.lineWidth = 2; for (let y = y0 + 24; y < HM_VH; y += 28) { g.beginPath(); g.moveTo(0, y); g.lineTo(HM_VW, y); g.stroke(); } g.globalAlpha = 1;

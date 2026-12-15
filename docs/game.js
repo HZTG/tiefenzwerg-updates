@@ -2998,7 +2998,8 @@ let fpsN = 0, fpsT = 0, fpsShow = 0;
 let loopNext = 0;
 function loop(now) {
   requestAnimationFrame(loop);
-  const cap = GFX.fpsCap; // 7.4.6: auch das Lager folgt der Einstellung „Bildrate“ (30 / 60 / Max = 90/120 Hz)
+  if (typeof tzFrame === 'function') tzFrame(now);
+  const cap = typeof tzCap === 'function' ? tzCap() : GFX.fpsCap; // 7.4.6: auch das Lager folgt der Einstellung „Bildrate“ (30 / 60 / Max = 90/120 Hz)
   if (cap) { const iv = 1000 / cap; if (now < loopNext - 1.5) return; loopNext = Math.max(loopNext + iv, now - iv); } // Raster: auch auf 90/120-Hz-Displays gleichmäßig
   // Echtzeit auch bei wenigen FPS: lange Bilder in kleine Schritte teilen (max. 0,1 s nachholen)
   const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;

@@ -700,9 +700,10 @@ function hmDraw() {
 }
 function hmLoop(now) {
   if (!HM.on) return;
+  if (typeof tzSkip === 'function' && tzSkip(HM, now)) { HM.raf = requestAnimationFrame(hmLoop); return; }
   // 7.4.3: Auflösung passt sich schwachen Geräten an; bei wenigen Bildern/s in kleinen Schritten rechnen (keine Zeitlupe)
   if (HM.rsFor !== HM.ov) { HM.rsFor = HM.ov; let ls = NaN; try { ls = +localStorage.getItem('tz_hmrs'); } catch (e) { }
-    const q = typeof GFX !== 'undefined' ? GFX.quality : 2; HM.rs = Math.min(q === 0 ? 1 : q === 1 ? 1.75 : 2.5, ls > 0 ? ls + 0.5 : 9); HM.ema = 16; HM.slowT = 0; HM.warm = 0; }
+    const q = typeof GFX !== 'undefined' ? GFX.quality : 2; HM.rs = Math.min(q === 0 ? 1 : q === 1 ? 1.6 : 2, ls > 0 ? ls + 0.5 : 9); HM.ema = 16; HM.slowT = 0; HM.warm = 0; }
   const real = Math.min(0.1, Math.max(0, (now - HM.last) / 1000)); HM.last = now;
   const n = Math.max(1, Math.ceil(real / 0.0175)), dt = real / n;
   try { for (let i = 0; i < n; i++) hmUpdate(dt); hmDraw(); } catch (e) { console.error(e); }

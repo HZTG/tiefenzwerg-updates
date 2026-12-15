@@ -465,6 +465,7 @@ function mgDraw() {
 }
 function mgLoop(now) {
   if (!MG.on) return;
+  if (typeof tzSkip === 'function' && tzSkip(MG, now)) { MG.raf = requestAnimationFrame(mgLoop); return; }
   const dt = Math.min(0.033, (now - MG.last) / 1000); MG.last = now;
   if (MG.S && MG.S.paused && MG.ptrs.size) MG.S.paused = false;
   mgUpdate(dt); mgDraw();

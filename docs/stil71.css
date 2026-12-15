@@ -172,3 +172,6 @@ body.themed.th-halle .ocard{background-color:transparent}
 .ocard.rDiv b{color:#a8f8ff!important}
 @keyframes divPulse{0%,100%{box-shadow:0 0 .7rem rgba(79,240,228,.45),inset 0 0 .6rem rgba(120,250,255,.2)}50%{box-shadow:0 0 1.3rem rgba(79,240,228,.8),inset 0 0 1rem rgba(160,255,255,.35)}}
 @keyframes divSheen{0%{transform:translateX(-60%)}60%,100%{transform:translateX(60%)}}
+
+/* 7.5.4: Menü hinter offenem Minispiel nicht zeichnen */
+body.tzOv #wrap{visibility:hidden}
