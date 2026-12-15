@@ -265,7 +265,7 @@ function sdwAllowed() {
   if (run.endless) return run.room - (run.sdwRoom || -99) >= 25;
   return !run.sdwDone;
 }
-const SDW_CHANCE = 0.008; // extrem selten: etwa einmal in 125 Räumen
+const SDW_CHANCE = 0.004; // extrem selten: etwa einmal in 250 Räumen
 {
   const _rf = renderFloor;
   renderFloor = function () {
@@ -497,8 +497,13 @@ function sdwReward() {
   dropPickup('chest', cx - 44, cy, rollTier([0, 30, 50, 20]));
   dropPickup('chest', cx + 44, cy, rollTier([20, 50, 30, 0]));
   save.slotCoins = (save.slotCoins || 0) + 2; addText(cx, cy - 84, '+2 {lcoin} Glücksmünzen', '#ffd34d', true);
-  const next = SDW_LOOT.find(k => !sdwHas(k));
-  if (next === 'schwert' || (!next && Math.random() < 0.35)) {
+  // seltene Beute: 40 % Chance auf ein fehlendes Teil (Schwert 50, Mantel 30, Schemen 20), mit komplettem Set 15 % auf ein weiteres Schwert
+  const miss = SDW_LOOT.filter(k => !sdwHas(k)), W8 = { schwert: 50, ruestung: 30, begleiter: 20 };
+  let next = null;
+  if (miss.length && Math.random() < 0.4) { let r = Math.random() * miss.reduce((a, k) => a + W8[k], 0); for (const k of miss) { r -= W8[k]; if (r <= 0) { next = k; break; } } next = next || miss[0]; }
+  if (!miss.length && Math.random() < 0.15) next = 'schwert';
+  if (miss.length && !next) toast('{skull} Diesmal hat der Nachtschlund nichts Besonderes hinterlassen …', SDW_PALE);
+  if (next === 'schwert') {
     save.sdwSword = true; const it = makeBossItem(SDW_K); dropWeapon(cx, cy - 24, it);
     effects.push({ type: 'ring', x: cx, y: cy, r: 200, life: 1, max: 1, col: SDW_RGB });
     toast('{skull} SCHATTENSCHWERT! Schattenwelle, Schattenmal und Schatten-Runen.', SDW_COL);
