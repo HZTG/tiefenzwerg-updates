@@ -1,17 +1,16 @@
 {
-  "versionCode": 107,
-  "versionName": "8.0",
+  "versionCode": 108,
+  "versionName": "8.1",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
   "size": 4759402,
   "date": "2026-12-15",
   "notes": [
     "WICHTIG, nur wenn du noch Version 7.5.4 oder älter hast: Die App hat einen neuen Schlüssel. Sichere zuerst deinen Spielstand (Zahnrad → Spielstand → Code kopieren), lösche dann die alte App, installiere die neue und füge den Code wieder ein.",
-    "Legendäre und mythische Truhen zeigen immer ihre Animation",
-    "Gleiche Waffe in mehreren Elementen wird zu einer, Element im Waffenmenü umschaltbar",
-    "Fester Steuerstick wählbar (Zahnrad → Steuerstick)",
-    "Flüsse nur noch über die Brücke, Wasser- und Lavabecken schöner",
-    "Aufwerten mit angelegtem Set springt nicht mehr nach oben",
-    "PC: Vollbild mit Taste F"
+    "Flüssiger bei 90/120 Hz: Bei Ruckeln wird kurz die Auflösung gesenkt statt auf 60 Bilder zu fallen",
+    "Neue Götter-Sets: mystisches Automaten-Outfit + Waffe aus demselben Automaten",
+    "Thor neu eingekleidet, mit Mjölnir das Set „Thors Zorn“",
+    "Papier-Rüstung ist eine echte Rüstung, mit dem Papierschwert ein Set",
+    "Papierschwert sitzt jetzt richtig in der Hand"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",

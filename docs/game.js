@@ -2350,8 +2350,8 @@ function drawHUD() {
   // HP-Leiste mit Segmenten
   const bx = 92, bw = 230;
   bar(bx, 18, bw, 20, hpF, cbPal() ? (hpF > 0.3 ? cbPal().hp : cbPal().hpLow) : hpF > 0.3 ? '#d93a30' : '#ff4a2a', '#3a0f0c');
-  const seg = p.maxHp > 2500 ? 500 : 100;
-  ctx.fillStyle = 'rgba(0,0,0,.45)'; for (let v = seg; v < p.maxHp; v += seg) { const x = bx + bw * v / p.maxHp; if (x < bx + bw * hpF) ctx.fillRect(x - 0.75, 20, 1.5, 16); }
+  let seg = p.maxHp > 2500 ? 500 : 100; while (p.maxHp / seg > 24) seg *= 10; // D1: höchstens ~24 Striche (vorher bei viel Leben tausende pro Bild)
+  ctx.fillStyle = 'rgba(0,0,0,.45)'; for (let v = seg; v < p.maxHp; v += seg) { const x = bx + bw * v / p.maxHp; if (x >= bx + bw * hpF) break; ctx.fillRect(x - 0.75, 20, 1.5, 16); }
   hudText(`${Math.ceil(p.hp)} / ${Math.ceil(p.maxHp)}`, bx + bw / 2, 33, '900 13px system-ui, sans-serif', '#fff', 'center');
   // XP
   bar(bx, 46, bw, 8, p.xp / p.xpNext, '#4ac8ff', '#10283a');
