@@ -134,3 +134,24 @@ html.web body{background:radial-gradient(ellipse at center,#2a1d12 0%,#120c07 60
 .gpKeys { flex-direction: row; flex-wrap: wrap; }
 .gpKeys .gpBrHead { width: 100%; }
 .sdwRv { color: #c8a8ff; font-weight: 700; }
+
+/* ===== 8.5: Seltenheiten „Divine“ (Gold) und „Schatten“ (Tinte) ===== */
+.rx:not(.peReveal):not(.row){position:relative}
+.rx.rxDiv:not(.peReveal){border-color:#ffe066!important;background:linear-gradient(160deg,rgba(120,90,10,.5),rgba(40,28,4,.7))!important;animation:rxDivGlow 2.2s ease-in-out infinite!important}
+.rx.rxDiv:not(.peReveal):not(.row)::after{content:'';position:absolute;inset:-2px;border-radius:inherit;padding:3px;pointer-events:none;z-index:2;
+  background:linear-gradient(115deg,#a87408,#fff6c8 20%,#ffd24a 35%,#fffbe8 50%,#c88a10 65%,#fff3b0 80%,#a87408) 0 0/300% 100%;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:rxShine 2.4s linear infinite;filter:drop-shadow(0 0 4px rgba(255,230,120,.9))}
+@keyframes rxShine{to{background-position:300% 0}}
+@keyframes rxDivGlow{0%,100%{box-shadow:0 0 .8rem rgba(255,214,80,.55),inset 0 0 .8rem rgba(255,224,102,.2)}50%{box-shadow:0 0 1.8rem rgba(255,236,150,.95),inset 0 0 1.2rem rgba(255,236,150,.35)}}
+.rx.rxDiv .orar,.rx.rxDiv .peRar{background:linear-gradient(90deg,#c88a10,#fffbe8,#ffd24a,#fff6c8,#c88a10) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:rxShine 2.4s linear infinite;text-shadow:none;filter:drop-shadow(0 0 3px rgba(255,220,100,.8))}
+.rx.rxSdw:not(.peReveal){border-color:#6a3ac8!important;background:linear-gradient(160deg,rgba(42,14,76,.8),rgba(6,2,12,.9))!important;box-shadow:0 0 1.2rem rgba(120,70,220,.6),inset 0 0 1.4rem rgba(0,0,0,.8)!important;animation:rxSdwPulse 3s ease-in-out infinite!important}
+.rx.rxSdw:not(.peReveal):not(.row)::after{content:'';position:absolute;inset:-4px;border-radius:inherit;padding:5px;pointer-events:none;z-index:2;
+  background:repeating-linear-gradient(55deg,#05010a 0 7px,#3a1a70 7px 10px,#0e0420 10px 17px,#b48cff 17px 18px,#05010a 18px 26px) 0 0/220% 220%;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:rxInk 4s linear infinite;filter:url(#rxInkF) drop-shadow(0 0 5px rgba(140,90,255,.7))}
+.rx.rxSdw:not(.peReveal):not(.row)::before{content:'';position:absolute;left:8%;right:8%;bottom:-9px;height:12px;pointer-events:none;z-index:2;
+  background:radial-gradient(circle at 10% 0,#0a0414 0 4px,transparent 5px),radial-gradient(circle at 34% 0,#120624 0 3px,transparent 4px),radial-gradient(circle at 62% 0,#0a0414 0 5px,transparent 6px),radial-gradient(circle at 88% 0,#120624 0 3px,transparent 4px);
+  background-size:100% 100%;animation:rxDrip 2.6s ease-in infinite;filter:url(#rxInkF)}
+@keyframes rxInk{to{background-position:220% 110%}}
+@keyframes rxDrip{0%{transform:translateY(-6px) scaleY(.4);opacity:0}30%{opacity:1}100%{transform:translateY(6px) scaleY(1.3);opacity:0}}
+@keyframes rxSdwPulse{0%,100%{box-shadow:0 0 .9rem rgba(120,70,220,.5),inset 0 0 1.4rem rgba(0,0,0,.85)}50%{box-shadow:0 0 1.7rem rgba(160,110,255,.8),inset 0 0 1rem rgba(0,0,0,.7)}}
+.rx.rxSdw .orar,.rx.rxSdw .peRar{color:#c8a8ff!important;text-shadow:0 0 6px #6a3ac8,0 0 2px #000;background:none}
