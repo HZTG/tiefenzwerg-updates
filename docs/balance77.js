@@ -9,13 +9,14 @@
 
 /* ---------- B2: Heilung ---------- */
 const HB = { last: -1, bucket: 0, run: null };
-const HB_RATE = 0.09, HB_MAX = 0.22, HB_EFF = 0.8; // pro Sekunde 9 % Leben nachfüllbar, höchstens 22 % auf einmal, Heilung wirkt zu 80 %
+// sanfte Bremse: pro Sekunde 25 % Leben nachfüllbar, höchstens 50 % auf einmal, Heilung wirkt voll
+const HBC = { rate: 0.25, max: 0.5, eff: 1, rit: 0.4, ritMul: 0.8 };
 {
   const _up = update;
   update = function (dt) {
     const on = p && run && state === 'play';
-    if (on && HB.run !== run) { HB.run = run; HB.bucket = p.maxHp * HB_MAX; HB.last = p.hp; }
-    if (on) { HB.bucket = Math.min(p.maxHp * HB_MAX, HB.bucket + p.maxHp * HB_RATE * dt); hbCheck(p.hp - HB.last); }
+    if (on && HB.run !== run) { HB.run = run; HB.bucket = p.maxHp * HBC.max; HB.last = p.hp; }
+    if (on) { HB.bucket = Math.min(p.maxHp * HBC.max, HB.bucket + p.maxHp * HBC.rate * dt); hbCheck(p.hp - HB.last); }
     const pre = on ? p.hp : -1;
     const r = _up.apply(this, arguments);
     if (on && p && run === HB.run) { if (state === 'play') hbCheck(p.hp - pre); HB.last = p.hp; }
@@ -25,10 +26,10 @@ const HB_RATE = 0.09, HB_MAX = 0.22, HB_EFF = 0.8; // pro Sekunde 9 % Leben nach
 function hbCheck(gain) {
   if (!(gain > 0) || !p || p.hp <= 0) return;
   if (gain >= p.maxHp * 0.45 || (typeof cheats === 'function' && cheats().god)) return; // Wiederbelebung, große Heil-Rune usw. bleiben voll
-  const want = gain * HB_EFF, ok = Math.min(want, HB.bucket);
+  const want = gain * HBC.eff, ok = Math.min(want, HB.bucket);
   HB.bucket -= ok; p.hp -= gain - ok;
 }
-// Blutpakt (Ritual-Waffen): statt 2 % alle 0,3 s nur noch 1 % alle 0,6 s
+// Blutpakt (Ritual-Waffen): etwas seltener (alle 0,4 s) und zu 80 %
 {
   const _he = hitEnemy;
   hitEnemy = function (e, s) {
@@ -36,8 +37,8 @@ function hbCheck(gain) {
     const before = lim ? p.hp : 0, t0 = lim ? p.ritHeal || 0 : 0;
     const r = _he.apply(this, arguments);
     if (lim && p.hp > before) {
-      if (time - t0 < 0.6) { p.hp = before; p.ritHeal = t0; }
-      else p.hp = before + (p.hp - before) * 0.5;
+      if (time - t0 < HBC.rit) { p.hp = before; p.ritHeal = t0; }
+      else p.hp = before + (p.hp - before) * HBC.ritMul;
     }
     return r;
   };
