@@ -628,6 +628,7 @@ function sdwDrawLanternAt(g, x, y, t) {
   w.atk = +(B.atk * 1.5).toFixed(3); w.aspd = +(B.aspd * 1.05).toFixed(3); w.crit = (B.crit || 0) + 0.06;
   WTYPES[SDW_K] = w; LEGEND_NAMES[SDW_K] = w.name; MYTHIC_NAMES[SDW_K] = w.name;
   BW[SDW_K] = { key: SDW_K, ref: 's', rar: 4, outfit: 'schattenmantel', setName: 'Schattenpakt', fx: 'bolt', tint: SDW_COL, elem: 'ice', shadow: true };
+  { const _bn = bwBossName; bwBossName = function (ref) { return ref === 's' ? 'dem Nachtschlund aus der Schattenwelt' : _bn(ref); }; }
   WF[SDW_K] = g => {
     g.save(); g.globalCompositeOperation = 'lighter'; g.drawImage(glowSpr(SDW_COL), -15, -27, 30, 30); g.restore();
     // Klinge: schwarz mit violetter Schneide
