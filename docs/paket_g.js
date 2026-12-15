@@ -154,3 +154,176 @@ const G1_DECO = {
     return r;
   };
 }
+
+/* ---------- G2: Neue Götterkräfte für Kapitel 2 (Währung: Götterfunken ✦) ----------
+   G3: eigenes Menü im Stil eines Prestige-Baums. In der Mitte sitzt der Götterbaum Yggdrasil –
+   ein Tipp darauf öffnet den bekannten Götterbaum. Vier Äste (Ægir, Magni, Líf, Heimdall) und zwei Schlusssteine. */
+if (typeof save !== 'undefined') { if (!(save.gf >= 0)) save.gf = 0; if (!save.gp || typeof save.gp !== 'object') save.gp = {}; }
+const GP = {
+  aegir:   { name: 'Ægirs Brandung',      a: -90, d: 22, par: ['root'], max: 10, base: 3, ic: '{ice}',    col: '#5ad8e0', desc: L => `Alle 8 s rollt eine Welle durch den Raum: ${60 + L * 20} % Angriff Schaden an allen Gegnern` },
+  ran:     { name: 'Ráns Netz',           a: -110, d: 33, par: ['aegir'], max: 10, base: 4, ic: '{map}',   col: '#5ad8e0', desc: L => `Alle 12 s fängt ein Netz die 5 nächsten Gegner: ${(2 + L * 0.2).toFixed(1)} s verlangsamt` },
+  kessel:  { name: 'Ægirs Braukessel',    a: -70, d: 43, par: ['ran'], max: 10, base: 5, ic: '{sack}',   col: '#5ad8e0', desc: L => `+${L * 5} % Gold und +${L * 5} % Götterfunken` },
+  magni:   { name: 'Magnis Kraft',        a: 0, d: 22, par: ['root'], max: 20, base: 2, ic: '{sword}',   col: '#ff8a6a', desc: L => `+${L * 3} % Angriff` },
+  modi:    { name: 'Móðis Mut',           a: 20, d: 33, par: ['magni'], max: 20, base: 2, ic: '{heart}',  col: '#ff8a6a', desc: L => `+${L * 3} % Leben` },
+  donner:  { name: 'Erbe des Donners',    a: -20, d: 43, par: ['modi'], max: 10, base: 5, ic: '{bolt}',    col: '#ff8a6a', desc: L => `Jeder 10. Treffer ruft einen Blitz: ${150 + L * 15} % Angriff` },
+  lif:     { name: 'Lífs Atem',           a: 90, d: 22, par: ['root'], max: 10, base: 3, ic: '{heart}',  col: '#9be070', desc: L => `Heilt ${(L * 1.5).toFixed(1)} % Leben, sobald ein Raum gesäubert ist` },
+  sigyn:   { name: 'Sigyns Schale',       a: 70, d: 33, par: ['lif'], max: 10, base: 4, ic: '{shield}',  col: '#9be070', desc: L => `−${(L * 1.5).toFixed(1)} % erlittener Schaden` },
+  lifthr:  { name: 'Lífþrasirs Hoffnung', a: 110, d: 43, par: ['sigyn'], max: 5, base: 8, ic: '{star}',   col: '#9be070', desc: L => `Einmal pro Raum bei unter 25 % Leben: 2 s unverwundbar und ${L * 10} % Heilung` },
+  hermod:  { name: 'Hermóðrs Ritt',       a: 180, d: 22, par: ['root'], max: 15, base: 2, ic: '{speed}', col: '#ffd86a', desc: L => `+${L * 2} % Angriffstempo` },
+  forseti: { name: 'Forsetis Urteil',     a: 200, d: 33, par: ['hermod'], max: 15, base: 3, ic: '{crown}', col: '#ffd86a', desc: L => `+${L * 5} % Schaden gegen Elite-Gegner und Bosse` },
+  heimdal: { name: 'Heimdalls Horn',      a: 160, d: 43, par: ['forseti'], max: 10, base: 5, ic: '{sound}', col: '#ffd86a', desc: L => `Beim Betreten eines Raums: alle Gegner 1,5 s verlangsamt und ${50 + L * 15} % Angriff Schaden` },
+  krone:   { name: 'Krone von Gimlé',     a: -45, d: 41, par: ['kessel', 'donner'], max: 1, base: 120, key: true, ic: '{crown}', col: '#ffe9a0', desc: () => '+10 % Angriff, Leben und Tempo' },
+  mimir:   { name: 'Mímirs Weisheit',     a: 135, d: 41, par: ['lifthr', 'heimdal'], max: 1, base: 100, key: true, ic: '{scroll}', col: '#ffe9a0', desc: () => '+1 Neuwurf der Runenwahl pro Lauf und +15 % Erfahrung' },
+};
+function gpL(k) { return (save.gp && save.gp[k]) | 0; }
+function gpOpen() { return typeof K2_FIRST !== 'undefined' && save.unlocked >= K2_FIRST; }
+function gpCost(k) { const n = GP[k], l = gpL(k); return n.key ? n.base : Math.round(n.base * (l + 1)); }
+function gpState(k) { const n = GP[k], l = gpL(k); if (l >= n.max) return 'max'; if (l > 0) return 'own'; return n.par.some(q => q === 'root' || gpL(q) > 0) ? 'open' : 'need'; }
+/* Startguthaben für alle, die Kapitel 2 schon gespielt haben */
+try { if (!save.gfInit) { let n = 0; for (let i = (typeof K2_FIRST !== 'undefined' ? K2_FIRST : 21); i <= 40; i++) if (save.cleared && save.cleared[i]) n += 8; save.gf += n; save.gfInit = 1; } } catch (e) { /* */ }
+
+/* Wirkung: Werte */
+{
+  const _bs = baseStats;
+  baseStats = function () {
+    const b = _bs.apply(this, arguments); if (!save.gp) return b;
+    const kr = gpL('krone') ? 0.1 : 0;
+    b.atk *= (1 + gpL('magni') * 0.03) * (1 + kr);
+    b.hp = Math.round(b.hp * (1 + gpL('modi') * 0.03) * (1 + kr));
+    b.aspd *= (1 + gpL('hermod') * 0.02) * (1 + kr);
+    b.armor = (b.armor || 0) + gpL('sigyn') * 0.015;
+    b.bossMul = (b.bossMul || 1) * (1 + gpL('forseti') * 0.05);
+    b.gold = (b.gold || 1) * (1 + gpL('kessel') * 0.05);
+    if (gpL('mimir')) b.xpMul = (b.xpMul || 1) * 1.15;
+    return b;
+  };
+}
+/* Wirkung: im Lauf */
+const GPR = { wave: 8, net: 12, hits: 0, fx: [], room: -1, horn: false, hope: false, cleared: false };
+{
+  const _sr = startRun;
+  startRun = function () { GPR.wave = 8; GPR.net = 12; GPR.hits = 0; GPR.fx = []; GPR.room = -1; const r = _sr.apply(this, arguments); if (gpL('mimir') && p) p.rerolls = (p.rerolls || 0) + 1; return r; };
+  const _he = hitEnemy;
+  hitEnemy = function (e, s) {
+    _he.apply(this, arguments);
+    const L = gpL('donner'); if (!L || !run || !e) return;
+    if (++GPR.hits % 10 === 0 && e.hp > 0) { damageEnemy(e, p.atk * (1.5 + L * 0.15), false); GPR.fx.push({ k: 'bolt', x: e.x, y: e.y, t: 0, life: 0.35, seed: Math.random() * 99 }); spark(e.x, e.y, '#fff17a', 10, 200, 2.5, 0.35); }
+  };
+  const _up = update;
+  update = function (dt) {
+    const r = _up.apply(this, arguments);
+    if (!run || !p || state !== 'play' || !(dt > 0)) return r;
+    if (run.room !== GPR.room) { GPR.room = run.room; GPR.horn = false; GPR.hope = false; GPR.cleared = false; }
+    const live = enemies.filter(e => e.hp > 0 && !e.dead && !e.passive);
+    // Götterfunken + Lífs Atem beim Säubern
+    if (roomCleared && !GPR.cleared) { GPR.cleared = true;
+      const lh = gpL('lif'); if (lh && p.hp > 0) { const h = p.maxHp * lh * 0.015; p.hp = Math.min(p.maxHp, p.hp + h); addText(p.x, p.y - 40, `+${fmt(Math.round(h))} ♥`, '#9be070'); }
+      if (!run.daily) { let n = 0;
+        if (typeof K2_FIRST !== 'undefined' && run.ch >= K2_FIRST && !run.endless) n = rk() === ROOMS ? 6 : rk() === 5 ? 3 : 1;
+        else if (run.endless && run.room >= 20 && run.room % 10 === 0) n = 1 + Math.floor(run.room / 100);
+        if (n) { const add = n * (1 + gpL('kessel') * 0.05); save.gfFrac = (save.gfFrac || 0) + add; const whole = Math.floor(save.gfFrac); save.gfFrac -= whole; if (whole > 0) { save.gf += whole; run.gfGot = (run.gfGot || 0) + whole; addText(p.x, p.y - 60, `+${whole} ✦ Götterfunken`, '#ffe9a0', true); persist(); } } }
+    }
+    // Heimdalls Horn
+    if (!GPR.horn && roomTime > 0.7) { GPR.horn = true; const L = gpL('heimdal');
+      if (L && live.length) { for (const e of live) { e.slow = Math.max(e.slow || 0, 1.5); damageEnemy(e, p.atk * (0.5 + L * 0.15), false); } GPR.fx.push({ k: 'horn', x: p.x, y: p.y, t: 0, life: 0.9 }); sfx('alarm'); } }
+    // Ægirs Brandung
+    const aL = gpL('aegir');
+    if (aL && live.length) { GPR.wave -= dt; if (GPR.wave <= 0) { GPR.wave = 8; GPR.fx.push({ k: 'wave', t: 0, life: 0.9, hit: new Set(), L: aL }); } }
+    // Ráns Netz
+    const nL = gpL('ran');
+    if (nL && live.length) { GPR.net -= dt; if (GPR.net <= 0) { GPR.net = 12;
+      const near = live.slice().sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y)).slice(0, 5);
+      for (const e of near) { e.slow = Math.max(e.slow || 0, 2 + nL * 0.2); GPR.fx.push({ k: 'net', e, t: 0, life: 2 + nL * 0.2 }); } } }
+    // Lífþrasirs Hoffnung
+    const hL = gpL('lifthr');
+    if (hL && !GPR.hope && p.hp > 0 && p.hp < p.maxHp * 0.25) { GPR.hope = true; p.inv = Math.max(p.inv || 0, 2); const h = p.maxHp * hL * 0.1; p.hp = Math.min(p.maxHp, p.hp + h); addText(p.x, p.y - 50, 'Lífþrasirs Hoffnung!', '#9be070', true); spark(p.x, p.y, '#c8ffa0', 20, 200, 3, 0.6); }
+    // Effekte
+    for (let i = GPR.fx.length - 1; i >= 0; i--) { const f = GPR.fx[i]; f.t += dt;
+      if (f.k === 'wave') { const y = R.y + R.h - (R.h + 60) * Math.min(1, f.t / f.life); for (const e of live) if (!f.hit.has(e) && e.y > y - 20 && e.y < y + 30) { f.hit.add(e); damageEnemy(e, p.atk * (0.6 + f.L * 0.2), false); spark(e.x, e.y, '#bff4ff', 6, 140, 2.5, 0.3); } }
+      if (f.t >= f.life || (f.k === 'net' && (!f.e || f.e.hp <= 0))) GPR.fx.splice(i, 1); }
+    return r;
+  };
+  const _dp = drawPlayer;
+  drawPlayer = function () {
+    _dp.apply(this, arguments);
+    if (state !== 'play' || !GPR.fx.length) return;
+    ctx.save();
+    try { for (const f of GPR.fx) {
+      const k = f.t / f.life;
+      if (f.k === 'wave') { const y = R.y + R.h - (R.h + 60) * Math.min(1, k); ctx.globalCompositeOperation = 'lighter';
+        const gr = ctx.createLinearGradient(0, y - 10, 0, y + 50); gr.addColorStop(0, 'rgba(200,250,255,.55)'); gr.addColorStop(0.3, 'rgba(90,200,230,.3)'); gr.addColorStop(1, 'rgba(40,120,180,0)'); ctx.fillStyle = gr; ctx.fillRect(R.x, y - 10, R.w, 60);
+        ctx.strokeStyle = 'rgba(240,255,255,.8)'; ctx.lineWidth = 2.5; ctx.beginPath(); for (let x = R.x; x <= R.x + R.w; x += 12) ctx.lineTo(x, y - 6 + Math.sin(x * 0.06 + f.t * 12) * 5); ctx.stroke(); ctx.globalCompositeOperation = 'source-over'; }
+      else if (f.k === 'net' && f.e) { const e = f.e, rr2 = (e.r || 14) + 8; ctx.strokeStyle = `rgba(230,210,150,${Math.min(1, (f.life - f.t) * 2) * 0.85})`; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.arc(e.x, e.y, rr2, 0, TAU); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 6; ctx.moveTo(e.x + Math.cos(a) * rr2, e.y + Math.sin(a) * rr2); ctx.lineTo(e.x - Math.cos(a) * rr2, e.y - Math.sin(a) * rr2); } ctx.stroke(); }
+      else if (f.k === 'bolt') { ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(255,250,160,${1 - k})`; ctx.lineWidth = 3; ctx.beginPath(); let x = f.x + 10, y = f.y - 160; ctx.moveTo(x, y);
+        for (let i = 1; i <= 6; i++) { x = f.x + Math.sin(f.seed + i * 2.1) * 14 * (1 - i / 6); y = f.y - 160 + i * 160 / 6; ctx.lineTo(x, y); } ctx.stroke(); ctx.lineWidth = 1.2; ctx.strokeStyle = `rgba(255,255,255,${1 - k})`; ctx.stroke(); ctx.globalCompositeOperation = 'source-over'; }
+      else if (f.k === 'horn') { ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(255,220,130,${(1 - k) * 0.8})`; for (let i = 0; i < 3; i++) { ctx.lineWidth = 4 - i; ctx.beginPath(); ctx.arc(f.x, f.y, Math.max(1, 40 + k * 520 - i * 30), 0, TAU); ctx.stroke(); } ctx.globalCompositeOperation = 'source-over'; }
+    } } finally { ctx.restore(); }
+  };
+}
+
+/* ---------- G3: Menü – Prestige-Baum mit dem Götterbaum in der Mitte ---------- */
+let GP_VIEW = gpOpen() ? 'gp' : 'ygg';
+function gpPos(k) { if (k === 'root') return [50, 50]; const n = GP[k], a = n.a * Math.PI / 180, d = n.d; return [50 + Math.cos(a) * d, 50 + Math.sin(a) * d]; }
+function gpRender() {
+  const open = gpOpen(), spent = Object.keys(GP).reduce((s, k) => s + gpL(k), 0), total = Object.values(GP).reduce((s, n) => s + n.max, 0);
+  const nodes = Object.keys(GP).map(k => { const n = GP[k], [x, y] = gpPos(k), st = gpState(k), l = gpL(k);
+    return `<button class="gpNode ${st}${n.key ? ' key' : ''}" style="left:${x}%;top:${y}%;--c:${n.col}" data-gp="${k}"><span class="gpIc">${st === 'need' ? '{lock}' : n.ic}</span><i>${st === 'max' ? 'MAX' : l + '/' + n.max}</i></button>`; }).join('');
+  const labels = [['Ægir', -122, '#5ad8e0'], ['Magni', 32, '#ff8a6a'], ['Líf', 58, '#9be070'], ['Heimdall', 212, '#ffd86a']].map(([t, a, c]) => { const r = a * Math.PI / 180, d = 40; return `<span class="gpLab" style="left:${Math.max(13, Math.min(87, 50 + Math.cos(r) * d))}%;top:${50 + Math.sin(r) * d}%;color:${c}">${t}</span>`; }).join('');
+  pageSet('{tree} Götter', `
+    <div class="gpTabs"><button class="btn ${GP_VIEW === 'gp' ? 'gold' : ''}" data-gpv="gp">✦ Götterkräfte</button><button class="btn ${GP_VIEW === 'ygg' ? 'gold' : ''}" data-gpv="ygg">{tree} Götterbaum</button></div>
+    <div class="treeHead"><div>✦ <b>${fmt(save.gf)}</b> Götterfunken</div><div>{star} <b>${spent}</b> / ${total}</div></div>
+    <div class="hint">Götterfunken gibt es in Kapitel 2 (jeder Raum, Champions und Endbosse mehr) und im Yggdrasil-Modus alle 10 Räume. In der Mitte steckt der Götterbaum – antippen öffnet ihn.</div>
+    <div class="gpWrap" id="gpWrap"><canvas id="gpCv"></canvas>${labels}
+      <button class="gpRoot" style="left:50%;top:50%" data-gpv="ygg"><span>{tree}</span><i>Götterbaum</i></button>${nodes}
+      ${open ? '' : '<div class="gpLock">{lock} Schließe Level 20 ab, um Kapitel 2 und die Götterkräfte zu öffnen.</div>'}</div>`);
+  const wrap = $('gpWrap'), cv = $('gpCv'), w = wrap.clientWidth, h = wrap.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (w > 0) { cv.width = w * dpr; cv.height = h * dpr; const g = cv.getContext('2d'); g.scale(dpr, dpr); gpDrawBg(g, w, h); }
+  $('pageBody').querySelectorAll('[data-gpv]').forEach(b => b.onclick = () => { GP_VIEW = b.dataset.gpv; renderPage(); });
+  $('pageBody').querySelectorAll('[data-gp]').forEach(b => b.onclick = () => gpOpenNode(b.dataset.gp));
+}
+function gpDrawBg(g, w, h) {
+  const cx = w / 2, cy = h / 2, R0 = Math.min(w, h);
+  const bg = g.createRadialGradient(cx, cy, 10, cx, cy, R0 * 0.75); bg.addColorStop(0, '#2a2440'); bg.addColorStop(0.6, '#141026'); bg.addColorStop(1, '#07060e'); g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  const rng = mulberry32(77); for (let i = 0; i < 140; i++) { g.fillStyle = `rgba(255,255,255,${0.15 + rng() * 0.6})`; g.fillRect(rng() * w, rng() * h, rng() < 0.9 ? 1 : 2, rng() < 0.9 ? 1 : 2); }
+  g.strokeStyle = 'rgba(255,230,160,.08)'; g.lineWidth = 1; for (const f of [0.2, 0.31, 0.42]) { g.beginPath(); g.ellipse(cx, cy, f * w, f * h, 0, 0, TAU); g.stroke(); }
+  const P = k => { const [x, y] = gpPos(k); return [x / 100 * w, y / 100 * h]; };
+  for (const k in GP) for (const q of GP[k].par) {
+    const [x0, y0] = P(q), [x1, y1] = P(k), on = gpL(k) > 0 && (q === 'root' || gpL(q) > 0), avail = q === 'root' || gpL(q) > 0;
+    g.save(); if (on) { g.shadowColor = GP[k].col; g.shadowBlur = 10; }
+    g.strokeStyle = on ? GP[k].col : avail ? 'rgba(255,230,160,.4)' : 'rgba(255,255,255,.12)'; g.lineWidth = on ? 4 : 2; if (!on && !avail) g.setLineDash([4, 5]);
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.restore();
+  }
+  // Yggdrasil-Leuchten in der Mitte
+  const gl = g.createRadialGradient(cx, cy, 0, cx, cy, R0 * 0.16); gl.addColorStop(0, 'rgba(150,230,255,.45)'); gl.addColorStop(1, 'rgba(150,230,255,0)'); g.fillStyle = gl; g.fillRect(cx - R0 * 0.2, cy - R0 * 0.2, R0 * 0.4, R0 * 0.4);
+}
+function gpOpenNode(k) {
+  const n = GP[k], l = gpL(k), st = gpState(k), cost = gpCost(k), can = gpOpen() && (st === 'own' || st === 'open') && save.gf >= cost;
+  const parN = n.par.map(q => q === 'root' ? 'Götterbaum' : GP[q].name).join(' oder ');
+  const html = `<div class="center tdIc" style="color:${n.col}">${n.ic}</div>
+    <div class="center"><b style="font-size:1rem;color:${n.col}">${n.name}</b> <span class="lv">Stufe ${l} / ${n.max}</span></div>
+    <div class="lvbar"><i style="width:${l / n.max * 100}%"></i><span>${l} / ${n.max}</span></div>
+    <div class="statgrid"><div><span>Jetzt</span><b class="small">${l ? n.desc(l) : '–'}</b></div><div><span>${l < n.max ? 'Nächste Stufe' : 'Maximal'}</span><b class="small">${n.desc(Math.min(n.max, l + 1))}</b></div></div>
+    ${st === 'need' ? `<div class="hint center">{lock} Benötigt zuerst <b>${parN}</b>.</div>` : ''}
+    ${st !== 'max' ? `<div class="costs"><span class="${save.gf >= cost ? '' : 'no'}">✦ ${fmt(save.gf)} / ${fmt(cost)}</span></div>` : ''}`;
+  const btns = [];
+  if (st === 'own' || st === 'open') btns.push({ label: `{up} Erwecken (✦ ${fmt(cost)})`, cls: can ? 'gold' : '', fn: () => {
+    if (!can) { sfx('error'); return; } save.gf -= cost; save.gp[k] = l + 1; persist(); sfx('buy'); renderPage(); gpOpenNode(k); } });
+  btns.push({ label: 'Schließen', fn: hidePanel });
+  showPanel(n.name, html, btns);
+}
+{
+  const _rp = renderPower;
+  renderPower = function () {
+    if (GP_VIEW === 'gp') return gpRender();
+    const r = _rp.apply(this, arguments);
+    const pb = $('pageBody'); if (pb) { pb.insertAdjacentHTML('afterbegin', rich(`<div class="gpTabs"><button class="btn" data-gpv="gp">✦ Götterkräfte</button><button class="btn gold" data-gpv="ygg">{tree} Götterbaum</button></div>`));
+      pb.querySelectorAll('[data-gpv]').forEach(b => b.onclick = () => { GP_VIEW = b.dataset.gpv; renderPage(); }); }
+    return r;
+  };
+}
+/* Ergebnis: gesammelte Funken anzeigen */
+{
+  const _sr = showResult;
+  showResult = function () { const r = _sr.apply(this, arguments); try { if (run && run.gfGot) { const pb = $('panelBody'); if (pb) pb.insertAdjacentHTML('beforeend', `<div class="hint center">✦ ${run.gfGot} Götterfunken gesammelt</div>`); } } catch (e) { /* */ } return r; };
+}
