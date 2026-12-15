@@ -102,7 +102,7 @@ function petDrawAt(g, id, x, y, sc, face, t, mv) { const P = PETS[id]; if (!P) r
     if (!id || !PETS[id]) return _dd(g, x, y, face, sc, o, st);
     const t = (st && st.t) || time, px = x + face * 27 * sc, py = y + 5 * sc;
     _dd(g, x, y, face, sc, o, st);
-    petDrawAt(g, id, px, py, sc * 1.1, face, t, false);
+    petDrawAt(g, id, px, py, sc * 1.1 * (PETS[id].menuSc || 1), face, t, false);
   };
   const _hh = drawHomeHero;
   drawHomeHero = function () { PET_SHOW = true; try { _hh(); } finally { PET_SHOW = false; } };

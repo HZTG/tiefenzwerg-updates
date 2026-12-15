@@ -1470,7 +1470,8 @@ KS_SLOT.qmaura = 'aura';
 }
 /* ================= Begleiter: Mini-Dschinn ================= */
 function petDschinn(g, t, f) { g.save(); g.translate(0, -16 + Math.sin(t * 2.6) * 3); g.scale(f * 0.27, 0.27); drawMagnusFig(g, { t, pose: Math.sin(t * 0.7) > 0.6 ? 'flex' : 'idle', ph: 2, tail: 1 }); g.restore(); }
-PETS.minidschinn = { name: 'Mini-Dschinn', rar: 4, fly: true, cs: 2.2, desc: 'Ein Taschen-Magnus aus Rauch. Gewährt keine Wünsche – aber gute Laune.', boss: 5, bossBy: 'magnus', draw: petDschinn };
+PETS.minidschinn = { name: 'Mini-Dschinn', rar: 4, fly: true, cs: 1.8, desc: 'Ein Taschen-Magnus aus Rauch. Gewährt keine Wünsche – aber gute Laune.', boss: 5, bossBy: 'magnus', draw: petDschinn };
+PETS.minidschinn.menuSc = 0.6;
 if (!PET_ORDER.includes('minidschinn')) PET_ORDER.push('minidschinn');
 { const _pc = petCard; petCard = function (id) { let h = _pc.apply(this, arguments); const P = PETS[id]; if (P && P.bossBy === 'magnus') h = h.replace('Boss-Belohnung: Max', 'Boss-Belohnung: Magnus').replace('data-petboss="1"', 'data-petboss="1" data-qmsel="1"'); return h; }; }
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-qmsel]'); if (b) save.bxSel = 'magnus'; }, true);

@@ -985,7 +985,8 @@ function sw2Robe(g, t, mv, head, shL, shR) { // geisterhaftes Gewand aus Tinte, 
   const _dd = drawDwarf;
   drawDwarf = function (g, x, y, face, sc, o_, st) {
     if (!o_ || o_.id !== 'schattenmantel') return _dd.apply(this, arguments);
-    try { sw2ShadowForm(g, x, y, face, sc * 1.1, st); } catch (err) { console.warn(err); }
+    const menu = g !== ctx; // in Menükarten kleiner, damit Kapuze und Aura nicht abgeschnitten werden
+    try { sw2ShadowForm(g, x, y + (menu ? 3 * sc : 0), face, sc * (menu ? 0.8 : 1.1), st); } catch (err) { console.warn(err); }
   };
   if (OUTFIT.schattenmantel) OUTFIT.schattenmantel.desc = 'Du wirst selbst zum Schatten: ein lebendiger Leib aus Rauch mit glühenden Augen.';
 }
