@@ -833,30 +833,35 @@ function sw2WaveHit(w, e) { // Treffer über die ganze, wachsende Breite
 /* ---------- Schattenschwert: fast lebendig ---------- */
 WF[SDW_K] = g => { // Tintenklinge: passend zur Schattengestalt
   const t = time;
-  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= 0.65 + Math.sin(t * 3) * 0.2; g.drawImage(glowSpr(SDW_COL), -17, -31, 34, 36); g.restore();
+  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= 0.65 + Math.sin(t * 3) * 0.2; g.drawImage(glowSpr(SDW_COL), -14, -40, 28, 44); g.restore();
   g.lineCap = 'round'; g.lineJoin = 'round';
   // Schleier-Fetzen, die von der Klinge wehen
   for (let k = 0; k < 3; k++) { const y0 = -8 - k * 5; g.fillStyle = `rgba(20,8,40,${0.55 - k * 0.1})`; g.beginPath(); g.moveTo(-2.5, y0);
     g.quadraticCurveTo(-8 - Math.sin(t * 3 + k) * 2, y0 + 1, -12 - k * 1.5 + Math.sin(t * 4 + k) * 2, y0 + 4 + Math.sin(t * 2.5 + k) * 2); g.quadraticCurveTo(-7, y0 + 3, -2.5, y0 + 3.5); g.closePath(); g.fill(); }
   // Klinge aus fließender Tinte, leicht gebogen
-  const blade = () => { g.beginPath(); g.moveTo(0.8, -25 - Math.sin(t * 6) * 0.6);
-    for (let i = 0; i <= 7; i++) { const y = -21 + i * 2.6; g.lineTo(3.4 + Math.sin(t * 7 + i) * 0.55 + (i < 3 ? (3 - i) * 0.5 : 0), y); }
-    g.lineTo(3, -3); g.lineTo(-3, -3);
-    for (let i = 7; i >= 0; i--) { const y = -21 + i * 2.6; g.lineTo(-3.2 - Math.sin(t * 6 + i * 1.3) * 0.6, y); } g.closePath(); };
-  blade(); const bl = g.createLinearGradient(-4, 0, 4, 0); bl.addColorStop(0, '#1a0c30'); bl.addColorStop(0.5, '#05010c'); bl.addColorStop(1, '#2e1a50'); g.fillStyle = bl; g.fill();
+  const blade = () => { // schmal, lang und flüssig: die Ränder wabern, die Spitze zerfließt
+    g.beginPath(); g.moveTo(0.6 + Math.sin(t * 5) * 0.8, -35 - Math.sin(t * 6) * 1.2);
+    for (let i = 0; i <= 12; i++) { const u = i / 12, y = -32 + i * 2.45; g.lineTo(2.1 * Math.min(1, 0.35 + u * 1.6) + Math.sin(t * 8 + i * 1.1) * 0.65 + Math.sin(t * 3.3 + i * 0.4) * 0.35, y); }
+    g.lineTo(1.8, -3); g.lineTo(-1.8, -3);
+    for (let i = 12; i >= 0; i--) { const u = i / 12, y = -32 + i * 2.45; g.lineTo(-2.1 * Math.min(1, 0.35 + u * 1.6) - Math.sin(t * 7 + i * 1.4) * 0.65 - Math.sin(t * 2.9 + i * 0.5) * 0.35, y); } g.closePath(); };
+  blade(); const bl = g.createLinearGradient(0, -36, 0, -3); bl.addColorStop(0, 'rgba(40,16,80,.35)'); bl.addColorStop(0.35, 'rgba(14,4,30,.8)'); bl.addColorStop(1, 'rgba(5,1,12,.95)'); g.fillStyle = bl; g.fill();
+  // Tropfen lösen sich von den Rändern und schweben weg
+  for (let k = 0; k < 5; k++) { const q = (t * 0.7 + k / 5) % 1, sd = k % 2 ? 1 : -1, y = -30 + k * 5.5 - q * 6, x = sd * (2.4 + q * 4) + Math.sin(t * 3 + k) * 0.6;
+    g.fillStyle = `rgba(20,6,40,${0.8 * (1 - q)})`; g.beginPath(); g.ellipse(x, y, 0.8 * (1 - q * 0.5), 1.1 * (1 - q * 0.5), 0, 0, TAU); g.fill(); }
+  // Rauchfäden steigen von der Spitze
+  g.strokeStyle = 'rgba(30,12,60,.5)'; g.lineWidth = 0.9; for (let k = 0; k < 2; k++) { g.beginPath(); g.moveTo(0.4, -34); g.quadraticCurveTo(2 + Math.sin(t * 3 + k * 2) * 2.5, -38, 0.5 + Math.sin(t * 2 + k * 3) * 3, -42 - k * 2); g.stroke(); }
   const pat = sw2InkPat(g);
   g.save(); blade(); g.clip();
-  if (pat) { g.save(); g.globalAlpha *= 0.7; g.translate(0, -t * 5); g.scale(0.12, 0.12); g.fillStyle = pat; g.fillRect(-60, (-30 + t * 5) / 0.12, 120, 300); g.restore(); }
+  if (pat) { g.save(); g.globalAlpha *= 0.7; g.translate(0, -t * 9); g.scale(0.1, 0.1); g.fillStyle = pat; g.fillRect(-60, (-40 + t * 9) / 0.1, 120, 420); g.restore(); }
   g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgba(255,90,200,${0.45 + Math.sin(t * 4) * 0.3})`; g.lineWidth = 0.7;
-  g.beginPath(); g.moveTo(0, -21); g.quadraticCurveTo(-1.6, -15, 0.5, -10); g.quadraticCurveTo(1.8, -7, -0.5, -4); g.moveTo(0.5, -10); g.lineTo(2, -12); g.stroke();
+  g.beginPath(); g.moveTo(0, -31); g.quadraticCurveTo(-1, -22, 0.4, -14); g.quadraticCurveTo(1, -8, -0.3, -4); g.moveTo(0.3, -20); g.lineTo(1.3, -23); g.stroke();
   g.restore();
-  g.save(); g.globalCompositeOperation = 'lighter'; blade(); g.strokeStyle = `rgba(190,150,255,${0.75 + Math.sin(t * 5) * 0.2})`; g.lineWidth = 0.8; g.stroke(); g.restore();
-  g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 0.6; blade(); g.stroke();
+  g.save(); g.globalCompositeOperation = 'lighter'; blade(); g.strokeStyle = `rgba(190,150,255,${0.6 + Math.sin(t * 5) * 0.2})`; g.lineWidth = 0.6; g.stroke(); g.restore();
   // blinzelndes Auge in der Klinge
   const bl2 = (t * 0.35 + 0.2) % 1, o = bl2 > 0.94 ? Math.abs(bl2 - 0.97) / 0.03 : 1, lk = Math.sin(t * 1.3) * 0.8;
-  g.fillStyle = '#e8dcff'; g.beginPath(); g.ellipse(0, -14, 1.9, 1.3 * o, 0, 0, TAU); g.fill();
-  if (o > 0.3) { g.fillStyle = '#ff3a9a'; circ(g, lk, -14, 0.9); g.fillStyle = '#000'; g.fillRect(lk - 0.2, -14.8, 0.4, 1.6); }
-  g.save(); g.globalCompositeOperation = 'lighter'; g.drawImage(glowSpr('#ff6ad8'), -4, -18, 8, 8); g.restore();
+  g.fillStyle = '#e8dcff'; g.beginPath(); g.ellipse(0, -18, 1.3, 0.9 * o, 0, 0, TAU); g.fill();
+  if (o > 0.3) { g.fillStyle = '#ff3a9a'; circ(g, lk * 0.6, -18, 0.6); g.fillStyle = '#000'; g.fillRect(lk * 0.6 - 0.15, -18.6, 0.3, 1.2); }
+  g.save(); g.globalCompositeOperation = 'lighter'; g.drawImage(glowSpr('#ff6ad8'), -3.5, -21.5, 7, 7); g.restore();
   // Parierstange: zwei eingerollte Tintenranken mit Glut an den Spitzen
   for (const s2 of [-1, 1]) { const tx = s2 * (8 + Math.sin(t * 3 + s2) * 0.6), ty = -6 - Math.sin(t * 2.5 + s2) * 0.8;
     g.strokeStyle = '#000'; g.lineWidth = 2.8; g.beginPath(); g.moveTo(0, -2.5); g.quadraticCurveTo(s2 * 5, -1, tx, ty); g.quadraticCurveTo(tx + s2 * 1.5, ty - 2.5, tx - s2 * 1.2, ty - 2.2); g.stroke();
@@ -870,7 +875,7 @@ WF[SDW_K] = g => { // Tintenklinge: passend zur Schattengestalt
   g.save(); g.globalCompositeOperation = 'lighter'; g.drawImage(glowSpr('#ff6ad8'), -5, 7.5, 10, 10); g.restore();
   g.fillStyle = '#f4e8ff'; circ(g, 0, 12.4, 1.6); g.fillStyle = '#2a0a3a'; circ(g, 0.3, 12.2, 0.6);
   // Tinte tropft
-  const q = (t * 0.9) % 1; g.fillStyle = `rgba(14,4,28,${1 - q})`; g.beginPath(); g.ellipse(0.4, -24 + q * 16, 0.8, 1.2, 0, 0, TAU); g.fill();
+  const q = (t * 0.9) % 1; g.fillStyle = `rgba(14,4,28,${1 - q})`; g.beginPath(); g.ellipse(0.4, -6 + q * 14, 0.7, 1.1, 0, 0, TAU); g.fill();
 };
 
 /* ---------- Rüstung Schattenmantel: eine echte Schattengestalt ---------- */
