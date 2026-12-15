@@ -454,7 +454,7 @@ function sw2Light() {
     for (const h of S.hands) hole(h.x, h.y, 70, 0.6);
     for (const I of SW2.isl) for (const c of I.cand) hole(I.x + c[0], I.y + c[1] - 6, 58, 0.5);
     if (SW2.maw) hole(SW2.maw.x, SW2.maw.y, SW2.maw.R * 1.6, 0.6);
-    for (const e of enemies) if (e.hp > 0 && e.type !== 'nachtschlund' && (e.state === 'drain' || e.state === 'charge')) hole(e.x, e.y, 70, 0.4);
+    for (const e of enemies) if (e.hp > 0 && e.type !== 'nachtschlund' && (e.state === 'drain' || e.state === 'charge' || e.type === 'zehrer')) hole(e.x, e.y - 10, 60, e.type === 'zehrer' && e.state !== 'drain' ? 0.35 : 0.45);
     dctx.globalAlpha = 1;
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(dark, 0, 0, cv.width, cv.height); ctx.restore();
   } else {
@@ -473,7 +473,7 @@ function sw2Light() {
 /* ---------- Der Nachtschlund: neuer Bosskampf ---------- */
 EN.nachtschlund.hp = 2200;
 SDW_EYES.nachtschlund = [];
-SDW_EYES.zehrer = [[-2.3, -38], [2.3, -38]];
+SDW_EYES.zehrer = [];
 const SW2_P1 = ['tentakel', 'ring', 'strahl', 'haende', 'regen', 'fan', 'sog', 'ruf'];
 const SW2_P2 = ['tentakel', 'strahl', 'regen', 'haende', 'ring', 'sog', 'tentakel', 'dunkel', 'fan', 'ruf'];
 function sw2Tell(e, k, msg) { e.told = e.told || {}; if (e.told[k]) return; e.told[k] = 1; toast(msg, SDW_PALE); }
