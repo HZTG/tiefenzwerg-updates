@@ -2,16 +2,18 @@ name: APK bauen
 
 # Baut die Android-App aus docs/ (Spielcode) und app/ (Android-Hülle).
 # Die fertige APK liegt danach unter "Artifacts" dieses Laufs.
+# Steht "[apk]" in der Commit-Nachricht, wird die APK samt Größe in update.json
+# zurück in denselben Branch committet (fürs Release).
 # Signiert wird mit dem Schlüssel aus den Repo-Geheimnissen TZ_KEYSTORE_B64
 # (Schlüsseldatei als Base64) und TZ_KEYSTORE_PASSWORD.
 on:
   workflow_dispatch:
   push:
     branches: ['claude/**']
-    paths: ['app/**', '.github/workflows/apk.yml']
+    paths: ['app/**', 'docs/**', '.github/workflows/apk.yml']
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   apk:
@@ -56,3 +58,17 @@ jobs:
           name: Tiefenzwerg-apk
           path: Tiefenzwerg.apk
           retention-days: 30
+      - name: APK für das Release zurück-committen
+        if: contains(github.event.head_commit.message, '[apk]')
+        run: |
+          python3 - <<'PY'
+          import json, os
+          u = json.load(open('update.json', encoding='utf-8'))
+          u['size'] = os.path.getsize('Tiefenzwerg.apk')
+          open('update.json', 'w', encoding='utf-8').write(json.dumps(u, ensure_ascii=False, indent=2) + '\n')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Tiefenzwerg.apk update.json
+          git commit -m "APK $(python3 -c "import json;print(json.load(open('update.json'))['versionName'])") gebaut"
+          git push
