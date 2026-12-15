@@ -85,3 +85,12 @@ html.web body{background:radial-gradient(ellipse at center,#2a1d12 0%,#120c07 60
 .gpLab { position: absolute; transform: translate(-50%, -50%); font-weight: 900; font-size: .7rem; letter-spacing: .05em; text-transform: uppercase; text-shadow: 0 1px 3px #000; pointer-events: none; }
 .gpLock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2rem; background: rgba(5,4,10,.72); color: #f0e0c0; font-weight: 700; }
 @keyframes gpPulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.35); } }
+
+/* 8.2 G4: Runenkarten schimmern */
+.card.rcard { overflow: hidden; }
+.card.rcard.rr2::after, .card.rcard.rr3::after, .card.rcard.rr4::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.18) 45%, transparent 60%); background-size: 250% 100%; animation: runeShine 2.6s linear infinite; }
+.card.rcard.rr3::after { background-image: linear-gradient(110deg, transparent 30%, rgba(255,220,120,.3) 45%, transparent 60%); animation-duration: 2s; }
+.card.rcard.rr4::after { background-image: linear-gradient(110deg, transparent 30%, rgba(255,140,160,.35) 45%, transparent 60%); animation-duration: 1.6s; }
+.card.rcard .scv { animation: runeFloat 2.4s ease-in-out infinite; }
+@keyframes runeShine { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+@keyframes runeFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }

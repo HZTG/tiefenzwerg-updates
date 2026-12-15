@@ -327,3 +327,81 @@ function gpOpenNode(k) {
   const _sr = showResult;
   showResult = function () { const r = _sr.apply(this, arguments); try { if (run && run.gfGot) { const pb = $('panelBody'); if (pb) pb.insertAdjacentHTML('beforeend', `<div class="hint center">✦ ${run.gfGot} Götterfunken gesammelt</div>`); } } catch (e) { /* */ } return r; };
 }
+
+/* ---------- G4: Runen überarbeitet – schönere Animationen, nützlicher, aber nicht zu stark ---------- */
+// 1) zwei aussortierte Runen kommen verbessert zurück
+for (const id of ['speed', 'greed']) if (SKILL[id]) { SKILL[id].off = false; }
+if (SKILL.speed) { SKILL.speed.rar = 0; SKILL.speed.max = 2; SKILL.speed.desc = '+15 % Laufen und +5 % Ausweichen'; }
+if (SKILL.greed) { SKILL.greed.rar = 1; SKILL.greed.desc = '+30 % Gold, Besiegte lassen manchmal Juwelen fallen'; }
+Object.assign(SKDESC, {
+  speed: m => `+${pc(0.15 * m)} Laufgeschwindigkeit und +${pc(0.05 * m)} Ausweichen`,
+  greed: m => `+${pc(0.3 * m)} Gold, 8 % Chance auf 1 Juwel pro Besiegtem`,
+  shield: m => `Fängt einen Treffer ab, lädt in ${(6.5 / m).toFixed(1)} s neu`,
+  execute: m => `Richtet Gegner unter ${pc(0.15 * m)} Leben sofort hin (keine Bosse)`,
+});
+{
+  const _as = applySkill;
+  applySkill = function (id) {
+    const r = _as.apply(this, arguments);
+    if (id === 'speed' && p) p.dodge = Math.min(0.6, (p.dodge || 0) + 0.05 * RM('speed'));
+    if (p && SKILL[id] && state !== 'menu') G4.fx.push({ k: 'awake', id, rar: SKILL[id].rar || 0, t: 0, life: 1.1, g: g4Glyph(id) });
+    return r;
+  };
+  // Schildwall lädt schneller nach
+  const _oh = runeOnHurt;
+  runeOnHurt = function (d) { const r = _oh.apply(this, arguments); if (r && p.skills.shield) { p.shieldT = 6.5 / RM('shield'); G4.fx.push({ k: 'shieldPop', t: 0, life: 0.5 }); } return r; };
+  // Walkürenurteil: Schwelle 15 % statt 12 %
+  const _oh2 = runeOnHit;
+  runeOnHit = function (e, d) {
+    _oh2.apply(this, arguments);
+    if (p.skills.execute && e && e.hp > 0 && !e.boss && e.hp < e.maxHp * 0.15 * RM('execute')) { addText(e.x, e.y - e.r - 20, 'Urteil!', '#fff3b0', true); G4.fx.push({ k: 'judge', x: e.x, y: e.y, t: 0, life: 0.5 }); damageEnemy(e, e.hp + 1, false, true); }
+  };
+  // Niflheims Atem: Eissplitter fliegen
+  const _ah = runeAfterHurt;
+  runeAfterHurt = function () { _ah.apply(this, arguments); if (p.skills.frostnova) for (let i = 0; i < 12; i++) { const a = i * TAU / 12 + Math.random() * 0.3; G4.fx.push({ k: 'shard', x: p.x, y: p.y - 6, a, t: 0, life: 0.5 }); } };
+}
+const G4 = { fx: [] };
+function g4Glyph(id) { let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h) % 6; }
+{
+  const _sr = startRun;
+  startRun = function () { G4.fx = []; return _sr.apply(this, arguments); };
+  const _up = update;
+  update = function (dt) { const r = _up.apply(this, arguments); if (dt > 0 && G4.fx.length) for (let i = G4.fx.length - 1; i >= 0; i--) { const f = G4.fx[i]; f.t += dt; if (f.t >= f.life) G4.fx.splice(i, 1); } return r; };
+  const _rd = runeDraw;
+  runeDraw = function () {
+    _rd.apply(this, arguments);
+    if (!p || state === 'menu') return;
+    ctx.save();
+    try {
+      // Schildwall: schimmernde Runenkugel mit kreisenden Zeichen
+      if (p.skills.shield && (p.shieldT || 0) <= 0) {
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < 3; i++) { const a = time * 1.6 + i * TAU / 3; ctx.strokeStyle = 'rgba(200,235,255,.8)'; ctx.lineWidth = 1.2; drawRune(ctx, i * 2, p.x + Math.cos(a) * 30, p.y - 4 + Math.sin(a) * 30, 0.7); }
+        ctx.strokeStyle = `rgba(220,245,255,${0.25 + Math.sin(time * 6) * 0.15})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(p.x, p.y - 4, 22, time * 2, time * 2 + 2); ctx.stroke();
+        ctx.globalCompositeOperation = 'source-over';
+      } else if (p.skills.shield && p.shieldT > 0) { // Ladebalken als feiner Ring
+        const k = 1 - p.shieldT / (6.5 / RM('shield')); ctx.strokeStyle = 'rgba(170,220,255,.45)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y - 4, 26, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0, k)); ctx.stroke();
+      }
+      // Meteore mit Flammenschweif
+      if (p.meteors) for (const m of p.meteors) { const k = clamp(1 - m.t / m.t0, 0, 1), yy = m.y - (1 - k) * 300, xx = m.x + (1 - k) * 90;
+        ctx.globalCompositeOperation = 'lighter'; for (let j = 1; j <= 5; j++) { const q = j * 0.04; ctx.fillStyle = `rgba(255,${140 - j * 15},40,${0.32 - j * 0.05})`; circ(ctx, xx + 90 * q, yy - 300 * q, 9 - j); } ctx.globalCompositeOperation = 'source-over'; }
+      for (const f of G4.fx) {
+        const k = f.t / f.life;
+        if (f.k === 'awake') { // Rune erwacht: Zeichen sinkt in den Zwerg, Ring in Seltenheitsfarbe
+          const col = (RUNE_RAR[f.rar] || RUNE_RAR[0]).col, y = p.y - 70 + Math.min(1, k * 1.6) * 50, a = k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4;
+          ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a * 0.55;
+          if (f.rar >= 3) { const gr = ctx.createLinearGradient(0, p.y - 200, 0, p.y - 20); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, col + '55'); ctx.fillStyle = gr; ctx.fillRect(p.x - 14, p.y - 200, 28, 180); }
+          ctx.drawImage(glowSpr(col), p.x - 26, y - 26, 52, 52);
+          ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a; ctx.lineCap = 'round';
+          ctx.strokeStyle = '#1a0f08'; ctx.lineWidth = 4.5; drawRune(ctx, f.g, p.x, y, 2.2); ctx.strokeStyle = col; ctx.lineWidth = 2.6; drawRune(ctx, f.g, p.x, y, 2.2); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.9; drawRune(ctx, f.g, p.x, y, 2.2);
+          ctx.globalCompositeOperation = 'lighter';
+          if (k > 0.5) { const q = (k - 0.5) / 0.5; ctx.strokeStyle = col; ctx.lineWidth = 3 * (1 - q); ctx.beginPath(); ctx.arc(p.x, p.y - 4, 20 + q * 70, 0, TAU); ctx.stroke(); }
+          ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+        } else if (f.k === 'shieldPop') { ctx.strokeStyle = `rgba(200,235,255,${1 - k})`; ctx.lineWidth = 3; for (let i = 0; i < 6; i++) { const a = i * TAU / 6, r = 26 + k * 30; ln(ctx, p.x + Math.cos(a) * 26, p.y - 4 + Math.sin(a) * 26, p.x + Math.cos(a) * r, p.y - 4 + Math.sin(a) * r); } }
+        else if (f.k === 'shard') { const d = 20 + k * 130, x = f.x + Math.cos(f.a) * d, y = f.y + Math.sin(f.a) * d; ctx.save(); ctx.translate(x, y); ctx.rotate(f.a); ctx.globalAlpha = 1 - k; ctx.fillStyle = '#e8faff'; ctx.strokeStyle = '#7ac8f0'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(0, -3); ctx.lineTo(-6, 0); ctx.lineTo(0, 3); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+        else if (f.k === 'judge') { ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(255,243,176,${1 - k})`; ctx.lineWidth = 4; ln(ctx, f.x - 18 + k * 6, f.y - 18, f.x + 18 - k * 6, f.y + 18); ln(ctx, f.x + 18 - k * 6, f.y - 18, f.x - 18 + k * 6, f.y + 18); ctx.globalCompositeOperation = 'source-over'; }
+      }
+    } finally { ctx.restore(); }
+  };
+}
