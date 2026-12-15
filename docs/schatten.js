@@ -657,7 +657,7 @@ function sdwDrawLanternAt(g, x, y, t) {
     try {
       if (!fireVolley.mir && sdwOn() && t && state === 'play') {
         p.sdwN = (p.sdwN || 0) + 1;
-        if (p.sdwN >= (sdwSet() ? 3 : 4)) { p.sdwN = 0; const a = Math.atan2(t.y - p.y, t.x - p.x); SDW_WAVES_FX.push({ x: p.x + Math.cos(a) * 14, y: p.y + Math.sin(a) * 14 - 6, a, t: 0, hit: new Set() }); sfx('magic'); }
+        if (p.sdwN >= (sdwSet() ? 3 : 4)) { p.sdwN = 0; const a = Math.atan2(t.y - p.y, t.x - p.x); SDW_WAVES_FX.push({ x: p.x + Math.cos(a) * 14, y: p.y + Math.sin(a) * 14 - 6, a, t: 0, hit: new Set(), seed: Math.random() * 9 }); sfx('magic'); }
       }
     } catch (err) { }
     return r;
@@ -690,6 +690,7 @@ function sdwDrawPools() {
 function sdwDrawTop() {
   const g = ctx;
   for (const w of SDW_WAVES_FX) { // Sichel aus Schatten
+    if (typeof sw2DrawWave === 'function') { try { sw2DrawWave(w); } catch (err) { } continue; }
     const f = 1 - w.t / 0.85;
     g.save(); g.translate(w.x, w.y); g.rotate(w.a);
     g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * f; g.drawImage(glowSpr(SDW_COL), -40, -46, 80, 92); g.restore();
@@ -719,10 +720,10 @@ function sdwDrawTop() {
     if (state !== 'play') { if (state === 'menu') { SDW_WAVES_FX.length = 0; SDW_POOLS.length = 0; } return r; }
     try {
       for (let i = SDW_WAVES_FX.length - 1; i >= 0; i--) {
-        const w = SDW_WAVES_FX[i]; w.t += dt; w.x += Math.cos(w.a) * 520 * dt; w.y += Math.sin(w.a) * 520 * dt;
-        for (const e of enemies) { if (!(e.hp > 0) || e.under || w.hit.has(e)) continue; if (Math.hypot(e.x - w.x, e.y - w.y) < 34 + e.r) { w.hit.add(e); sdwMark(e, 3); damageEnemy(e, sdwDmg(sdwSet() ? 1.7 : 1.4), false, true); if (e.hp > 0 && !e.boss) { e.x += Math.cos(w.a) * 10; e.y += Math.sin(w.a) * 10; clampRoom(e, false); } spark(e.x, e.y, SDW_COL, 5, 140, 2.5, 0.35); } }
-        for (let j = ebullets.length - 1; j >= 0; j--) { const b = ebullets[j]; if (Math.hypot(b.x - w.x, b.y - w.y) < 34) ebullets.splice(j, 1); }
-        if (w.t > 0.85 || w.x < R.x - 40 || w.x > R.x + R.w + 40 || w.y < R.y - 60 || w.y > R.y + R.h + 40) SDW_WAVES_FX.splice(i, 1);
+        const w = SDW_WAVES_FX[i]; w.t += dt; w.x += Math.cos(w.a) * 600 * dt; w.y += Math.sin(w.a) * 600 * dt;
+        for (const e of enemies) { if (!(e.hp > 0) || e.under || w.hit.has(e)) continue; if (typeof sw2WaveHit === 'function' ? sw2WaveHit(w, e) : Math.hypot(e.x - w.x, e.y - w.y) < 34 + e.r) { w.hit.add(e); sdwMark(e, 3); damageEnemy(e, sdwDmg(sdwSet() ? 1.7 : 1.4), false, true); if (e.hp > 0 && !e.boss) { e.x += Math.cos(w.a) * 10; e.y += Math.sin(w.a) * 10; clampRoom(e, false); } spark(e.x, e.y, SDW_COL, 5, 140, 2.5, 0.35); } }
+        for (let j = ebullets.length - 1; j >= 0; j--) { const b = ebullets[j]; if (typeof sw2WaveHit === 'function' ? sw2WaveHit(w, b) : Math.hypot(b.x - w.x, b.y - w.y) < 34) ebullets.splice(j, 1); }
+        if (w.t > 0.9 || w.x < R.x - 40 || w.x > R.x + R.w + 40 || w.y < R.y - 60 || w.y > R.y + R.h + 40) SDW_WAVES_FX.splice(i, 1);
       }
       for (let i = SDW_POOLS.length - 1; i >= 0; i--) {
         const q = SDW_POOLS[i]; q.t += dt; q.tick -= dt;
@@ -736,13 +737,8 @@ function sdwDrawTop() {
         if (p.sdwAura <= 0) { p.sdwAura = 0.5; const rad = sdwSet() ? 105 : 80;
           for (const e of enemies) if (e.hp > 0 && !e.under && !e.passive && Math.hypot(e.x - p.x, e.y - p.y) < rad + e.r) { e.slow = Math.max(e.slow || 0, 0.6); if (sdwSet()) sdwMark(e, 1); damageEnemy(e, sdwDmg(0.22), false, true); if (Math.random() < 0.4) spark(e.x, e.y, SDW_COL, 2, 60, 2, 0.3); } }
       }
-      // Schemen: Schattengriff
-      if (typeof petAb === 'function' && petAb() === 'schemen') {
-        p.sdwPet = (p.sdwPet == null ? 1.5 : p.sdwPet) - dt;
-        if (p.sdwPet <= 0) { const e = petNear(360);
-          if (e) { p.sdwPet = 4; damageEnemy(e, sdwDmg(0.7), false); e.slow = Math.max(e.slow || 0, 1.4); sdwMark(e, 3); SDW_FX.push({ k: 'hand', x: e.x, y: e.y, t: 0, life: 0.7 }); addText(e.x, e.y - (e.r || 14) - 12, 'Schattengriff!', SDW_PALE); }
-          else p.sdwPet = 0.4; }
-      }
+      // Schemen: Schattenschlund (schatten2.js)
+      if (typeof petAb === 'function' && petAb() === 'schemen' && typeof sw2PetTick === 'function') sw2PetTick(dt);
       if (sdwOn() && p.skills && p.skills.poison) for (const e of enemies) if (e.pois > 0 && e.hp > 0) sdwMark(e, 0.6);
     } catch (err) { console.warn(err); }
     return r;
