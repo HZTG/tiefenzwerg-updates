@@ -133,3 +133,4 @@ html.web body{background:radial-gradient(ellipse at center,#2a1d12 0%,#120c07 60
 .gpKeys .gpRow { display: inline-flex; width: calc(50% - .2rem); }
 .gpKeys { flex-direction: row; flex-wrap: wrap; }
 .gpKeys .gpBrHead { width: 100%; }
+.sdwRv { color: #c8a8ff; font-weight: 700; }
