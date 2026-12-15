@@ -1,6 +1,6 @@
 'use strict';
 /* ================= 8.0: Paket E – Ausrüstung und Sets =================
-   E1 Papier-Rüstung ist eine echte Rüstung, mit dem Papierschwert ein Set
+   E1 Papier-Rüstung ist eine mystische Rüstung, mit dem Papierschwert das Set „Papier-Ronin“
    E2 Jede mystische Götter-Rüstung aus den Automaten hat ein Set mit den Waffen ihres Automaten
    E3 Thor neu eingekleidet, mit Mjölnir das stärkste Götter-Set
    E5 Sets sauber angezeigt: Waffen-Ansicht, Ausrüstungstafel, Set-Übersicht */
