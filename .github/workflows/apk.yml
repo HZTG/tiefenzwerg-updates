@@ -1,0 +1,58 @@
+name: APK bauen
+
+# Baut die Android-App aus docs/ (Spielcode) und app/ (Android-Hülle).
+# Die fertige APK liegt danach unter "Artifacts" dieses Laufs.
+# Signiert wird mit dem Schlüssel aus den Repo-Geheimnissen TZ_KEYSTORE_B64
+# (Schlüsseldatei als Base64) und TZ_KEYSTORE_PASSWORD.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['app/**', '.github/workflows/apk.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Web-Dateien in die App kopieren
+        working-directory: app
+        run: npm ci && npm run sync
+      - name: Schlüssel bereitstellen
+        env:
+          KS: ${{ secrets.TZ_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KS" ]; then echo "::error::Geheimnis TZ_KEYSTORE_B64 fehlt"; exit 1; fi
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/tz.keystore"
+          echo "TZ_KEYSTORE_FILE=$RUNNER_TEMP/tz.keystore" >> "$GITHUB_ENV"
+      - name: APK bauen
+        working-directory: app/android
+        env:
+          TZ_KEYSTORE_PASSWORD: ${{ secrets.TZ_KEYSTORE_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/Tiefenzwerg.apk"
+          rm -f "$RUNNER_TEMP/tz.keystore"
+      - name: Signatur prüfen
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs Tiefenzwerg.apk | head -5
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tiefenzwerg-apk
+          path: Tiefenzwerg.apk
+          retention-days: 30

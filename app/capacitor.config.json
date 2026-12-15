@@ -1,0 +1,8 @@
+{
+  "appId": "de.tiefenzwerg.game",
+  "appName": "Tiefenzwerg",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#000000"
+  }
+}

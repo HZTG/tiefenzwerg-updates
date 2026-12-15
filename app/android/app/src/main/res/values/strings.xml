@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Tiefenzwerg</string>
+    <string name="title_activity_main">Tiefenzwerg</string>
+    <string name="package_name">de.tiefenzwerg.game</string>
+    <string name="custom_url_scheme">de.tiefenzwerg.game</string>
+</resources>
