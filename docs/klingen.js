@@ -280,14 +280,36 @@ function kkDrawFx() {
   runeDraw = function () { _rd.apply(this, arguments); try { if (run && (KK.fx.length || KK.rain.length)) kkDrawFx(); } catch (err) { } };
 }
 
-/* ---------- Fundort: sehr seltene Verwandlung einer mythischen Truhenwaffe ---------- */
-const KK_DROP = 0.12;
+/* ---------- Fundort: extrem selten in der Mythischen Truhe ---------- */
+const KK_DROP = 0.01; // 1 % pro Mythischer Truhe
 {
-  const _rw = rollWeapon;
-  rollWeapon = function (minRar, luck, types) {
-    const it = _rw.apply(this, arguments);
-    try { if (it && it.rar === 4 && !(types && types.length) && Math.random() < KK_DROP) { it.type = KK_K; delete it.elem; } } catch (err) { }
-    return it;
+  const _rc = rollChest;
+  rollChest = function (id) {
+    const loot = _rc.apply(this, arguments);
+    try {
+      if (id % 1000 === 7 && Math.random() < KK_DROP) {
+        const w = loot.find(l => l.k === 'weapon' && l.item);
+        const it = w ? w.item : { uid: save.nextUid++, type: KK_K, rar: 4, lvl: 1 };
+        it.type = KK_K; it.rar = 4; delete it.elem; if (!w) loot.unshift({ k: 'weapon', item: it });
+      }
+    } catch (err) { }
+    return loot;
+  };
+}
+
+/* ---------- Waffen richtig in der Hand: Griff statt Klinge ---------- */
+const HAND_OFF = { schattenklinge: -5 };
+{
+  const _dd = drawDwarf;
+  drawDwarf = function () { KK.hand = true; try { return _dd.apply(this, arguments); } finally { KK.hand = false; } };
+  const _dws = drawWeaponShape;
+  drawWeaponShape = function (g, type) {
+    if (KK.hand && type === KK_K) { // in der Hand nur ein einzelnes Langschwert, der Kranz schwebt ja hinter dem Rücken
+      g.save(); g.translate(0, -4.5); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= 0.5; g.drawImage(glowSpr(KK_GOLD), -12, -30, 24, 30); g.restore();
+      g.drawImage(kkSpr(0), KK_BOX.x, KK_BOX.y, KK_BOX.w, KK_BOX.h); g.restore(); return;
+    }
+    if (KK.hand && HAND_OFF[type]) { g.save(); g.translate(0, HAND_OFF[type]); try { return _dws.apply(this, arguments); } finally { g.restore(); } }
+    return _dws.apply(this, arguments);
   };
 }
 
