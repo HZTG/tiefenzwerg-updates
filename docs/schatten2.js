@@ -900,18 +900,18 @@ function sw2ShadowForm(g, x, y, face, sc, st) { // realistische Schattengestalt:
     g.beginPath(); g.ellipse(head[0], head[1], 4.2 + add, 4.9 + add, 0.1, 0, TAU); g.fill();
   }
   sw2Robe(g, t, mv, head, shL, shR);
+  sw2Hood(g, t, mv, head);
   for (const [add, al, col] of [[2.6, 0.16, '42,16,80'], [1.2, 0.38, '18,6,38'], [0, 0.96, '5,1,12']]) { g.strokeStyle = `rgba(${col},${al})`; line(armF, 2.6 + add * 2); }
   // Füße zerfließen in Rauch
   for (const s of [-1, 1]) { const f = leg(s)[2]; for (let k = 0; k < 3; k++) { const q = (t * 0.9 + k / 3 + (s > 0 ? 0.5 : 0)) % 1;
     g.fillStyle = `rgba(14,4,28,${0.55 * (1 - q)})`; g.beginPath(); g.ellipse(f[0] + Math.sin(t * 3 + k) * 2 + q * s * 3, f[1] - q * 4, 2.4 + q * 3, 1.4 + q * 1.4, 0, 0, TAU); g.fill(); } }
   // Lichtsaum am Rücken und am Kopf
   g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgba(170,130,255,${0.35 + Math.sin(t * 3) * 0.12})`; g.lineWidth = 0.6;
-  g.beginPath(); g.ellipse(head[0], head[1], 4.3, 5, 0.1, Math.PI * 0.75, Math.PI * 1.5); g.stroke();
   g.beginPath(); g.moveTo(shL[0] + 0.5, shL[1] - 0.3); g.quadraticCurveTo(shL[0] - 1, -12, -4.4, -7.5); g.quadraticCurveTo(-5.5, -4, -4.6, hip[1]); g.stroke();
   // Augen: zwei schmale, leuchtende Schlitze
-  g.globalAlpha *= 0.8 + Math.sin(t * 1.7) * 0.2; g.drawImage(glowSpr(SDW_COL), 0.2, -30.5, 8, 7);
+  g.globalAlpha *= 0.8 + Math.sin(t * 1.7) * 0.2; g.drawImage(glowSpr(SDW_COL), head[0] - 0.4, head[1] - 4.2, 8, 7);
   g.restore();
-  g.fillStyle = '#efe6ff'; g.beginPath(); g.ellipse(2.4, -26.6, 1.1, 0.42, -0.15, 0, TAU); g.fill(); g.beginPath(); g.ellipse(4.9, -26.4, 0.9, 0.38, 0.15, 0, TAU); g.fill();
+  g.fillStyle = '#efe6ff'; g.beginPath(); g.ellipse(head[0] + 2.2, head[1] - 0.8, 0.95, 0.4, -0.15, 0, TAU); g.fill(); g.beginPath(); g.ellipse(head[0] + 4.4, head[1] - 0.6, 0.8, 0.36, 0.15, 0, TAU); g.fill();
   // Waffe in der vorderen Hand
   if (!(st.throwing > 0) && st.weapon) { g.save(); g.translate(hand[0] + 1, hand[1] + 1); g.rotate(-0.1); g.scale(0.66, 0.66); drawWeaponShape(g, st.weapon, st.metal || '#cfd6dc', st.elem ? ELEM[st.elem].col : null); g.restore(); }
   // Schattenfetzen lösen sich von Kopf und Schultern
@@ -940,6 +940,20 @@ function sw2Aura(g, t, mv, back) {
     for (let k = 0; k < 5; k++) { const a = t * 1.6 + k * TAU / 5, x = Math.cos(a) * 12, y = -12 + Math.sin(a) * 4 + Math.sin(t * 2 + k) * 6; g.drawImage(glowSpr(SDW_COL), x - 3, y - 3, 6, 6); g.fillStyle = '#e8dcff'; circ(g, x, y, 0.5); }
   }
   g.restore();
+}
+function sw2Hood(g, t, mv, head) { // Kapuze mit spitzem, nach hinten wehendem Zipfel
+  const hx = head[0], hy = head[1], dr = mv ? -3 : -1, sw = Math.sin(t * 2.4) * 1.2;
+  const path = () => { g.beginPath(); g.moveTo(hx - 5.5, hy + 6.5); g.quadraticCurveTo(hx - 7.5, hy - 1, hx - 5, hy - 5.5);
+    g.quadraticCurveTo(hx - 7 + dr, hy - 9, hx - 10 + dr * 2 + sw, hy - 9.5 + sw * 0.5); g.quadraticCurveTo(hx - 4, hy - 8.5, hx + 1, hy - 7.2);
+    g.quadraticCurveTo(hx + 5.6, hy - 6, hx + 6.4, hy - 1.5); g.quadraticCurveTo(hx + 6.6, hy + 3, hx + 4.6, hy + 5.6); g.quadraticCurveTo(hx + 6.5, hy + 7, hx + 6.2, hy + 8.5); g.lineTo(hx - 5.5, hy + 8.5); g.closePath(); };
+  path(); g.fillStyle = 'rgba(30,12,60,.3)'; g.strokeStyle = 'rgba(30,12,60,.3)'; g.lineWidth = 2.6; g.fill(); g.stroke();
+  path(); const hg = g.createLinearGradient(hx - 6, hy - 8, hx + 6, hy + 8); hg.addColorStop(0, '#1e0c38'); hg.addColorStop(1, '#06020e'); g.fillStyle = hg; g.fill();
+  const pat = sw2InkPat(g); if (pat) { g.save(); path(); g.clip(); g.globalAlpha *= 0.5; g.translate(0, -t * 4); g.scale(0.16, 0.16); g.fillStyle = pat; g.fillRect((hx - 12) / 0.16, (hy - 12 + t * 4) / 0.16, 24 / 0.16, 24 / 0.16); g.restore(); }
+  g.save(); g.globalCompositeOperation = 'lighter'; path(); g.strokeStyle = `rgba(170,130,255,${0.45 + Math.sin(t * 3) * 0.15})`; g.lineWidth = 0.6; g.stroke();
+  g.strokeStyle = `rgba(${SDW_RGB},.35)`; g.beginPath(); g.moveTo(hx - 4.5, hy - 5); g.quadraticCurveTo(hx - 1, hy - 3, hx + 0.5, hy + 5); g.stroke(); g.restore();
+  // dunkle Gesichtsöffnung
+  const fg = g.createRadialGradient(hx + 3.4, hy - 0.4, 0.5, hx + 3.4, hy - 0.4, 4); fg.addColorStop(0, '#000'); fg.addColorStop(1, 'rgba(0,0,0,.6)');
+  g.fillStyle = fg; g.beginPath(); g.ellipse(hx + 3.3, hy - 0.2, 2.9, 4.1, 0.08, 0, TAU); g.fill();
 }
 function sw2Robe(g, t, mv, head, shL, shR) { // geisterhaftes Gewand aus Tinte, Saum weht nach hinten
   const drift = mv ? -5 : -1.5, P = [];
@@ -972,44 +986,91 @@ function sw2Robe(g, t, mv, head, shL, shR) { // geisterhaftes Gewand aus Tinte, 
 }
 
 /* ---------- Begleiter Schemen: gruseliger + Schattenschlund ---------- */
-function sw2PetSchemen(g, t, f, mv) {
-  g.save(); g.translate(0, -27 + Math.sin(t * 3) * 3); g.scale(f, 1); g.lineCap = 'round'; g.lineJoin = 'round';
-  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= 0.5 + Math.sin(t * 2.5) * 0.15; g.drawImage(glowSpr(SDW_COL), -20, -20, 40, 40); g.restore();
-  // Aura-Ring wie bei der Schattengestalt
-  g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgba(${SDW_RGB},.5)`; g.lineWidth = 0.8; g.setLineDash([3, 2.5]); g.lineDashOffset = -t * 12; g.beginPath(); g.ellipse(0, 22, 11, 3.2, 0, 0, TAU); g.stroke(); g.setLineDash([]);
-  for (let k = 0; k < 4; k++) { const q = (t * 0.8 + k / 4) % 1, x = [-9, 9, -4, 5][k] + Math.sin(t * 2 + k); g.strokeStyle = `rgba(200,150,255,${(1 - q) * 0.45})`; g.lineWidth = 1; g.beginPath(); g.moveTo(x, 4 - q * 14); g.quadraticCurveTo(x + Math.sin(t * 5 + k) * 2, 4 - q * 14 - 3, x, 4 - q * 14 - 6); g.stroke(); }
-  g.restore();
-  // Geistergewand aus Tinte, Saum weht
-  const robe = () => { g.beginPath(); g.moveTo(-8.5, 0); g.quadraticCurveTo(-11 - (mv ? 2 : 0), 8, -12 - (mv ? 4 : 0), 17);
-    for (let i = 0; i <= 6; i++) g.lineTo(-12 - (mv ? 4 : 0) + i * 4 + (mv ? i * 0.5 : 0), 17 + (i % 2 ? -3 : 2) + Math.sin(t * 5 + i * 1.4) * 1.6);
-    g.quadraticCurveTo(11, 8, 8.5, 0); g.closePath(); };
-  robe(); const rg = g.createLinearGradient(0, 0, 0, 19); rg.addColorStop(0, 'rgba(10,3,20,.95)'); rg.addColorStop(1, 'rgba(24,10,46,.3)'); g.fillStyle = rg; g.fill();
-  const ipat = sw2InkPat(g); if (ipat) { g.save(); robe(); g.clip(); g.globalAlpha *= 0.5; g.translate(0, -t * 6); g.scale(0.18, 0.18); g.fillStyle = ipat; g.fillRect(-80, (-10 + t * 6) / 0.18, 160, 200); g.restore(); }
-  g.save(); g.globalCompositeOperation = 'lighter'; robe(); g.strokeStyle = `rgba(170,130,255,${0.4 + Math.sin(t * 3) * 0.15})`; g.lineWidth = 0.6; g.stroke(); g.restore();
-  // Hörner (nach hinten gebogen)
-  for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 3, -8); g.bezierCurveTo(s * 6, -15, s * 11, -15, s * 12, -10 + Math.sin(t * 2) * 0.5); g.bezierCurveTo(s * 9, -12, s * 6, -11, s * 5.5, -6); g.closePath(); g.lineWidth = 0.9; fs(g, '#b8b0a8', '#000'); }
-  // Leib: zerrissener Tintengeist
-  g.beginPath(); g.arc(0, -1, 9, Math.PI, 0);
-  g.quadraticCurveTo(10, 3, 9, 6); for (let i = 0; i <= 6; i++) g.lineTo(9 - i * 3, (i % 2 ? 4 : 8) + Math.sin(t * 6 + i) * 1.2); g.quadraticCurveTo(-10, 3, -9, -1); g.closePath();
-  const bg = g.createRadialGradient(-2, -5, 1, 0, 0, 12); bg.addColorStop(0, '#34224e'); bg.addColorStop(1, '#030106'); g.lineWidth = 1.2; fs(g, bg, '#000');
-  { const ip = sw2InkPat(g); if (ip) { g.save(); g.clip(); g.globalAlpha *= 0.45; g.translate(t * 3, 0); g.scale(0.16, 0.16); g.fillStyle = ip; g.fillRect((-12 - t * 3) / 0.16, -80, 150, 120); g.restore(); } }
-  // drei Augen
-  g.save(); g.globalCompositeOperation = 'lighter'; for (const [x, y, s] of [[-3.4, -2.5, 3], [3.4, -2.5, 3], [0, -6.8, 2.4]]) g.drawImage(glowSpr('#ff4ab8'), x - s * 2, y - s * 2, s * 4, s * 4); g.restore();
-  for (const [x, y, s, r] of [[-3.4, -2.5, 1.9, 0.35], [3.4, -2.5, 1.9, -0.35], [0, -6.8, 1.4, 0]]) {
-    g.fillStyle = '#ffd6f2'; g.beginPath(); g.ellipse(x, y, s, s * 0.62, r, 0, TAU); g.fill();
-    g.fillStyle = '#000'; g.beginPath(); g.ellipse(x + Math.sin(t * 1.3) * 0.4, y, s * 0.18, s * 0.55, 0, 0, TAU); g.fill(); }
-  // Nadel-Grinsen
-  g.beginPath(); g.moveTo(-6.5, 0.8); g.quadraticCurveTo(0, 6.5, 6.5, 0.8); g.quadraticCurveTo(0, 3.2, -6.5, 0.8); g.closePath(); g.fillStyle = '#2a0418'; g.fill();
-  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= 0.5; g.drawImage(glowSpr('#ff4ab8'), -6, -1, 12, 8); g.restore();
-  g.fillStyle = '#f6f0ff'; g.beginPath(); for (let i = 0; i < 9; i++) { const x = -5.4 + i * 1.35, yt = 0.9 + (1 - (x / 6.5) ** 2) * 2.2, yb = 0.9 + (1 - (x / 6.5) ** 2) * 5.2; g.moveTo(x - 0.35, yt); g.lineTo(x, yt + 1.6); g.lineTo(x + 0.35, yt); g.moveTo(x - 0.35, yb); g.lineTo(x, yb - 1.6); g.lineTo(x + 0.35, yb); } g.fill();
-  // Krallenarme
-  const sw = mv ? Math.sin(t * 10) * 2 : Math.sin(t * 2) * 0.8;
-  for (const s of [-1, 1]) { const hx = s * 12, hy = 4 + sw * s; g.strokeStyle = '#000'; g.lineWidth = 2; ln(g, s * 7, 1, hx, hy); g.strokeStyle = '#e8e0f0'; g.lineWidth = 0.7; for (let k = -1; k <= 1; k++) ln(g, hx, hy, hx + s * 2.5, hy + 2 + k * 1.2); }
+function sw2PetSchemen(g, t, f, mv) { // Schemen: ein dünner, gebückter Schatten, der neben dir schwebt
+  g.save(); g.translate(0, -24 + Math.sin(t * 2.2) * 2.5); g.scale(f, 1); g.lineCap = 'round'; g.lineJoin = 'round';
+  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= 0.4 + Math.sin(t * 2.5) * 0.12; g.drawImage(glowSpr(SDW_COL), -18, -30, 36, 48);
+  g.strokeStyle = `rgba(${SDW_RGB},.45)`; g.lineWidth = 0.8; g.setLineDash([3, 2.5]); g.lineDashOffset = -t * 12; g.beginPath(); g.ellipse(0, 24, 10, 3, 0, 0, TAU); g.stroke(); g.setLineDash([]); g.restore();
+  const tl = mv ? 5 : 0, hb = Math.sin(t * 1.6) * 0.6;
+  const body = () => { g.beginPath(); g.moveTo(3.2, -12.5 + hb); g.quadraticCurveTo(-1, -15.5 + hb, -4.5, -12.5); g.quadraticCurveTo(-7.5, -6, -5.5, 0);
+    g.quadraticCurveTo(-5 - tl * 0.5, 6, -9 - tl + Math.sin(t * 3) * 2, 14 + Math.sin(t * 2.6) * 1.5); g.quadraticCurveTo(-3, 8, 0.5, 3); g.quadraticCurveTo(3.5, -3, 4.2, -8); g.closePath(); };
+  const arm = (dx, ph, al) => { const sx = 2 + dx, sy = -10 + hb, ex = 7.5 + dx + Math.sin(t * 2 + ph) * 1.2, ey = -4 + Math.sin(t * 2.4 + ph) * 1.5, hx = 10.5 + dx + (mv ? 1.5 : 0), hy = 2 + Math.sin(t * 2.4 + ph) * 2;
+    g.strokeStyle = `rgba(5,1,12,${al})`; g.lineWidth = 1.5; g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(ex, ey, hx, hy); g.stroke();
+    g.strokeStyle = `rgba(30,12,60,${al * 0.35})`; g.lineWidth = 3.2; g.stroke();
+    g.strokeStyle = `rgba(5,1,12,${al})`; g.lineWidth = 0.7; for (let k = -1.5; k <= 1.5; k++) { const a = 1.2 + k * 0.35; g.beginPath(); g.moveTo(hx, hy); g.quadraticCurveTo(hx + Math.cos(a) * 2, hy + Math.sin(a) * 2, hx + Math.cos(a - 0.5) * 4.2, hy + Math.sin(a - 0.5) * 4.2 + 0.8); g.stroke(); } };
+  arm(-3.5, 1.3, 0.55);
+  for (const [add, al, col] of [[2.4, 0.16, '42,16,80'], [1.1, 0.38, '18,6,38'], [0, 0.96, '5,1,12']]) {
+    const c = `rgba(${col},${al})`; g.fillStyle = c; g.strokeStyle = c;
+    body(); g.fill(); if (add) { g.lineWidth = add * 2; g.stroke(); }
+    g.beginPath(); g.ellipse(3.6, -15.5 + hb, 3.3 + add, 4.3 + add, 0.35, 0, TAU); g.fill();
+  }
+  const pat = sw2InkPat(g); if (pat) { g.save(); body(); g.clip(); g.globalAlpha *= 0.5; g.translate(0, -t * 5); g.scale(0.15, 0.15); g.fillStyle = pat; g.fillRect(-90, (-20 + t * 5) / 0.15, 180, 260); g.restore(); }
+  arm(0, 0, 0.96);
+  g.save(); g.globalCompositeOperation = 'lighter'; body(); g.strokeStyle = `rgba(170,130,255,${0.4 + Math.sin(t * 3) * 0.15})`; g.lineWidth = 0.55; g.stroke();
+  // schmale Augen und ein dünnes, gezacktes Grinsen
+  g.globalAlpha *= 0.85 + Math.sin(t * 1.9) * 0.15; g.drawImage(glowSpr('#ff4ab8'), 2.5, -20 + hb, 8, 6); g.restore();
+  g.fillStyle = '#ffd6f2'; g.beginPath(); g.ellipse(5, -16.8 + hb, 1, 0.38, -0.25, 0, TAU); g.fill(); g.beginPath(); g.ellipse(6.9, -16.2 + hb, 0.8, 0.34, 0.1, 0, TAU); g.fill();
+  g.strokeStyle = 'rgba(230,210,255,.7)'; g.lineWidth = 0.4; g.beginPath(); g.moveTo(3.6, -13.4 + hb); for (let k = 1; k <= 6; k++) g.lineTo(3.6 + k * 0.6, -13.4 + hb + (k % 2 ? 0.5 : -0.1) + k * 0.05); g.stroke();
+  // Rauch löst sich vom Schweif
+  for (let k = 0; k < 4; k++) { const q = (t * 0.7 + k / 4) % 1; g.fillStyle = `rgba(14,4,28,${0.5 * (1 - q)})`; g.beginPath(); g.ellipse(-9 - tl - q * 6 + Math.sin(t * 2 + k) * 1.5, 14 - q * 8, 1.2 + q * 2.4, 0.8 + q * 1.4, 0, 0, TAU); g.fill(); }
   g.restore();
 }
 petSchemen = sw2PetSchemen;
-PETS.schemen.draw = sw2PetSchemen;
-PETS.schemen.desc = 'Ein Schatten mit drei Augen und einem Grinsen voller Nadeln. Er zieht deine Feinde in die Schattendimension.';
+PETS.schemen.draw = function (g, t, f, mv) { // im Spiel liegt Schemen als dein Schatten auf dem Boden (sw2DrawProjection)
+  if (g === ctx && run && state !== 'menu') return;
+  return sw2PetSchemen(g, t, f, mv);
+};
+function sw2DrawProjection() { // Schemen: dein lebendiger Schatten, auf den Boden projiziert
+  if (!p || !run || state === 'menu' || typeof petAb !== 'function' || petAb() !== 'schemen') return;
+  const g = ctx, t = time, mv = !!p.moving, wk = mv ? Math.sin(t * 12) : 0, M = SW2.maw;
+  const fx = p.x, fy = p.y + 14;
+  let ax = 0.5 + Math.sin(t * 0.45) * 0.12, ay = 0.62 + Math.sin(t * 0.33) * 0.06, sL = 1;
+  if (M) { const dx = M.x - fx, dy = M.y - fy, d = Math.hypot(dx, dy) || 1, k = Math.min(1, M.t * 3) * (M.t > 1.35 ? Math.max(0, 1 - (M.t - 1.35) / 0.5) : 1); let ty = dy / d * 0.9; if (Math.abs(ty) < 0.25) ty = ty < 0 ? -0.25 : 0.25; ax += (dx / d * 0.9 - ax) * k; ay += (ty - ay) * k; sL = 1 + k * 0.8; }
+  g.save(); g.translate(fx, fy); g.transform(1, 0, -ax * sL, -ay * sL, 0, 0); g.scale(1.9, 1.9); g.lineCap = 'round'; g.lineJoin = 'round';
+  // Figur liegt jetzt auf dem Boden: lokales y < 0 = vom Fuß weg
+  const head = [0.5, -27], shL = [-6, -19.5], shR = [6, -19.5];
+  const legs = s => [[s * 2.2, -3], [s * 2.4 + s * wk * 3, 5 - 8], [s * 2.2 + s * wk * 4.5, 0]];
+  const reach = Math.sin(t * 1.3) * 0.5 + 0.5;
+  const body = () => { g.beginPath(); g.moveTo(-1.5, -21.5); g.quadraticCurveTo(-3.5, -20.5, shL[0], shL[1]); g.quadraticCurveTo(-7, -12, -4.4, -7.5); g.quadraticCurveTo(-5.4, -4, -4.6, -2.5);
+    g.lineTo(4.6, -2.5); g.quadraticCurveTo(5.4, -4, 4.4, -7.5); g.quadraticCurveTo(7, -12, shR[0], shR[1]); g.quadraticCurveTo(3.6, -20.5, 1.5, -21.5); g.closePath(); };
+  for (const [add, al] of [[3.2, 0.12], [1.5, 0.26], [0, 0.62]]) {
+    const c = `rgba(4,0,10,${al})`; g.fillStyle = c; g.strokeStyle = c;
+    for (const s of [-1, 1]) { g.lineWidth = 3.4 + add * 2; g.beginPath(); g.moveTo(s * 2.2, -3); g.lineTo(s * 2.2 + s * wk * 3, 0); g.stroke(); }
+    body(); g.fill(); if (add) { g.lineWidth = add * 2; g.stroke(); }
+    g.lineWidth = 2.8 + add * 2; g.beginPath(); g.moveTo(0, -21); g.lineTo(head[0], head[1] + 3); g.stroke();
+    g.beginPath(); g.ellipse(head[0], head[1], 4.2 + add, 5 + add, 0, 0, TAU); g.fill();
+    // Arme: einer greift lebendig nach vorne
+    g.lineWidth = 2.6 + add * 2; g.beginPath(); g.moveTo(shL[0] + 0.5, shL[1] + 1); g.quadraticCurveTo(-8.5 - wk * 2, -12, -7.5 - wk * 3, -4); g.stroke();
+    g.beginPath(); g.moveTo(shR[0] - 0.5, shR[1] + 1); g.quadraticCurveTo(10 + reach * 4, -22 - reach * 4, 11 + reach * 6, -31 - reach * 7); g.stroke();
+  }
+  const pat = sw2InkPat(g);
+  if (pat) { g.save(); body(); g.clip(); g.globalAlpha = 0.35; g.translate(0, -t * 5); g.scale(0.2, 0.2); g.fillStyle = pat; g.fillRect(-60, (-40 + t * 5) / 0.2, 120, 300); g.restore(); }
+  // Krallenfinger der greifenden Hand
+  g.strokeStyle = 'rgba(4,0,10,.6)'; g.lineWidth = 1; const hx = 11 + reach * 6, hy = -31 - reach * 7;
+  for (let k = -1.5; k <= 1.5; k++) { g.beginPath(); g.moveTo(hx, hy); g.quadraticCurveTo(hx + k * 1.2, hy - 2.5, hx + k * 2, hy - 4.5 - Math.abs(k) * 0.3); g.stroke(); }
+  // Ranken tasten am Rand des Schattens
+  for (let k = 0; k < 5; k++) { const bx = [-6.5, 6.5, -5, 5, 0][k], by = [-17, -17, -6, -6, -31][k], a = [-2.6, -0.5, -2.4, -0.7, -1.57][k] + Math.sin(t * 2 + k) * 0.4, L = 5 + Math.sin(t * 1.5 + k * 2) * 2.5;
+    g.strokeStyle = 'rgba(4,0,10,.45)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(bx, by); g.quadraticCurveTo(bx + Math.cos(a) * L * 0.6 + Math.sin(t * 4 + k), by + Math.sin(a) * L * 0.6, bx + Math.cos(a) * L, by + Math.sin(a) * L); g.stroke(); }
+  // violetter Lichtsaum und Augen im Schatten
+  g.save(); g.globalCompositeOperation = 'lighter'; body(); g.strokeStyle = `rgba(${SDW_RGB},${0.3 + Math.sin(t * 3) * 0.12})`; g.lineWidth = 0.6; g.stroke();
+  g.beginPath(); g.ellipse(head[0], head[1], 4.3, 5.1, 0, 0, TAU); g.stroke();
+  const ea = 0.7 + Math.sin(t * 1.7) * 0.3; g.globalAlpha = ea; g.drawImage(glowSpr('#ff4ab8'), head[0] - 4, head[1] - 4, 8, 8); g.restore();
+  g.fillStyle = `rgba(255,214,242,${ea})`; g.beginPath(); g.ellipse(head[0] - 1.6, head[1] - 0.5, 1, 0.4, 0, 0, TAU); g.fill(); g.beginPath(); g.ellipse(head[0] + 1.6, head[1] - 0.5, 1, 0.4, 0, 0, TAU); g.fill();
+  g.restore();
+}
+function sw2DrawStream() { // der Schatten fließt über den Boden zum Schlund
+  const M = SW2.maw; if (!M || !p) return;
+  const g = ctx, open = M.t < 0.35 ? sw2Ease(M.t / 0.35) : M.t > 1.35 ? 1 - sw2Ease((M.t - 1.35) / 0.5) : 1; if (open < 0.03) return;
+  const x0 = p.x, y0 = p.y + 14, dx = M.x - x0, dy = M.y - y0, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, px = -uy, py = ux, n = 18, reach = Math.min(1, M.t / 0.3);
+  const pts = []; for (let i = 0; i <= n; i++) { const u = i / n * reach, w = Math.sin(u * 9 - time * 8) * 6 * Math.sin(u * Math.PI); pts.push([x0 + dx * u + px * w, y0 + dy * u + py * w, (5 + u * 16) * open]); }
+  for (const [al, ad] of [[0.18, 6], [0.6, 0]]) {
+    g.beginPath(); pts.forEach(([x, y, w], i) => i ? g.lineTo(x + px * (w + ad), y + py * (w + ad) * 0.5) : g.moveTo(x + px * (w + ad), y + py * (w + ad) * 0.5));
+    for (let i = n; i >= 0; i--) { const [x, y, w] = pts[i]; g.lineTo(x - px * (w + ad), y - py * (w + ad) * 0.5); } g.closePath(); g.fillStyle = `rgba(4,0,10,${al})`; g.fill();
+  }
+  g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgba(${SDW_RGB},${0.4 * open})`; g.lineWidth = 1; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke();
+  for (let k = 0; k < 6; k++) { const q = (time * 1.5 + k / 6) % 1, i = Math.floor(q * n * reach); const [x, y] = pts[Math.min(n, i)]; g.fillStyle = `rgba(216,200,255,${0.8 * open})`; circ(g, x, y, 1.3); }
+  g.restore();
+}
+PETS.schemen.desc = 'Ein dünner, gebückter Schatten mit Krallenfingern. Er zieht deine Feinde in die Schattendimension.';
 PET_AB.schemen = { n: 'Schattenschlund', d: 'Alle 7 s öffnet sich unter der größten Gegnergruppe ein Schattenschlund: bis zu 4 Gegner werden in die Schattendimension gezogen (600&nbsp;% Angriff oder 35&nbsp;% ihres Lebens, was mehr ist; wer überlebt, wird ausgespuckt und markiert). Elite und Bosse erleiden 250&nbsp;% und das Schattenmal', ic: '{skull}' };
 function sw2PetTick(dt) {
   if (SW2.maw) return;
@@ -1094,7 +1155,7 @@ function sw2DrawMawHands() {
     const w = sdwInWorld();
     if (w) try { sw2Init(); sw2Liquid(); sw2FloorRips(); sw2Sigil(); } catch (err) { console.warn(err); }
     _dlf.apply(this, arguments);
-    try { if (w) sw2FloorTop(); sw2DrawMaw(); } catch (err) { console.warn(err); }
+    try { if (w) sw2FloorTop(); sw2DrawStream(); sw2DrawMaw(); sw2DrawProjection(); } catch (err) { console.warn(err); }
   };
   const _dl = drawLighting;
   drawLighting = function () {
