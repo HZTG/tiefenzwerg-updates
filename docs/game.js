@@ -862,7 +862,7 @@ function spark(x, y, col, n = 6, spd = 160, size = 3, life = 0.4) {
   const room = PART_CAP() - parts.length; if (room <= 0) return; if (n > room) n = room;
   for (let i = 0; i < n; i++) { const a = rand(0, TAU), s = rand(spd * 0.3, spd); parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rand(life * 0.5, life), max: life, col, size: rand(size * 0.6, size) }); }
 }
-function addText(x, y, txt, col = '#fff', big = false) { texts.push({ x, y, txt: String(txt), col, life: 0.8, big }); if (texts.length > 50) texts.splice(0, texts.length - 50); }
+function addText(x, y, txt, col = '#fff', big = false, crit = false) { texts.push({ x, y, txt: String(txt), col, life: crit ? 0.95 : 0.8, big, crit }); if (texts.length > 50) texts.splice(0, texts.length - 50); }
 function toast(txt, col = '#ffcf6b') { toasts.push({ txt, col, life: 3.2 }); if (toasts.length > 3) toasts.shift(); }
 function addDecal(x, y, r, col) {
   const blobs = []; for (let i = 0; i < 6; i++) blobs.push([rand(-r, r) * 0.8, rand(-r, r) * 0.5, rand(r * 0.25, r * 0.6)]);
@@ -949,7 +949,7 @@ function damageEnemy(e, d, crit, silent) {
   if ((e.boss || e.elite) && p.bossMul) d *= p.bossMul;
   if (cheats().onehit) d = e.hp + 1;
   e.hp -= d; e.flash = 0.1;
-  if (GFX.dmg === 2 || (GFX.dmg === 1 && crit)) addText(e.x + rand(-10, 10), e.y - e.r - 6, Math.round(d), crit ? '#ffd23a' : e.state === 'dizzy' ? '#ffb04a' : '#ffffff', crit);
+  if (GFX.dmg === 2 || (GFX.dmg === 1 && crit)) addText(e.x + rand(-10, 10), e.y - e.r - 6, crit ? Math.round(d) + '!' : Math.round(d), crit ? '#ff6a2a' : e.state === 'dizzy' ? '#ffb04a' : '#ffffff', crit, crit);
   if (!silent) sfx('hit');
   spark(e.x, e.y, '#fff2c0', 3, 120, 2.5, 0.25);
   if (e.type === 'treasure' && Math.random() < 0.45) { dropPickup('gold', e.x, e.y, Math.round((3 + run.ch * 2) * p.goldMul)); }
@@ -2298,6 +2298,12 @@ function drawTexts() {
   ctx.textAlign = 'center';
   for (const t of texts) {
     ctx.globalAlpha = clamp(t.life / 0.4, 0, 1);
+    if (t.crit) { // 7.6: kritische Treffer leuchten und springen kurz auf
+      const k = clamp((0.95 - t.life) / 0.12, 0, 1), s = 1.45 - 0.45 * k, gw = 70 * s;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(glowSpr('#ff7a1a'), t.x - gw / 2, t.y - 8 - gw * 0.36, gw, gw * 0.72); ctx.restore();
+      drawRich(ctx, t.txt, t.x, t.y, `900 ${Math.round(24 * s)}px system-ui, sans-serif`, k < 1 && Math.floor(time * 30) % 2 ? '#fff0b0' : t.col, 'center');
+      continue;
+    }
     drawRich(ctx, t.txt, t.x, t.y, `900 ${t.big ? 22 : 15}px system-ui, sans-serif`, t.col, 'center');
   }
   ctx.globalAlpha = 1;

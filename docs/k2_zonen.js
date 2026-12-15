@@ -117,7 +117,9 @@ function k2SunUpdate(z, dt) {
   } else z.t = Math.max(0, z.t - dt * 0.5);
 }
 function k2GiveBuff(B, x, y, heal, src) {
-  run.buff = { k: B.k, name: B.name, txt: B.txt, t: B.dur, max: B.dur, col: B.col };
+  const st = B.k === 'gold' && run.buff && run.buff.k === 'gold' ? Math.min(5, (run.buff.st || 1) + 1) : 1; // 7.6: Goldene Tafeln stapeln (bis ×6 Gold)
+  run.buff = { k: B.k, name: st > 1 ? `${B.name} ×${st}` : B.name, txt: st > 1 ? `${st + 1}-faches Gold` : B.txt, t: B.dur, max: B.dur, col: B.col, st };
+  if (st > 1) B = Object.assign({}, B, { name: run.buff.name, txt: run.buff.txt });
   p.hp = Math.min(p.maxHp, p.hp + p.maxHp * heal * (p.healMul || 1));
   k2Pillar = { x, y, t: 0, col: hexRgb(B.col) };
   shake = Math.max(shake, 10); hitStop = 0.06;

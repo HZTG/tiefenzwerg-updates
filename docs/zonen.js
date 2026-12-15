@@ -82,7 +82,7 @@ playerDamage = function () {
 const _z_berserkMul = berserkMul;
 berserkMul = function () { return _z_berserkMul() * (run && run.buff && run.buff.k === 'aspd' ? 1.35 : 1); };
 const _z_dropPickup = dropPickup;
-dropPickup = function (type, x, y, val) { if (type === 'gold' && run && run.buff && run.buff.k === 'gold') val *= 2; return _z_dropPickup(type, x, y, val); };
+dropPickup = function (type, x, y, val) { if (type === 'gold' && run && run.buff && run.buff.k === 'gold') val *= 1 + (run.buff.st || 1); return _z_dropPickup(type, x, y, val); };
 
 /* ---------- Zeichnen (Welt) ---------- */
 const _z_runeDraw = runeDraw;

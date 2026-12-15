@@ -534,7 +534,7 @@ function ratAcorn(g, x, y, s, gold) {
     // neuer Raum → vielleicht flitzt Ratatöskr durch und lässt eine Goldeichel fallen
     if (run.room !== RATR.room) { RATR.room = run.room; RATR.nut = null; RATR.run = null;
       const boss = enemies.some(e => e.boss || (typeof EN !== 'undefined' && EN[e.type] && EN[e.type].boss));
-      if (!boss && RATR.n < 2 && run.room > 1 && Math.random() < 0.22) RATR.run = { wait: 1.2 + Math.random() * 2, x: 0, y: 0, dir: 0, drop: 0, said: false }; }
+      if (!boss && RATR.n < 2 && run.room > 1 && Math.random() < 0.14) RATR.run = { wait: 1.2 + Math.random() * 2, x: 0, y: 0, dir: 0, drop: 0, said: false }; }
     const Q = RATR.run;
     if (Q) {
       if (Q.wait > 0) { Q.wait -= dt; if (Q.wait <= 0) { Q.dir = Math.random() < 0.5 ? 1 : -1; Q.x = Q.dir > 0 ? R.x - 30 : R.x + R.w + 30; Q.y = R.y + R.h * (0.3 + Math.random() * 0.35); Q.drop = R.x + R.w * (0.3 + Math.random() * 0.4); } }
@@ -549,7 +549,7 @@ function ratAcorn(g, x, y, s, gold) {
       if (roomCleared || d < 70) { const a = Math.atan2(p.y - N.y, p.x - N.x), s = Math.min(d, (380 + N.t * 120) * dt); N.x += Math.cos(a) * s; N.y += Math.sin(a) * s; }
       if (d < 24 && N.t > 0.5) { RATR.nut = null; RATR.got++;
         if (!petOwned('ratatoskr')) { save.ratNuts = (save.ratNuts || 0) + 1; addText(p.x, p.y - 48, `🌰 Goldeichel ${Math.min(save.ratNuts, RAT_NEED)}/${RAT_NEED}`, '#ffd34d', true); if (save.ratNuts >= RAT_NEED) ratGive(); }
-        else { const j = 3 + run.ch; run.gems += j; addText(p.x, p.y - 48, `🌰 +${j} {gem}`, '#ffd34d', true); }
+        else { const j = Math.round((150 + run.ch * 50) * (p.goldMul || 1)); run.gold += j; addText(p.x, p.y - 48, `🌰 +${fmt(j)} {gold}`, '#ffd34d', true); }
         spark(p.x, p.y, '#ffd34d', 16, 200, 3, 0.5); if (typeof sfx === 'function') sfx('coin'); persist(); }
     }
     return r;
@@ -577,7 +577,7 @@ const RAT_LOSE = ['Kopf hoch! In der Schmiede kannst du deine Waffe verbessern.'
       const pb = $('panelBody'); if (!pb || !run || run.daily) return r;
       const pool = win ? RAT_WIN : RAT_LOSE; let txt = pool[(Math.random() * pool.length) | 0];
       if (RATR.newPet) { RATR.newPet = false; txt = `Du hast alle ${RAT_NEED} Goldeicheln gefunden – ab jetzt komm ich mit! Rüste mich in der Garderobe unter Begleiter aus.`; }
-      else if (RATR.got) txt = `Du hast ${RATR.got} Goldeichel${RATR.got > 1 ? 'n' : ''} aufgesammelt!${petOwned('ratatoskr') ? ' Dafür gab’s Juwelen.' : ` Noch ${Math.max(0, RAT_NEED - (save.ratNuts || 0))}, dann komm ich als Begleiter mit.`}`;
+      else if (RATR.got) txt = `Du hast ${RATR.got} Goldeichel${RATR.got > 1 ? 'n' : ''} aufgesammelt!${petOwned('ratatoskr') ? ' Dafür gab’s Gold.' : ` Noch ${Math.max(0, RAT_NEED - (save.ratNuts || 0))}, dann komm ich als Begleiter mit.`}`;
       const d = document.createElement('div'); d.className = 'ratRep';
       d.innerHTML = `<canvas width="120" height="120"></canvas><div><b>Ratatöskr</b>${txt}</div>`;
       pb.appendChild(d);

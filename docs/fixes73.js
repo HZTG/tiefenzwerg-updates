@@ -129,7 +129,7 @@ const PET_AB = {
   minidschinn: { n: 'Qualmwolke', d: 'Alle 6 s eine Qualmwolke am Gegner (40&nbsp;% Angriff, verlangsamt)', ic: '{fire}' },
   kugelfisch: { n: 'Stachelkugel', d: 'Wirst du getroffen, stechen Stacheln Gegner in der Nähe (80&nbsp;% Angriff)', ic: '{skull}' },
   botentaube: { n: 'Eilpost', d: '+8&nbsp;% Laufgeschwindigkeit und Angriffstempo', ic: '{star}' },
-  elsterkueken: { n: 'Glitzerfund', d: '+10&nbsp;% Gold · 3&nbsp;% Chance pro Kill auf 1 Edelstein', ic: '{gem}' },
+  elsterkueken: { n: 'Glitzerfund', d: '+20&nbsp;% Gold · 6&nbsp;% Chance pro Kill auf Juwelen (Elite/Boss: mehr) · klaut alle 5 s Gold vom nächsten Gegner (50&nbsp;% Angriff)', ic: '{gem}' },
 };
 function petAb() { const id = save && save.petOn; return id && PET_AB[id] && petOwned(id) ? id : null; }
 function petNear(R) {
@@ -143,7 +143,7 @@ function petNear(R) {
     _rc.apply(this, arguments);
     const a = petAb(); if (!a) return;
     if (a === 'russ') p.goldMul *= 1.12;
-    if (a === 'elsterkueken') p.goldMul *= 1.10;
+    if (a === 'elsterkueken') p.goldMul *= 1.20;
     if (a === 'botentaube') p.atkSpd *= 1.08;
     if (a === 'minimax') { const r = p.hp / p.maxHp; p.maxHp *= 1.10; p.hp = Math.max(1, p.maxHp * r); }
   };
@@ -170,7 +170,7 @@ function petNear(R) {
   const _ke = killEnemy;
   killEnemy = function (e) {
     const r = _ke.apply(this, arguments);
-    if (petAb() === 'elsterkueken' && Math.random() < 0.03) { save.gems = (save.gems || 0) + 1; addText(e.x, e.y - 24, '+1 💎 Glitzerfund!', '#9ae8ff', true); spark(e.x, e.y, '#9ae8ff', 10, 180, 3, 0.5); }
+    if (petAb() === 'elsterkueken' && Math.random() < (e.boss ? 1 : e.elite ? 0.25 : 0.06)) { const g = e.boss ? 10 : e.elite ? 3 : 1; save.gems = (save.gems || 0) + g; addText(e.x, e.y - 24, `+${g} 💎 Glitzerfund!`, '#9ae8ff', true); spark(e.x, e.y, '#9ae8ff', 10, 180, 3, 0.5); }
     return r;
   };
   const _up = update;
@@ -195,6 +195,13 @@ function petNear(R) {
             }
           } else p.petT = 0.4;
         }
+      }
+      if (a === 'elsterkueken') { // 7.6: Elster klaut alle 5 s Gold vom nächsten Gegner
+        p.petT = (p.petT == null ? 1.5 : p.petT) - dt;
+        if (p.petT <= 0) { const e = petNear(360);
+          if (e) { p.petT = 5; damageEnemy(e, p.atk * 0.5, false); const g = Math.round((4 + run.ch * 3) * (p.goldMul || 1)); dropPickup('gold', e.x, e.y, g);
+            spark(e.x, e.y, '#9ae8ff', 10, 200, 2.5, 0.4); addText(e.x, e.y - (e.r || 14) - 10, 'Geklaut!', '#9ae8ff'); }
+          else p.petT = 0.4; }
       }
     }
     return r;
