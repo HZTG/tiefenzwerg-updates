@@ -1,17 +1,12 @@
 {
-  "versionCode": 103,
-  "versionName": "7.6",
+  "versionCode": 104,
+  "versionName": "7.7",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
   "size": 4733519,
   "date": "2026-12-15",
   "notes": [
-    "WICHTIG, nur dieses eine Mal: Die App hat einen neuen Schlüssel. Sichere zuerst deinen Spielstand (Zahnrad → Spielstand → Code kopieren), lösche dann die alte App, installiere die neue und füge den Code wieder ein. Danach klappen Updates wieder ganz normal.",
-    "Nach der Runen-Auswahl bist du kurz unverwundbar",
-    "Kritische Treffer leuchten orange",
-    "Goldene Tafeln stapeln sich bis 6-faches Gold",
-    "Elsterküken deutlich stärker – klaut jetzt auch Gold",
-    "Goldeichel seltener, danach gibt es Gold statt Juwelen",
-    "Die Schmiede leuchtet, sobald dort etwas geht"
+    "Neues Cheat-Menü mit Reitern und Suche",
+    "Geschenke: Manchmal bringt Ratatöskr dir ein Paket vorbei"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
