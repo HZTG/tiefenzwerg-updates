@@ -263,39 +263,83 @@ const GPR = { wave: 8, net: 12, hits: 0, fx: [], room: -1, horn: false, hope: fa
 }
 
 /* ---------- G3: Menü – Prestige-Baum mit dem Götterbaum in der Mitte ---------- */
-let GP_VIEW = gpOpen() ? 'gp' : 'ygg';
+let GP_VIEW = null;
 function gpPos(k) { if (k === 'root') return [50, 50]; const n = GP[k], a = n.a * Math.PI / 180, d = n.d; return [50 + Math.cos(a) * d, 50 + Math.sin(a) * d]; }
+const GP_BR = [
+  { id: 'aegir', name: 'Ægir', sub: 'Meer & Wellen', col: '#5ad8e0', a: -122, keys: ['aegir', 'ran', 'kessel'] },
+  { id: 'magni', name: 'Magni', sub: 'Kraft & Donner', col: '#ff8a6a', a: 32, keys: ['magni', 'modi', 'donner'] },
+  { id: 'lif', name: 'Líf', sub: 'Leben & Hoffnung', col: '#9be070', a: 58, keys: ['lif', 'sigyn', 'lifthr'] },
+  { id: 'heim', name: 'Heimdall', sub: 'Wacht & Urteil', col: '#ffd86a', a: 212, keys: ['hermod', 'forseti', 'heimdal'] },
+];
 function gpRender() {
   const open = gpOpen(), spent = Object.keys(GP).reduce((s, k) => s + gpL(k), 0), total = Object.values(GP).reduce((s, n) => s + n.max, 0);
   const nodes = Object.keys(GP).map(k => { const n = GP[k], [x, y] = gpPos(k), st = gpState(k), l = gpL(k);
-    return `<button class="gpNode ${st}${n.key ? ' key' : ''}" style="left:${x}%;top:${y}%;--c:${n.col}" data-gp="${k}"><span class="gpIc">${st === 'need' ? '{lock}' : n.ic}</span><i>${st === 'max' ? 'MAX' : l + '/' + n.max}</i></button>`; }).join('');
-  const labels = [['Ægir', -122, '#5ad8e0'], ['Magni', 32, '#ff8a6a'], ['Líf', 58, '#9be070'], ['Heimdall', 212, '#ffd86a']].map(([t, a, c]) => { const r = a * Math.PI / 180, d = 40; return `<span class="gpLab" style="left:${Math.max(13, Math.min(87, 50 + Math.cos(r) * d))}%;top:${50 + Math.sin(r) * d}%;color:${c}">${t}</span>`; }).join('');
+    return `<button class="gpNode ${st}${n.key ? ' key' : ''}" style="left:${x}%;top:${y}%;--c:${n.col};--p:${Math.round(l / n.max * 100)}%" data-gp="${k}"><span class="gpIc">${st === 'need' ? '{lock}' : n.ic}</span><i>${st === 'max' ? 'MAX' : l + '/' + n.max}</i></button>`; }).join('');
+  const labels = GP_BR.map(B => { const r = B.a * Math.PI / 180, d = 40; return `<span class="gpLab" style="left:${Math.max(14, Math.min(86, 50 + Math.cos(r) * d))}%;top:${50 + Math.sin(r) * d}%;--c:${B.col}">${B.name}</span>`; }).join('');
+  const legend = GP_BR.map(B => { const sp = B.keys.reduce((a, k) => a + gpL(k), 0), mx = B.keys.reduce((a, k) => a + GP[k].max, 0);
+    return `<div class="gpBr" style="--c:${B.col}"><div class="gpBrHead"><b>${B.name}</b><span>${B.sub}</span><em>${sp}/${mx}</em></div><div class="gpBrBar"><i style="width:${sp / mx * 100}%"></i></div>
+      ${B.keys.map(k => `<button class="gpRow ${gpState(k)}" data-gp="${k}"><span class="gpRowIc">${GP[k].ic}</span><span class="gpRowTx"><b>${GP[k].name}</b><small>${GP[k].desc(Math.max(1, gpL(k)))}</small></span><span class="gpRowLv">${gpL(k)}/${GP[k].max}</span></button>`).join('')}</div>`; }).join('');
+  const keys = ['krone', 'mimir'].map(k => `<button class="gpRow key ${gpState(k)}" data-gp="${k}" style="--c:#ffe9a0"><span class="gpRowIc">${GP[k].ic}</span><span class="gpRowTx"><b>${GP[k].name}</b><small>${GP[k].desc(1)}</small></span><span class="gpRowLv">${gpL(k) ? '✓' : '✦ ' + GP[k].base}</span></button>`).join('');
   pageSet('{tree} Götter', `
     <div class="gpTabs"><button class="btn ${GP_VIEW === 'gp' ? 'gold' : ''}" data-gpv="gp">✦ Götterkräfte</button><button class="btn ${GP_VIEW === 'ygg' ? 'gold' : ''}" data-gpv="ygg">{tree} Götterbaum</button></div>
-    <div class="treeHead"><div>✦ <b>${fmt(save.gf)}</b> Götterfunken</div><div>{star} <b>${spent}</b> / ${total}</div></div>
-    <div class="hint">Götterfunken gibt es in Kapitel 2 (jeder Raum, Champions und Endbosse mehr) und im Yggdrasil-Modus alle 10 Räume. In der Mitte steckt der Götterbaum – antippen öffnet ihn.</div>
+    <div class="gpHead"><div class="gpSpark"><span class="gpSparkIc">✦</span><div><b>${fmt(save.gf)}</b><small>Götterfunken</small></div></div><div class="gpPts"><b>${spent}</b><small>/ ${total} erweckt</small></div></div>
     <div class="gpWrap" id="gpWrap"><canvas id="gpCv"></canvas>${labels}
       <button class="gpRoot" style="left:50%;top:50%" data-gpv="ygg"><span>{tree}</span><i>Götterbaum</i></button>${nodes}
-      ${open ? '' : '<div class="gpLock">{lock} Schließe Level 20 ab, um Kapitel 2 und die Götterkräfte zu öffnen.</div>'}</div>`);
+      ${open ? '' : '<div class="gpLock">{lock} Schließe Level 20 ab, um Kapitel 2 und die Götterkräfte zu öffnen.</div>'}</div>
+    <div class="hint">Götterfunken gibt es in Kapitel 2 (jeder Raum, Champions und Endbosse mehr) und im Yggdrasil-Modus alle 10 Räume. Die Mitte öffnet den Götterbaum.</div>
+    <div class="gpLegend">${legend}<div class="gpBr gpKeys" style="--c:#ffe9a0"><div class="gpBrHead"><b>Schlusssteine</b><span>je zwei Äste verbunden</span></div>${keys}</div></div>`);
   const wrap = $('gpWrap'), cv = $('gpCv'), w = wrap.clientWidth, h = wrap.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
-  if (w > 0) { cv.width = w * dpr; cv.height = h * dpr; const g = cv.getContext('2d'); g.scale(dpr, dpr); gpDrawBg(g, w, h); }
+  if (w > 0) { cv.width = w * dpr; cv.height = h * dpr; gpAnimate(cv, w, h, dpr); }
   $('pageBody').querySelectorAll('[data-gpv]').forEach(b => b.onclick = () => { GP_VIEW = b.dataset.gpv; renderPage(); });
   $('pageBody').querySelectorAll('[data-gp]').forEach(b => b.onclick = () => gpOpenNode(b.dataset.gp));
 }
 function gpDrawBg(g, w, h) {
-  const cx = w / 2, cy = h / 2, R0 = Math.min(w, h);
-  const bg = g.createRadialGradient(cx, cy, 10, cx, cy, R0 * 0.75); bg.addColorStop(0, '#2a2440'); bg.addColorStop(0.6, '#141026'); bg.addColorStop(1, '#07060e'); g.fillStyle = bg; g.fillRect(0, 0, w, h);
-  const rng = mulberry32(77); for (let i = 0; i < 140; i++) { g.fillStyle = `rgba(255,255,255,${0.15 + rng() * 0.6})`; g.fillRect(rng() * w, rng() * h, rng() < 0.9 ? 1 : 2, rng() < 0.9 ? 1 : 2); }
-  g.strokeStyle = 'rgba(255,230,160,.08)'; g.lineWidth = 1; for (const f of [0.2, 0.31, 0.42]) { g.beginPath(); g.ellipse(cx, cy, f * w, f * h, 0, 0, TAU); g.stroke(); }
+  const cx = w / 2, cy = h / 2, R0 = Math.min(w, h), rng = mulberry32(77);
+  const bg = g.createRadialGradient(cx, cy, 10, cx, cy, R0 * 0.8); bg.addColorStop(0, '#1e2a44'); bg.addColorStop(0.55, '#120e24'); bg.addColorStop(1, '#05040a'); g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  // Nebel in den Farben der vier Äste
+  g.globalCompositeOperation = 'lighter';
+  for (const B of GP_BR) { const r = (B.a + (B.id === 'aegir' ? 32 : B.id === 'heim' ? -32 : B.id === 'magni' ? -32 : 32)) * Math.PI / 180;
+    for (let k = 0; k < 3; k++) { const d = R0 * (0.22 + k * 0.1), x = cx + Math.cos(r + (rng() - 0.5) * 0.6) * d, y = cy + Math.sin(r + (rng() - 0.5) * 0.6) * d * (h / w), rr = R0 * (0.16 + rng() * 0.12);
+      const gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, B.col + '30'); gr.addColorStop(1, B.col + '00'); g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); } }
+  // Sterne
+  for (let i = 0; i < 220; i++) { const x = rng() * w, y = rng() * h, s = rng(); g.fillStyle = `rgba(255,255,255,${0.12 + s * 0.55})`; g.fillRect(x, y, s > 0.93 ? 2 : 1, s > 0.93 ? 2 : 1);
+    if (s > 0.985) { g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 0.6; ln(g, x - 4, y + 1, x + 6, y + 1); ln(g, x + 1, y - 4, x + 1, y + 6); } }
+  g.globalCompositeOperation = 'source-over';
+  // Sonnenstrahlen aus der Mitte
+  g.save(); g.translate(cx, cy); for (let i = 0; i < 24; i++) { g.rotate(TAU / 24); const gr = g.createLinearGradient(0, 0, R0 * 0.5, 0); gr.addColorStop(0, 'rgba(160,230,255,.10)'); gr.addColorStop(1, 'rgba(160,230,255,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(0, 0); g.lineTo(R0 * 0.5, -6); g.lineTo(R0 * 0.5, 6); g.closePath(); g.fill(); } g.restore();
+  // Ringe mit Runen
+  g.strokeStyle = 'rgba(255,220,150,.12)'; g.lineWidth = 1; for (const f of [0.2, 0.31, 0.42]) { g.beginPath(); g.ellipse(cx, cy, f * w, f * h, 0, 0, TAU); g.stroke(); }
+  g.strokeStyle = 'rgba(255,220,150,.22)'; g.lineWidth = 2; g.beginPath(); g.ellipse(cx, cy, 0.475 * w, 0.475 * h, 0, 0, TAU); g.stroke(); g.lineWidth = 0.8; g.beginPath(); g.ellipse(cx, cy, 0.46 * w, 0.46 * h, 0, 0, TAU); g.stroke();
+  g.strokeStyle = 'rgba(255,220,150,.3)'; g.lineWidth = 1.1; for (let i = 0; i < 32; i++) { const a = i * TAU / 32; drawRune(g, i, cx + Math.cos(a) * 0.4675 * w, cy + Math.sin(a) * 0.4675 * h, 0.9); }
+}
+function gpAnimate(cv, w, h, dpr) {
+  const bg = document.createElement('canvas'); bg.width = cv.width; bg.height = cv.height; const bgc = bg.getContext('2d'); bgc.scale(dpr, dpr); gpDrawBg(bgc, w, h);
+  const g = cv.getContext('2d'), cx = w / 2, cy = h / 2, R0 = Math.min(w, h);
   const P = k => { const [x, y] = gpPos(k); return [x / 100 * w, y / 100 * h]; };
-  for (const k in GP) for (const q of GP[k].par) {
-    const [x0, y0] = P(q), [x1, y1] = P(k), on = gpL(k) > 0 && (q === 'root' || gpL(q) > 0), avail = q === 'root' || gpL(q) > 0;
-    g.save(); if (on) { g.shadowColor = GP[k].col; g.shadowBlur = 10; }
-    g.strokeStyle = on ? GP[k].col : avail ? 'rgba(255,230,160,.4)' : 'rgba(255,255,255,.12)'; g.lineWidth = on ? 4 : 2; if (!on && !avail) g.setLineDash([4, 5]);
-    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.restore();
-  }
-  // Yggdrasil-Leuchten in der Mitte
-  const gl = g.createRadialGradient(cx, cy, 0, cx, cy, R0 * 0.16); gl.addColorStop(0, 'rgba(150,230,255,.45)'); gl.addColorStop(1, 'rgba(150,230,255,0)'); g.fillStyle = gl; g.fillRect(cx - R0 * 0.2, cy - R0 * 0.2, R0 * 0.4, R0 * 0.4);
+  const edges = []; for (const k in GP) for (const q of GP[k].par) { const [x0, y0] = P(q), [x1, y1] = P(k); edges.push({ x0, y0, x1, y1, col: GP[k].col, on: gpL(k) > 0 && (q === 'root' || gpL(q) > 0), avail: q === 'root' || gpL(q) > 0, seed: Math.random() }); }
+  let last = 0;
+  const step = now => {
+    if (!cv.isConnected || curTab !== 'power' || GP_VIEW !== 'gp') return;
+    if (now - last < 33) { requestAnimationFrame(step); return; } last = now;
+    const t = now / 1000;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.drawImage(bg, 0, 0, w, h);
+    // Kanten
+    for (const E of edges) {
+      g.save(); g.lineCap = 'round';
+      if (E.on) { g.strokeStyle = E.col; g.globalAlpha = 0.35; g.lineWidth = 9; g.beginPath(); g.moveTo(E.x0, E.y0); g.lineTo(E.x1, E.y1); g.stroke(); g.globalAlpha = 1; g.lineWidth = 3.5; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1; g.stroke();
+        g.globalCompositeOperation = 'lighter'; for (let k = 0; k < 2; k++) { const q = (t * 0.6 + E.seed + k * 0.5) % 1, x = E.x0 + (E.x1 - E.x0) * q, y = E.y0 + (E.y1 - E.y0) * q; g.drawImage(glowSpr(E.col), x - 10, y - 10, 20, 20); g.fillStyle = '#fff'; circ(g, x, y, 1.6); } }
+      else { g.strokeStyle = E.avail ? 'rgba(255,225,150,.55)' : 'rgba(255,255,255,.14)'; g.lineWidth = E.avail ? 2 : 1.5; g.setLineDash(E.avail ? [6, 6] : [3, 6]); g.lineDashOffset = E.avail ? -t * 14 : 0; g.beginPath(); g.moveTo(E.x0, E.y0); g.lineTo(E.x1, E.y1); g.stroke(); }
+      g.restore();
+    }
+    // Mitte: pulsierendes Licht und kreisende Runen
+    g.save(); g.globalCompositeOperation = 'lighter';
+    const pr = R0 * (0.15 + Math.sin(t * 1.6) * 0.01), gl = g.createRadialGradient(cx, cy, 0, cx, cy, pr); gl.addColorStop(0, 'rgba(150,230,255,.5)'); gl.addColorStop(1, 'rgba(150,230,255,0)'); g.fillStyle = gl; g.fillRect(cx - pr, cy - pr, pr * 2, pr * 2);
+    g.strokeStyle = 'rgba(170,235,255,.55)'; g.lineWidth = 1.2; for (let i = 0; i < 12; i++) { const a = t * 0.35 + i * TAU / 12; drawRune(g, i, cx + Math.cos(a) * 54, cy + Math.sin(a) * 54, 0.8); }
+    g.strokeStyle = 'rgba(170,235,255,.25)'; g.beginPath(); g.arc(cx, cy, 54, 0, TAU); g.stroke();
+    g.restore();
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 function gpOpenNode(k) {
   const n = GP[k], l = gpL(k), st = gpState(k), cost = gpCost(k), can = gpOpen() && (st === 'own' || st === 'open') && save.gf >= cost;
@@ -315,6 +359,7 @@ function gpOpenNode(k) {
 {
   const _rp = renderPower;
   renderPower = function () {
+    if (!GP_VIEW) GP_VIEW = gpOpen() ? 'gp' : 'ygg';
     if (GP_VIEW === 'gp') return gpRender();
     const r = _rp.apply(this, arguments);
     const pb = $('pageBody'); if (pb) { pb.insertAdjacentHTML('afterbegin', rich(`<div class="gpTabs"><button class="btn" data-gpv="gp">✦ Götterkräfte</button><button class="btn gold" data-gpv="ygg">{tree} Götterbaum</button></div>`));

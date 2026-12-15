@@ -202,6 +202,16 @@ function f3Spr(kind) {
     gr = _clg(x0, y0, x1, y1); if (F3.grad.size < 600) F3.grad.set(key, gr); return gr;
   };
 }
+{
+  const _crg = ctx.createRadialGradient.bind(ctx);
+  ctx.createRadialGradient = function (x0, y0, r0, x1, y1, r1) {
+    if (!F3.type) return _crg(x0, y0, r0, x1, y1, r1);
+    const key = F3.type + '|r' + (F3.seq++) + '|' + Math.round(x1) + ',' + Math.round(y1) + ',' + Math.round(r1);
+    let gr = F3.grad.get(key);
+    if (gr) { gr.addColorStop = F3_NOOP; return gr; }
+    gr = _crg(x0, y0, r0, x1, y1, r1); if (F3.grad.size < 600) F3.grad.set(key, gr); return gr;
+  };
+}
 function F3_NOOP() {}
 for (const t in F3_REG) {
   const orig = XDRAW[t]; if (!orig) continue;
@@ -216,7 +226,7 @@ for (const t in F3_REG) {
     const pop = e.spawnT > 0 ? 0.6 + 0.4 * (1 - Math.min(1, e.spawnT / 0.6)) : 1;
     const br = fly ? 0 : Math.sin(time * 3.2 + s) * 0.035, hit = e.flash > 0 ? 0.12 : 0;
     if (fly) ctx.translate(0, Math.sin(time * 2.6 + s) * 2.2);
-    ctx.translate(0, 12); ctx.scale(pop * (1 + br + hit), pop * (1 - br - hit * 0.7)); ctx.translate(0, -12);
+    ctx.translate(0, 12); ctx.scale(1.12 * pop * (1 + br + hit), 1.12 * pop * (1 - br - hit * 0.7)); ctx.translate(0, -12);
     F3.type = t; F3.seq = 0;
     try { orig(e, fl); } finally { F3.type = null; ctx.restore(); }
     // Teilchen ausstoßen
