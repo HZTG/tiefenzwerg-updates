@@ -1,14 +1,13 @@
 {
-  "versionCode": 112,
-  "versionName": "8.5",
+  "versionCode": 113,
+  "versionName": "8.6",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
   "size": 4861036,
-  "date": "2026-12-15",
+  "date": "2026-12-16",
   "notes": [
     "WICHTIG, nur wenn du noch Version 7.5.4 oder älter hast: Die App hat einen neuen Schlüssel. Sichere zuerst deinen Spielstand (Zahnrad → Spielstand → Code kopieren), lösche dann die alte App, installiere die neue und füge den Code wieder ein.",
-    "Neue Seltenheit „Divine“ mit leuchtendem Goldrand für den Klingenkranz der Walküren",
-    "Kleine Verbesserungen an den Menüs",
-    "Set-Übersicht: jedes vollständige Set lässt sich jetzt direkt anlegen"
+    "Absturzsicherung im Endlosmodus: Dein Lauf wird laufend gesichert. Nach einem Absturz kannst du direkt weiterspielen oder die Beute einsammeln",
+    "Geschenke: bis zu 9999 Truhen auf einmal, jetzt auch Legendäre und Mythische Truhen, alles im Mix in einem Paket"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",

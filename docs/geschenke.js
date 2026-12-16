@@ -12,7 +12,7 @@ const GIFT_CUR = {
   parts: { name: 'Waffenteile', ic: '{parts}', max: 1e7 }, runes: { name: 'Runensteine', ic: '{rune}', max: 1e6 },
   slotCoins: { name: 'Glücksmünzen', ic: '{lcoin}', max: 1e4 },
 };
-function giftChestIds() { return [0, 1, 2, 3].concat(CHAPTERS.map((_, i) => 11 + i)); }
+function giftChestIds() { return [0, 1, 2, 3, 6, 7].concat(CHAPTERS.map((_, i) => 11 + i)); }
 
 /* Ein Eintrag gültig? (gilt für Senden und Empfangen) – gibt einen bereinigten Eintrag oder null zurück */
 function giftClean(it) {
@@ -20,12 +20,12 @@ function giftClean(it) {
   const n = v => Math.max(1, Math.floor(+v || 1));
   try {
     if (it.k === 'cur' && GIFT_CUR[it.id]) return { k: 'cur', id: it.id, n: Math.min(GIFT_CUR[it.id].max, n(it.n)) };
-    if (it.k === 'chest' && validChest(+it.id)) return { k: 'chest', id: +it.id, n: Math.min(50, n(it.n)) };
-    if (it.k === 'weapon' && WTYPES[it.type] && RARITY[+it.rar]) { const o = { k: 'weapon', type: it.type, rar: +it.rar | 0, n: Math.min(20, n(it.n)) }; if (it.elem && ELEM[it.elem]) o.elem = it.elem; return o; }
+    if (it.k === 'chest' && validChest(+it.id)) return { k: 'chest', id: +it.id, n: Math.min(9999, n(it.n)) };
+    if (it.k === 'weapon' && WTYPES[it.type] && RARITY[+it.rar]) { const o = { k: 'weapon', type: it.type, rar: +it.rar | 0, n: Math.min(500, n(it.n)) }; if (it.elem && ELEM[it.elem]) o.elem = it.elem; return o; }
     if (it.k === 'outfit' && OUTFIT[it.id]) return { k: 'outfit', id: it.id };
     if (it.k === 'cosm' && typeof COSM !== 'undefined' && COSM[it.id]) return { k: 'cosm', id: it.id };
     if (it.k === 'pet' && typeof PETS !== 'undefined' && PETS[it.id]) return { k: 'pet', id: it.id };
-    if (it.k === 'shard' && typeof BW !== 'undefined' && BW[it.id]) return { k: 'shard', id: it.id, n: Math.min(99, n(it.n)) };
+    if (it.k === 'shard' && typeof BW !== 'undefined' && BW[it.id]) return { k: 'shard', id: it.id, n: Math.min(9999, n(it.n)) };
   } catch (e) { /* ignore */ }
   return null;
 }
