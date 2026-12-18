@@ -1,13 +1,13 @@
 {
-  "versionCode": 113,
-  "versionName": "8.6",
+  "versionCode": 114,
+  "versionName": "8.7",
   "apk": "https://raw.githubusercontent.com/HZTG/tiefenzwerg-updates/main/Tiefenzwerg.apk",
   "size": 4863462,
-  "date": "2026-12-16",
+  "date": "2026-12-18",
   "notes": [
     "WICHTIG, nur wenn du noch Version 7.5.4 oder älter hast: Die App hat einen neuen Schlüssel. Sichere zuerst deinen Spielstand (Zahnrad → Spielstand → Code kopieren), lösche dann die alte App, installiere die neue und füge den Code wieder ein.",
-    "Absturzsicherung im Endlosmodus: Dein Lauf wird laufend gesichert. Nach einem Absturz kannst du direkt weiterspielen oder die Beute einsammeln",
-    "Geschenke: bis zu 9999 Truhen auf einmal, jetzt auch Legendäre und Mythische Truhen, alles im Mix in einem Paket"
+    "Bosstruhen sind nicht immer das, was sie scheinen … (ein neues, sehr seltenes Geheimnis)",
+    "Absturzsicherung im Endlosmodus und Geschenke mit bis zu 9999 Truhen, auch Legendär und Mythisch"
   ],
   "leaderboard": {
     "url": "https://ngckdsquvvgsmhkbjbnc.supabase.co",
