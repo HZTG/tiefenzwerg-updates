@@ -19,8 +19,8 @@ function mimAllowed() {
 /* ---------- Paletten ---------- */
 const MIM_PAL = {
   holz:  { body: '#9a6234', body2: '#5a3418', band: '#4a4a4a', lock: '#c9a24a', leg: '#3a2414' },
-  eisen: { body: '#6f7c8a', body2: '#323a46', band: '#c9d3dc', lock: '#8a96a4', leg: '#22282e' },
-  gold:  { body: '#f0c24a', body2: '#9a6a12', band: '#8a2a3a', lock: '#ff4a6a', leg: '#4a2a10' },
+  eisen: { body: '#6f7c8a', body2: '#323a46', band: '#c9d3dc', lock: '#8a96a4', leg: '#22282e', metal: true },
+  gold:  { body: '#f0c24a', body2: '#9a6a12', band: '#8a2a3a', lock: '#ff4a6a', leg: '#4a2a10', metal: true },
 };
 function mimPalOfChest(tier) { const c = CHEST_STYLE[tier] || CHEST_STYLE[0]; return { body: c.body, body2: c.body2, band: c.band, lock: c.lock, leg: '#2a1a10' }; }
 
@@ -29,81 +29,120 @@ function mimPalOfChest(tier) { const c = CHEST_STYLE[tier] || CHEST_STYLE[0]; re
    o: { open 0..1, look (Winkel zum Ziel), tongue {len, a}, eye 0..1, legs (Phase) | null, fl, crown, cracks, eyes2 } */
 function mimTeeth(g, x0, x1, y, n, len, dir, col) {
   const w = (x1 - x0) / n;
-  g.beginPath();
-  for (let i = 0; i < n; i++) { const x = x0 + i * w, l = len * (0.75 + ((i * 7) % 5) * 0.08) * (i === 1 || i === n - 2 ? 1.35 : 1); g.moveTo(x, y); g.lineTo(x + w / 2, y + l * dir); g.lineTo(x + w, y); }
-  g.closePath(); g.lineWidth = 0.9; fs(g, col || '#fff6e0', OL);
+  for (let i = 0; i < n; i++) {
+    const x = x0 + i * w, l = len * (0.75 + ((i * 7) % 5) * 0.08) * (i === 1 || i === n - 2 ? 1.35 : 1);
+    g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + w * 0.15, y + l * 0.6 * dir, x + w / 2, y + l * dir); g.quadraticCurveTo(x + w * 0.85, y + l * 0.6 * dir, x + w, y); g.closePath();
+    const tg = g.createLinearGradient(x, 0, x + w, 0); tg.addColorStop(0, col ? col : '#d8c8a4'); tg.addColorStop(0.35, '#fffaf0'); tg.addColorStop(1, '#bfae88');
+    g.lineWidth = 0.8; fs(g, tg, OL);
+  }
 }
 function mimEye(g, x, y, r, look, open, col, fl) {
   if (open < 0.08) { g.strokeStyle = OL; g.lineWidth = 1.2; ln(g, x - r, y, x + r, y); return; }
-  g.save(); g.beginPath(); g.ellipse(x, y, r, r * open, 0, 0, TAU); g.lineWidth = 1.1; fs(g, fl ? '#fff' : '#fff8d0', OL); g.clip();
+  g.save(); g.beginPath(); g.ellipse(x, y, r, r * open, 0, 0, TAU);
+  const sg = g.createRadialGradient(x, y, r * 0.2, x, y, r); sg.addColorStop(0, '#fffbe6'); sg.addColorStop(1, '#f0c8b0');
+  g.lineWidth = 1.1; fs(g, fl ? '#fff' : sg, OL); g.clip();
+  g.strokeStyle = 'rgba(200,30,40,.55)'; g.lineWidth = Math.max(0.4, r * 0.08);
+  for (let i = 0; i < 5; i++) { const a = i * 1.3 + 0.4; g.beginPath(); g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); g.quadraticCurveTo(x + Math.cos(a + 0.3) * r * 0.75, y + Math.sin(a + 0.3) * r * 0.75, x + Math.cos(a) * r * 0.55, y + Math.sin(a) * r * 0.55); g.stroke(); }
   const px = x + Math.cos(look) * r * 0.35, py = y + Math.sin(look) * r * 0.25;
-  g.fillStyle = col || '#ff3a4a'; g.beginPath(); g.arc(px, py, r * 0.62, 0, TAU); g.fill();
-  g.fillStyle = '#120408'; g.beginPath(); g.ellipse(px, py, r * 0.16, r * 0.52, 0, 0, TAU); g.fill();
-  g.fillStyle = 'rgba(255,255,255,.85)'; circ(g, px - r * 0.25, py - r * 0.28, r * 0.17);
+  const ig = g.createRadialGradient(px, py, r * 0.1, px, py, r * 0.62); ig.addColorStop(0, '#ffe25a'); ig.addColorStop(0.55, col || '#ff3a4a'); ig.addColorStop(1, '#6a0a14');
+  g.fillStyle = ig; g.beginPath(); g.arc(px, py, r * 0.62, 0, TAU); g.fill();
+  g.fillStyle = '#120408'; g.beginPath(); g.ellipse(px, py, r * 0.15, r * 0.52, 0, 0, TAU); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.9)'; circ(g, px - r * 0.25, py - r * 0.28, r * 0.17); circ(g, px + r * 0.22, py + r * 0.2, r * 0.07);
   g.restore();
 }
 function mimLegs(g, w, h, ph, col, n) {
-  g.strokeStyle = col; g.lineCap = 'round';
+  g.lineCap = 'round';
   for (let s = -1; s <= 1; s += 2) for (let i = 0; i < n; i++) {
     const bx = s * (w * 0.18 + i * w * 0.14), up = Math.max(0, Math.sin(ph * 2 + i * 2.1 + (s > 0 ? Math.PI : 0))) * h * 0.25;
     const kx = bx + s * w * 0.2, ky = h + 2 - up, fx = bx + s * w * 0.28, fy = h + h * 0.45 - up * 0.4;
     g.lineWidth = Math.max(2, w * 0.07); g.strokeStyle = OL; g.beginPath(); g.moveTo(bx, h - 2); g.lineTo(kx, ky); g.lineTo(fx, fy); g.stroke();
     g.lineWidth = Math.max(1.2, w * 0.045); g.strokeStyle = col; g.stroke();
+    g.fillStyle = OL; circ(g, kx, ky, Math.max(1, w * 0.03)); g.fillStyle = '#e8dcc0'; circ(g, fx, fy, Math.max(0.8, w * 0.02));
   }
 }
+/* Zunge als lebendige Kurve: Welle läuft zur Spitze, verjüngt sich, Mittelfurche und Papillen */
+function mimTongue(g, sx, sy, a, L, tw, t, fl, amp) {
+  const N = Math.max(6, Math.min(18, Math.round(L / 6))), P = [], nx = -Math.sin(a), ny = Math.cos(a);
+  amp = amp == null ? Math.min(12, L * 0.12) : amp;
+  for (let i = 0; i <= N; i++) { const k = i / N, off = Math.sin(k * 5 - t * 11) * amp * k + Math.sin(t * 3) * amp * 0.4 * k * k; P.push([sx + Math.cos(a) * L * k + nx * off, sy + Math.sin(a) * L * k + ny * off]); }
+  const path = () => { g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (let i = 1; i < P.length - 1; i++) { const m = [(P[i][0] + P[i + 1][0]) / 2, (P[i][1] + P[i + 1][1]) / 2]; g.quadraticCurveTo(P[i][0], P[i][1], m[0], m[1]); } g.lineTo(P[N][0], P[N][1]); };
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  for (let i = 0; i < N; i++) { const k = i / N, w = tw * (1 - k * 0.35); g.strokeStyle = OL; g.lineWidth = w + 2.2; ln(g, P[i][0], P[i][1], P[i + 1][0], P[i + 1][1]); }
+  for (let i = 0; i < N; i++) { const k = i / N, w = tw * (1 - k * 0.35); g.strokeStyle = fl ? '#fff' : MIM_PINK; g.lineWidth = w; ln(g, P[i][0], P[i][1], P[i + 1][0], P[i + 1][1]); }
+  if (fl) return;
+  for (let i = 0; i < N; i++) { const k = i / N, w = tw * (1 - k * 0.35); g.strokeStyle = 'rgba(255,170,195,.55)'; g.lineWidth = w * 0.4; ln(g, P[i][0] - nx * w * 0.18, P[i][1] - ny * w * 0.18, P[i + 1][0] - nx * w * 0.18, P[i + 1][1] - ny * w * 0.18); }
+  g.strokeStyle = 'rgba(120,10,40,.55)'; g.lineWidth = Math.max(0.6, tw * 0.12); path(); g.stroke();
+  g.fillStyle = 'rgba(255,210,225,.7)'; for (let i = 1; i < N; i += 2) { const s = (i % 4 ? 1 : -1) * tw * 0.22; circ(g, P[i][0] + nx * s, P[i][1] + ny * s, Math.max(0.5, tw * 0.08)); }
+  g.fillStyle = '#ff8aac'; g.beginPath(); g.arc(P[N][0], P[N][1], tw * 0.42, 0, TAU); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.6)'; circ(g, P[N][0] - tw * 0.12, P[N][1] - tw * 0.15, tw * 0.12);
+}
+function mimWood(g, hw, y0, h, pal, metal) { // Bretter / Metallplatten mit Maserung
+  const n = Math.max(3, Math.round(hw / 6));
+  for (let i = 0; i < n; i++) {
+    const x = -hw + i * hw * 2 / n, w = hw * 2 / n, sh = ((i * 37) % 7) / 7;
+    g.fillStyle = `rgba(${sh > 0.5 ? '255,255,255' : '0,0,0'},${0.05 + Math.abs(sh - 0.5) * 0.12})`; g.fillRect(x, y0, w, h);
+    g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 0.8; ln(g, x, y0, x, y0 + h);
+    if (!metal) { g.strokeStyle = 'rgba(40,20,5,.22)'; g.lineWidth = 0.6; for (let k = 0; k < 2; k++) { const gx = x + w * (0.3 + k * 0.4); g.beginPath(); g.moveTo(gx, y0); g.bezierCurveTo(gx + w * 0.2, y0 + h * 0.3, gx - w * 0.2, y0 + h * 0.6, gx + w * 0.1, y0 + h); g.stroke(); } }
+  }
+  if (metal) { const sg = g.createLinearGradient(-hw, y0, hw, y0 + h); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(0.45, 'rgba(255,255,255,.22)'); sg.addColorStop(0.55, 'rgba(255,255,255,0)'); g.fillStyle = sg; g.fillRect(-hw, y0, hw * 2, h); }
+}
 function drawMimicBox(g, w, h, pal, t, o) {
-  const k = clamp(o.open || 0, 0, 1), fl = o.fl, hw = w / 2, lh = h * 1.1 * k + h * 0.42 * (1 - k);
+  const k = clamp(o.open || 0, 0, 1), fl = o.fl, hw = w / 2, lh = h * 1.1 * k + h * 0.42 * (1 - k), metal = !!pal.metal;
   g.lineJoin = 'round'; g.lineCap = 'round';
   if (o.legs != null) mimLegs(g, w, h, o.legs, pal.leg, w > 50 ? 3 : 2);
-  // Maul-Innenraum und Deckel (Innenseite sichtbar, wenn offen)
   if (k > 0.02) {
+    // Deckel-Innenseite = Gaumen
     g.beginPath(); g.moveTo(-hw, 0); g.lineTo(-hw - 1.5, -lh); g.lineTo(hw + 1.5, -lh); g.lineTo(hw, 0); g.closePath();
-    const mg = g.createLinearGradient(0, -lh, 0, 0); mg.addColorStop(0, '#5a0c1c'); mg.addColorStop(1, '#1a0208');
+    const mg = g.createLinearGradient(0, -lh, 0, 0); mg.addColorStop(0, '#7a1a2c'); mg.addColorStop(0.5, '#3a0612'); mg.addColorStop(1, '#120106');
     g.lineWidth = 1.4; fs(g, fl ? '#fff' : mg, OL);
-    // Gaumen-Rillen
-    g.strokeStyle = 'rgba(255,120,150,.25)'; g.lineWidth = 1; for (let i = 1; i < 4; i++) { const y = -lh * i / 4; g.beginPath(); g.moveTo(-hw * 0.7, y); g.quadraticCurveTo(0, y + 3, hw * 0.7, y); g.stroke(); }
-    // Deckelrand oben (Beschlag)
-    g.fillStyle = fl ? '#fff' : pal.band; rr(g, -hw - 2, -lh - 3.5, w + 4, 4.5, 1.5); g.fill(); g.strokeStyle = OL; g.lineWidth = 1; g.stroke();
-    // Zähne
-    mimTeeth(g, -hw + 1, hw - 1, -lh + 1, Math.max(5, Math.round(w / 6)), Math.min(h * 0.55, lh * 0.38), 1);
-    mimTeeth(g, -hw + 1, hw - 1, 0, Math.max(5, Math.round(w / 6)), Math.min(h * 0.45, lh * 0.3), -1);
-    // Augen im Schlund
-    if (o.eyes2) { g.save(); g.globalCompositeOperation = 'lighter'; for (const s of [-1, 1]) g.drawImage(glowSpr('#ff3a4a'), s * w * 0.2 - 7, -lh * 0.55 - 7, 14, 14); g.restore(); g.fillStyle = '#ffe0a0'; for (const s of [-1, 1]) circ(g, s * w * 0.2, -lh * 0.55, 1.6); }
-    // Zunge
-    const T = o.tongue;
-    if (T && T.len > 2) {
-      const a = T.a, L = T.len, sx = 0, sy = -lh * 0.25, ex = Math.cos(a) * L, ey = sy + Math.sin(a) * L, nx = -Math.sin(a), ny = Math.cos(a), wob = Math.sin(t * 14) * Math.min(10, L * 0.08);
-      const mx = (sx + ex) / 2 + nx * wob, my = (sy + ey) / 2 + ny * wob, tw = Math.max(3, w * 0.12);
-      g.strokeStyle = OL; g.lineWidth = tw + 2.4; g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(mx, my, ex, ey); g.stroke();
-      g.strokeStyle = fl ? '#fff' : MIM_PINK; g.lineWidth = tw; g.stroke();
-      g.strokeStyle = 'rgba(120,10,40,.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(mx, my, ex, ey); g.stroke();
-      g.fillStyle = fl ? '#fff' : '#ff7aa0'; g.beginPath(); g.arc(ex, ey, tw * 0.75, 0, TAU); g.fill(); g.strokeStyle = OL; g.lineWidth = 1; g.stroke();
-    } else if (k > 0.3) {
-      const tw = w * 0.32; g.beginPath(); g.ellipse(0, -lh * 0.12, tw, lh * 0.14 + 2, 0, Math.PI, TAU); g.lineWidth = 1; fs(g, fl ? '#fff' : MIM_PINK, OL);
-      g.strokeStyle = 'rgba(120,10,40,.5)'; ln(g, 0, -lh * 0.12 - lh * 0.12, 0, -lh * 0.12);
+    if (!fl) {
+      g.strokeStyle = 'rgba(255,130,160,.3)'; g.lineWidth = 1; for (let i = 1; i < 4; i++) { const y = -lh * i / 4.4; g.beginPath(); g.moveTo(-hw * 0.7, y); g.quadraticCurveTo(0, y + 3, hw * 0.7, y); g.stroke(); }
+      g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,150,180,.18)'; ell(g, -hw * 0.3, -lh * 0.6, hw * 0.25, lh * 0.12); g.restore();
+      // Zahnfleisch oben und unten
+      g.fillStyle = '#c84a6a'; g.beginPath(); g.moveTo(-hw, -lh + 1); for (let i = 0; i <= 8; i++) g.quadraticCurveTo(-hw + (i - 0.5) * w / 8, -lh + 5, -hw + i * w / 8, -lh + 2.5); g.lineTo(hw, -lh + 1); g.closePath(); g.fill();
     }
+    g.fillStyle = fl ? '#fff' : pal.band; rr(g, -hw - 2, -lh - 3.5, w + 4, 4.5, 1.5); g.fill(); g.strokeStyle = OL; g.lineWidth = 1; g.stroke();
+    if (!fl) { g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(-hw - 1, -lh - 3, w + 2, 1); g.fillStyle = OL; for (let i = 0; i < 5; i++) circ(g, -hw + i * w / 4, -lh - 1.2, 0.7); }
+    const tn = Math.max(5, Math.round(w / 6));
+    mimTeeth(g, -hw + 1, hw - 1, -lh + 2, tn, Math.min(h * 0.55, lh * 0.38), 1);
+    mimTeeth(g, -hw + 1, hw - 1, 0, tn, Math.min(h * 0.45, lh * 0.3), -1);
+    // Speichelfäden
+    if (!fl && k > 0.45) { g.strokeStyle = 'rgba(255,225,235,.55)'; g.lineWidth = 0.8; for (const fx of [-0.45, 0.2, 0.55]) { const x = hw * fx, sag = Math.sin(t * 2 + fx * 9) * 2 + lh * 0.25; g.beginPath(); g.moveTo(x, -lh * 0.62); g.quadraticCurveTo(x + 1.5, -lh * 0.62 + sag + lh * 0.3, x - 0.5, -lh * 0.1); g.stroke(); } }
+    if (o.eyes2) { g.save(); g.globalCompositeOperation = 'lighter'; for (const s of [-1, 1]) g.drawImage(glowSpr('#ff3a4a'), s * w * 0.2 - 7, -lh * 0.55 - 7, 14, 14); g.restore(); g.fillStyle = '#ffe0a0'; for (const s of [-1, 1]) circ(g, s * w * 0.2, -lh * 0.55, 1.6); }
   } else {
-    // geschlossener Deckel (gewölbt)
     g.beginPath(); g.moveTo(-hw, 0); g.lineTo(-hw, -lh * 0.45); g.quadraticCurveTo(0, -lh * 1.25, hw, -lh * 0.45); g.lineTo(hw, 0); g.closePath();
     const lg = g.createLinearGradient(0, -lh, 0, 0); lg.addColorStop(0, pal.body); lg.addColorStop(1, pal.body2);
     g.lineWidth = 1.4; fs(g, fl ? '#fff' : lg, OL);
+    if (!fl) { g.save(); g.clip(); mimWood(g, hw, -lh, lh, pal, metal); g.restore(); }
     g.fillStyle = fl ? '#fff' : pal.band; g.fillRect(-hw * 0.62, -lh * 0.95, w * 0.12, lh * 0.95); g.fillRect(hw * 0.5, -lh * 0.95, w * 0.12, lh * 0.95);
   }
   // Korpus
   const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, pal.body); gr.addColorStop(1, pal.body2);
   rr(g, -hw, 0, w, h, 3); g.lineWidth = 1.5; fs(g, fl ? '#fff' : gr, OL);
-  g.save(); rr(g, -hw, 0, w, h, 3); g.clip();
-  g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(-hw, 0, w, 2);
-  g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 0.9; ln(g, -hw, h * 0.45, hw, h * 0.45);
-  if (o.cracks) { g.strokeStyle = 'rgba(40,0,10,.75)'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(-hw * 0.7, 0); g.lineTo(-hw * 0.5, h * 0.4); g.lineTo(-hw * 0.62, h * 0.8); g.moveTo(hw * 0.4, 0); g.lineTo(hw * 0.55, h * 0.5); g.lineTo(hw * 0.3, h); g.stroke(); g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = 'rgba(255,60,80,.5)'; g.lineWidth = 0.7; g.stroke(); g.restore(); }
-  g.restore();
-  // Beschläge
-  g.fillStyle = fl ? '#fff' : pal.band; g.strokeStyle = OL; g.lineWidth = 1;
-  for (const s of [-1, 1]) { rr(g, s * hw * 0.62 - w * 0.06, 0, w * 0.12, h, 1); g.fill(); g.stroke(); }
+  if (!fl) {
+    g.save(); rr(g, -hw, 0, w, h, 3); g.clip();
+    mimWood(g, hw, 0, h, pal, metal);
+    g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(-hw, 0, w, 1.8);
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(-hw, h - 2.5, w, 2.5);
+    g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 0.9; ln(g, -hw, h * 0.45, hw, h * 0.45);
+    if (o.cracks) { g.strokeStyle = 'rgba(40,0,10,.75)'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(-hw * 0.7, 0); g.lineTo(-hw * 0.5, h * 0.4); g.lineTo(-hw * 0.62, h * 0.8); g.moveTo(hw * 0.4, 0); g.lineTo(hw * 0.55, h * 0.5); g.lineTo(hw * 0.3, h); g.stroke(); g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = 'rgba(255,60,80,.55)'; g.lineWidth = 0.7; g.stroke(); g.restore(); }
+    g.restore();
+  }
+  // Beschläge mit Nieten
+  g.strokeStyle = OL; g.lineWidth = 1;
+  for (const s of [-1, 1]) {
+    const bx = s * hw * 0.62 - w * 0.06; g.fillStyle = fl ? '#fff' : pal.band; rr(g, bx, 0, w * 0.12, h, 1); g.fill(); g.stroke();
+    if (!fl) { g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(bx + 0.6, 0.5, Math.max(0.6, w * 0.025), h - 1); g.fillStyle = OL; circ(g, bx + w * 0.06, h * 0.18, Math.max(0.6, w * 0.016)); circ(g, bx + w * 0.06, h * 0.8, Math.max(0.6, w * 0.016)); }
+  }
   // Schloss = Auge
   const er = o.eyeR || Math.max(3.2, w * 0.11), ey = h * 0.42;
-  g.beginPath(); g.arc(0, ey, er + 2.6, 0, TAU); g.lineWidth = 1.2; fs(g, fl ? '#fff' : pal.lock, OL);
+  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= 0.5 + Math.sin(t * 5) * 0.15; g.drawImage(glowSpr('#ff3a4a'), -er * 2.4, ey - er * 2.4, er * 4.8, er * 4.8); g.restore();
+  g.beginPath(); g.arc(0, ey, er + 2.6, 0, TAU); const lk = g.createRadialGradient(-er * 0.5, ey - er * 0.6, 0, 0, ey, er + 2.6); lk.addColorStop(0, '#fff2b0'); lk.addColorStop(0.5, pal.lock); lk.addColorStop(1, shade(pal.lock, -40)); g.lineWidth = 1.2; fs(g, fl ? '#fff' : lk, OL);
   mimEye(g, 0, ey, er, o.look || 0, o.eye == null ? 1 : o.eye, '#ff3a4a', fl);
+  // Zunge: Angriff (o.tongue) oder lässig heraushängend und schwingend
+  let T = o.tongue;
+  if (!T && k > 0.35 && !o.noIdle) T = { a: Math.PI / 2 + Math.sin(t * 2.3) * 0.45, len: h * (0.55 + 0.25 * Math.sin(t * 1.7)) * k, amp: h * 0.12 };
+  if (T && T.len > 2) mimTongue(g, 0, -lh * 0.12, T.a, T.len, Math.max(3, w * 0.13), t, fl, T.amp);
   // Krone
   if (o.crown) {
     const cy = k > 0.02 ? -lh - 3.5 : -lh * 0.85, cw = w * 0.5;
@@ -111,6 +150,7 @@ function drawMimicBox(g, w, h, pal, t, o) {
     g.beginPath(); g.moveTo(-cw / 2, 0); g.lineTo(-cw / 2, -cw * 0.42); g.lineTo(-cw / 4, -cw * 0.2); g.lineTo(0, -cw * 0.55); g.lineTo(cw / 4, -cw * 0.2); g.lineTo(cw / 2, -cw * 0.42); g.lineTo(cw / 2, 0); g.closePath();
     const cg = g.createLinearGradient(0, -cw * 0.55, 0, 0); cg.addColorStop(0, '#fff2a0'); cg.addColorStop(1, '#d08a10'); g.lineWidth = 1.2; fs(g, fl ? '#fff' : cg, OL);
     g.fillStyle = '#ff3a5a'; circ(g, 0, -cw * 0.18, cw * 0.07); g.fillStyle = '#5ad0ff'; circ(g, -cw * 0.3, -cw * 0.12, cw * 0.05); circ(g, cw * 0.3, -cw * 0.12, cw * 0.05);
+    g.fillStyle = 'rgba(255,255,255,.7)'; for (const [x, y] of [[-cw / 2, -cw * 0.42], [0, -cw * 0.55], [cw / 2, -cw * 0.42]]) circ(g, x, y, cw * 0.04);
     g.restore();
   }
 }
@@ -362,7 +402,6 @@ function enterMimic(k) {
   if (typeof ritZone !== 'undefined') ritZone = null; if (typeof alnZone !== 'undefined') alnZone = null; if (typeof sdwZone !== 'undefined') sdwZone = null;
   const g = floorCanvas.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); mimFloor(g);
   for (const [x, y] of mimPts()) glowProps.push({ x, y: y - 10, r: 50, col: MIM_RGB, sp: 2 });
-  glowProps.push({ x: MIM_CX, y: MIM_CY, r: 90, col: MIM_PINK_RGB, sp: 1.1 });
   run.secret = { mimic: true, snap, wave: 0, t: 1.8, done: false, ret: null, lootT: 0, bursts: [] };
   roomCleared = true; roomTime = 0;
   p.x = W / 2; p.y = R.y + R.h - 80; p.inv = 1.6;
@@ -390,11 +429,11 @@ function mimFloor(g) {
   const fg = g.createRadialGradient(MIM_CX, MIM_CY, 30, MIM_CX, MIM_CY, R.h * 0.75); fg.addColorStop(0, '#8a2a3e'); fg.addColorStop(1, '#3a0a16'); g.fillStyle = fg; g.fillRect(R.x, R.y, R.w, R.h);
   // Gaumenfalten
   g.strokeStyle = 'rgba(30,0,8,.35)'; g.lineWidth = 3; for (let y = R.y + 60; y < R.y + R.h - 40; y += 46) { g.beginPath(); g.moveTo(R.x, y); for (let x = R.x; x <= R.x + R.w; x += 30) g.quadraticCurveTo(x + 15, y + Math.sin(x * 0.03 + y) * 8 + 6, x + 30, y); g.stroke(); }
-  // Zunge als Weg von unten zur Mitte
-  g.beginPath(); g.moveTo(MIM_CX - 70, R.y + R.h); g.quadraticCurveTo(MIM_CX - 95, MIM_CY + 60, MIM_CX - 55, MIM_CY - 10); g.quadraticCurveTo(MIM_CX, MIM_CY - 50, MIM_CX + 55, MIM_CY - 10); g.quadraticCurveTo(MIM_CX + 95, MIM_CY + 60, MIM_CX + 70, R.y + R.h); g.closePath();
-  const tg = g.createLinearGradient(MIM_CX - 80, 0, MIM_CX + 80, 0); tg.addColorStop(0, '#b8405e'); tg.addColorStop(0.5, '#e8708e'); tg.addColorStop(1, '#b8405e'); g.lineWidth = 2; fs(g, tg, 'rgba(40,0,10,.7)');
-  g.strokeStyle = 'rgba(120,20,50,.55)'; g.lineWidth = 2; g.beginPath(); g.moveTo(MIM_CX, MIM_CY - 20); g.quadraticCurveTo(MIM_CX - 6, MIM_CY + 120, MIM_CX, R.y + R.h); g.stroke();
-  g.fillStyle = 'rgba(255,190,210,.35)'; for (let i = 0; i < 60; i++) { const x = MIM_CX + (rng() - 0.5) * 120, y = MIM_CY + rng() * (R.h * 0.55); if (Math.abs(x - MIM_CX) < 60 + (y - MIM_CY) * 0.05) circ(g, x, y, 1 + rng()); }
+  // Fleisch-Flecken, Adern und nasse Glanzstellen
+  for (let i = 0; i < 40; i++) { const x = R.x + rng() * R.w, y = R.y + 30 + rng() * (R.h - 60), r = 10 + rng() * 26; const bg = g.createRadialGradient(x, y, 0, x, y, r); bg.addColorStop(0, `rgba(${rng() < 0.5 ? '160,40,70' : '60,6,20'},.35)`); bg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = bg; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  const vein = (x, y, a, len, w, d) => { g.strokeStyle = `rgba(90,10,40,${0.5 - d * 0.12})`; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); let cx = x, cy = y; for (let j = 0; j < 5; j++) { a += (rng() - 0.5) * 0.8; cx += Math.cos(a) * len / 5; cy += Math.sin(a) * len / 5; g.lineTo(cx, cy); if (d < 2 && rng() < 0.35) vein(cx, cy, a + (rng() < 0.5 ? 0.9 : -0.9), len * 0.5, w * 0.6, d + 1); } g.stroke(); g.strokeStyle = `rgba(200,60,110,${0.25 - d * 0.06})`; g.lineWidth = w * 0.35; g.stroke(); };
+  for (let i = 0; i < 12; i++) vein(R.x + rng() * R.w, R.y + 40 + rng() * (R.h - 80), rng() * TAU, 60 + rng() * 60, 2.2, 0);
+  g.fillStyle = 'rgba(255,200,215,.16)'; for (let i = 0; i < 26; i++) { const x = R.x + rng() * R.w, y = R.y + 40 + rng() * (R.h - 80); ell(g, x, y, 4 + rng() * 9, 1.5 + rng() * 2.5); }
   // Schatzhaufen
   const pile = (x, y, s) => {
     g.fillStyle = 'rgba(0,0,0,.3)'; ell(g, x, y + 4 * s, 30 * s, 9 * s);
@@ -411,6 +450,39 @@ function mimFloor(g) {
   g.restore();
   for (let x = R.x + 14; x < R.x + R.w; x += 34) { const big = ((x / 34) | 0) % 3 === 0; tooth(x + rng() * 6, R.y + 10, big ? 30 : 22, big ? 46 : 30, 1); tooth(x + 17 + rng() * 6, R.y + R.h - 10, big ? 28 : 20, big ? 40 : 26, -1); }
   g.restore();
+}
+
+/* Lebendige Riesenzunge im Schatzschlund (jedes Bild neu gezeichnet) */
+function mimDrawArenaTongue() {
+  const g = ctx, t = time, cx = MIM_CX, top = MIM_CY - 34 + Math.sin(t * 1.3) * 6, bot = R.y + R.h - 14, N = 14, L = [], Rr = [];
+  for (let i = 0; i <= N; i++) {
+    const k = i / N, y = bot + (top - bot) * k, sw = Math.sin(k * 3.2 - t * 1.8) * 14 * k + Math.sin(t * 0.9) * 8 * k * k;
+    const wdt = (72 - 22 * k * k) * (1 + Math.sin(t * 2.4 - k * 4) * 0.05);
+    L.push([cx + sw - wdt, y]); Rr.push([cx + sw + wdt, y]);
+  }
+  // runde Spitze: Halbellipse über dem letzten Querschnitt
+  const tx = (L[N][0] + Rr[N][0]) / 2, tr = (Rr[N][0] - L[N][0]) / 2, ty = L[N][1], tip = [];
+  for (let i = 1; i < 12; i++) { const a = Math.PI + i * Math.PI / 12; tip.push([tx + Math.cos(a) * tr, ty + Math.sin(a) * tr * 0.85]); }
+  const P = L.concat(tip, Rr.slice().reverse());
+  g.save();
+  g.fillStyle = 'rgba(30,0,10,.35)'; g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(x + 4, y + 6) : g.moveTo(x + 4, y + 6)); g.closePath(); g.fill();
+  g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath();
+  const tg = g.createLinearGradient(cx - 80, 0, cx + 80, 0); tg.addColorStop(0, '#6a1630'); tg.addColorStop(0.3, '#a8385a'); tg.addColorStop(0.5, '#b84a6a'); tg.addColorStop(0.7, '#a8385a'); tg.addColorStop(1, '#6a1630');
+  g.fillStyle = tg; g.fill(); g.strokeStyle = 'rgba(60,0,20,.8)'; g.lineWidth = 2; g.stroke();
+  g.save(); g.clip();
+  // Mittelfurche
+  g.strokeStyle = 'rgba(120,20,55,.6)'; g.lineWidth = 3; g.beginPath(); for (let i = 0; i <= N; i++) { const x = (L[i][0] + Rr[i][0]) / 2, y = L[i][1]; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+  // Papillen, wandern mit der Welle
+  g.fillStyle = 'rgba(255,200,215,.45)';
+  for (let i = 0; i < N; i++) for (let j = 0; j < 6; j++) { const k = (j + 0.5) / 6, x = L[i][0] + (Rr[i][0] - L[i][0]) * k + Math.sin(i * 3 + j) * 3, y = L[i][1] - 6 + ((i * 7 + j * 3) % 5) * 2; if (Math.abs(k - 0.5) > 0.08) circ(g, x, y, 1.4); }
+  // nasser Glanz
+  g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgba(255,190,210,${0.1 + Math.sin(t * 2) * 0.04})`; g.lineWidth = 5;
+  g.beginPath(); for (let i = 2; i < N - 1; i++) { const x = L[i][0] + (Rr[i][0] - L[i][0]) * 0.3, y = L[i][1]; i > 2 ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+  g.restore(); g.restore();
+}
+{
+  const _dlf = drawLiveFloor;
+  drawLiveFloor = function () { _dlf.apply(this, arguments); try { if (mimInWorld()) mimDrawArenaTongue(); } catch (err) { } };
 }
 const MIM_WAVES = [
   ['truhling', 'truhling', 'beutelbeisser', 'truhling', 'beutelbeisser'],
@@ -508,7 +580,7 @@ function mimDrawFx(dt) {
     if (f.k === 'suck') { const x = f.x + (f.tx - f.x) * k * k, y = f.y + (f.ty - f.y) * k * k; ctx.fillStyle = `rgba(255,220,120,${0.8 * (1 - k)})`; circ(ctx, x, y, 2.4 * (1 - k * 0.5)); }
     else if (f.k === 'chomp') { // Biss der Waffe
       const o = Math.max(0, 1 - Math.abs(k - 0.4) * 2.5); ctx.save(); ctx.translate(f.x, f.y); ctx.globalAlpha = 1 - Math.max(0, k - 0.6) * 2.5; ctx.scale(f.s, f.s);
-      drawMimicBox(ctx, 34, 14, MIM_PAL.gold, time, { open: k < 0.4 ? k * 2.5 : Math.max(0, 1 - (k - 0.4) * 5), look: 0, eye: 1 }); ctx.restore();
+      drawMimicBox(ctx, 34, 14, MIM_PAL.gold, time, { open: k < 0.4 ? k * 2.5 : Math.max(0, 1 - (k - 0.4) * 5), look: 0, eye: 1, noIdle: true }); ctx.restore();
     }
   }
 }
@@ -540,7 +612,7 @@ function mimDrawFx(dt) {
     g.beginPath(); g.arc(0, 14, 2.6, 0, TAU); fs(g, '#e8dcc0', OL);
     // Kopf: kleine Truhe mit offenem Maul
     g.save(); g.translate(0, -10); g.scale(0.5, 0.5);
-    drawMimicBox(g, 26, 13, MIM_PAL.gold, (typeof time !== 'undefined' ? time : 0), { open: 0.55 + Math.sin((typeof time !== 'undefined' ? time : 0) * 3) * 0.1, look: -Math.PI / 2, eye: 1, legs: null });
+    drawMimicBox(g, 26, 13, MIM_PAL.gold, (typeof time !== 'undefined' ? time : 0), { open: 0.55 + Math.sin((typeof time !== 'undefined' ? time : 0) * 3) * 0.1, look: -Math.PI / 2, eye: 1, legs: null, noIdle: true });
     g.restore();
   };
 }
